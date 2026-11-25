@@ -32,40 +32,79 @@ class ScheduledEnsemble {
 class MockHomeRepository {
   const MockHomeRepository();
 
-  String get greeting => 'Good Morning, Alex';
-  String get weatherLine => '18°C Mild Autumn Breeze • Capsule Synced';
-  String get styleTag => 'Minimal Classic';
-  String get pickChip => "TODAY'S PICK";
-  String get pickOccasion => 'Executive & Gallery Lunch';
-  String get pickTitle => 'The Cream Crochet Poncho Look';
-  List<String> get palette => const ['Ivory', 'Cream', 'Sand'];
-  List<OutfitPiece> get pieces => const [
-        OutfitPiece('Crochet Knit Poncho', 'Ivory Fringe Hem'),
-        OutfitPiece('Ribbed Base Tee', 'Soft White'),
-        OutfitPiece('Straight-Leg Denim', 'Light Wash'),
-        OutfitPiece('Suede Ankle Boots', 'Warm Sand'),
-      ];
-  List<StudioTile> get studioTiles => const [
-        StudioTile('My Wardrobe', '148 garments indexed'),
-        StudioTile('AI Stylist', 'Occasion formulas'),
-        StudioTile('Add Piece', 'AI tag & fabric scan'),
-        StudioTile('Planner', 'Weekly schedules'),
-      ];
-  List<CuratedLook> get curated => const [
-        CuratedLook('assets/images/auth_curation.jpg', 97, 'STREET UTILITY',
-            'Olive Field Jacket & Denim', 'Cotton twill, ribbed beanie, grey denim'),
-        CuratedLook('assets/images/guest_beige.jpg', 95, 'BOLD MONOCHROME',
-            'Marigold Fleece Tracksuit', 'Sunshine fleece, white ankle boots'),
-      ];
-  List<ScheduledEnsemble> get ensembles => const [
-        ScheduledEnsemble('WED', '16', 'Private Gallery Opening',
-            'Silk Drape Tuxedo • Velvet Flats'),
-        ScheduledEnsemble('THU', '17', 'Casual Atelier Studio',
-            'Oversized Knit • Japanese Selvedge Denim'),
-      ];
-  String get proTipTitle => "Stylist's Pro Tip";
-  String get proTipBody =>
-      'The mild 18°C forecast makes today perfect for layering without bulk. '
-      'Drape the crochet poncho over your shoulders during the afternoon gallery '
-      'walk for natural editorial movement.';
+  String greeting({bool isArabic = false}) =>
+      isArabic ? 'صباح الخير، أليكس' : 'Good Morning, Alex';
+  String weatherLine({bool isArabic = false}) => isArabic
+      ? '١٨°م نسيم خريف لطيف • الكبسولة متزامنة'
+      : '18°C Mild Autumn Breeze • Capsule Synced';
+  String styleTag({bool isArabic = false}) =>
+      isArabic ? 'كلاسيكي بسيط' : 'Minimal Classic';
+  String pickChip({bool isArabic = false}) =>
+      isArabic ? 'اختيار اليوم' : "TODAY'S PICK";
+  String pickOccasion({bool isArabic = false}) =>
+      isArabic ? 'غداء عمل وزيارة معرض' : 'Executive & Gallery Lunch';
+  String pickTitle({bool isArabic = false}) =>
+      isArabic ? 'إطلالة البونشو الكريمي المحبوك' : 'The Cream Crochet Poncho Look';
+  List<String> palette({bool isArabic = false}) => isArabic
+      ? const ['عاجي', 'كريمي', 'رملي']
+      : const ['Ivory', 'Cream', 'Sand'];
+  List<OutfitPiece> pieces({bool isArabic = false}) => isArabic
+      ? const [
+          OutfitPiece('بونشو كروشيه محبوك', 'حواف عاجية مزينة'),
+          OutfitPiece('تيشيرت مضلع أساسي', 'أبيض ناعم'),
+          OutfitPiece('دنيم بقصة مستقيمة', 'درجة فاتحة'),
+          OutfitPiece('بوت شمواه قصير', 'رملي دافئ'),
+        ]
+      : const [
+          OutfitPiece('Crochet Knit Poncho', 'Ivory Fringe Hem'),
+          OutfitPiece('Ribbed Base Tee', 'Soft White'),
+          OutfitPiece('Straight-Leg Denim', 'Light Wash'),
+          OutfitPiece('Suede Ankle Boots', 'Warm Sand'),
+        ];
+  List<StudioTile> studioTiles({bool isArabic = false}) => isArabic
+      ? const [
+          StudioTile('خزانتي', '١٤٨ قطعة مفهرسة'),
+          StudioTile('المنسّق الذكي', 'تنسيقات حسب المناسبة'),
+          StudioTile('إضافة قطعة', 'تحليل القماش والوسم الذكي'),
+          StudioTile('المخطط', 'جداول الأسبوع'),
+        ]
+      : const [
+          StudioTile('My Wardrobe', '148 garments indexed'),
+          StudioTile('AI Stylist', 'Occasion formulas'),
+          StudioTile('Add Piece', 'AI tag & fabric scan'),
+          StudioTile('Planner', 'Weekly schedules'),
+        ];
+  List<CuratedLook> curated({bool isArabic = false}) => isArabic
+      ? const [
+          CuratedLook('assets/images/auth_curation.jpg', 97, 'أناقة عملية',
+              'جاكيت زيتي وبنطال دنيم', 'قطن تويل، قبعة محبوكة، دنيم رمادي'),
+          CuratedLook('assets/images/guest_beige.jpg', 95, 'أحادي جريء',
+              'طقم صوف ماريجولد', 'صوف مشرق وبوت أبيض قصير'),
+        ]
+      : const [
+          CuratedLook('assets/images/auth_curation.jpg', 97, 'STREET UTILITY',
+              'Olive Field Jacket & Denim', 'Cotton twill, ribbed beanie, grey denim'),
+          CuratedLook('assets/images/guest_beige.jpg', 95, 'BOLD MONOCHROME',
+              'Marigold Fleece Tracksuit', 'Sunshine fleece, white ankle boots'),
+        ];
+  List<ScheduledEnsemble> ensembles({bool isArabic = false}) => isArabic
+      ? const [
+          ScheduledEnsemble('أربعاء', '١٦', 'افتتاح معرض خاص',
+              'بدلة حرير منسدلة • حذاء مخملي'),
+          ScheduledEnsemble('خميس', '١٧', 'استوديو الأتيليه اليومي',
+              'كنزة واسعة • دنيم ياباني فاخر'),
+        ]
+      : const [
+          ScheduledEnsemble('WED', '16', 'Private Gallery Opening',
+              'Silk Drape Tuxedo • Velvet Flats'),
+          ScheduledEnsemble('THU', '17', 'Casual Atelier Studio',
+              'Oversized Knit • Japanese Selvedge Denim'),
+        ];
+  String proTipTitle({bool isArabic = false}) =>
+      isArabic ? 'نصيحة المنسّق الذهبية' : "Stylist's Pro Tip";
+  String proTipBody({bool isArabic = false}) => isArabic
+      ? 'درجة الحرارة المعتدلة ١٨°م مثالية للتنسيق بطبقات خفيفة دون ثقل. ألقِ البونشو الكروشيه على كتفيك أثناء جولة المعرض بعد الظهر لإطلالة عصرية انسيابية.'
+      : 'The mild 18°C forecast makes today perfect for layering without bulk. '
+          'Drape the crochet poncho over your shoulders during the afternoon gallery '
+          'walk for natural editorial movement.';
 }

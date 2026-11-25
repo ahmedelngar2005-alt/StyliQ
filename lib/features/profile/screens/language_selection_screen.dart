@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_cubit.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 
 /// Language Selection — Figma node 2-4322.
-/// Wired to LocaleCubit (mock scope: directionality + provided strings only).
+/// Wired to LocaleCubit for full EN / AR directionality and strings.
 class LanguageSelectionScreen extends StatelessWidget {
   const LanguageSelectionScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = context.watch<LocaleCubit>().state;
+    final l10n = AppL10n.of(context);
+    final isArabic = l10n.isArabic;
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -64,35 +65,39 @@ class LanguageSelectionScreen extends StatelessWidget {
                     children: [
                       const Icon(Icons.auto_awesome, size: 13, color: AppColors.bronze),
                       const SizedBox(width: 6),
-                      Text('LOCALE PREFERENCES',
-                          style: AppTextStyles.caps.copyWith(color: AppColors.bronze)),
+                      Text(
+                        l10n.tr('LOCALE PREFERENCES', 'تفضيلات اللغة'),
+                        style: l10n.caps.copyWith(color: AppColors.bronze),
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 14),
-            Text('Select Your Language',
-                style: AppTextStyles.headlineSerif.copyWith(fontSize: 28)),
+            Text(
+              l10n.tr('Select Your Language', 'اختر لغتك'),
+              style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 28)),
+            ),
             const SizedBox(height: 8),
             Text(
-              'Customize your StyliQ experience. You can switch between English '
-              'and Arabic anytime in settings or the top header.',
-              style: AppTextStyles.body.copyWith(fontSize: 13, color: AppColors.body, height: 1.45),
+              l10n.tr(
+                'Customize your StyliQ experience. You can switch between English and Arabic anytime in settings or the top header.',
+                'خصّص تجربتك في StyliQ. يمكنك التبديل بين الإنجليزية والعربية في أي وقت من الإعدادات أو الشريط العلوي.',
+              ),
+              style: l10n.style(AppTextStyles.body.copyWith(fontSize: 13, color: AppColors.body, height: 1.45)),
             ),
             const SizedBox(height: 16),
             _LanguageCard(
               selected: !isArabic,
               badge: 'Aa',
               title: 'English',
-              subtitle: 'Default (Left to Right)',
+              subtitle: l10n.tr('Default (Left to Right)', 'الافتراضية (من اليسار إلى اليمين)'),
               previewLabel: 'LIVE PREVIEW',
               previewTitle: 'Curated Atelier Capsules',
               previewBody:
                   'Precision styling attuned to your seasonal silhouette and aesthetic sensibility.',
-              onTap: () {
-                if (isArabic) context.read<LocaleCubit>().toggle();
-              },
+              onTap: () => context.read<LocaleCubit>().setArabic(false),
             ),
             const SizedBox(height: 12),
             _LanguageCard(
@@ -105,9 +110,7 @@ class LanguageSelectionScreen extends StatelessWidget {
               previewBody:
                   'تنسيق ذكي فائق الدقة ينسجم مع أناقتك الفريدة وينبض ذوقك في كل مناسبة.',
               rtlPreview: true,
-              onTap: () {
-                if (!isArabic) context.read<LocaleCubit>().toggle();
-              },
+              onTap: () => context.read<LocaleCubit>().setArabic(true),
             ),
             const SizedBox(height: 14),
             Container(
@@ -129,13 +132,17 @@ class LanguageSelectionScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Native Typographic Rhythm',
-                            style: AppTextStyles.bodyStrong.copyWith(fontSize: 14.5)),
+                        Text(
+                          l10n.tr('Native Typographic Rhythm', 'إيقاع طباعي أصيل'),
+                          style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 14.5)),
+                        ),
                         const SizedBox(height: 3),
                         Text(
-                          'StyliQ automatically adapts typography, layouts, and direction '
-                          'to provide an authentic native reading rhythm.',
-                          style: AppTextStyles.body.copyWith(fontSize: 12, color: AppColors.body, height: 1.4),
+                          l10n.tr(
+                            'StyliQ automatically adapts typography, layouts, and direction to provide an authentic native reading rhythm.',
+                            'يتكيّف StyliQ تلقائياً مع الخطوط والتخطيطات واتجاه القراءة لتقديم تجربة طبيعية ومريحة.',
+                          ),
+                          style: l10n.style(AppTextStyles.body.copyWith(fontSize: 12, color: AppColors.body, height: 1.4)),
                         ),
                       ],
                     ),
@@ -155,8 +162,8 @@ class LanguageSelectionScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('Save & Continue',
-                        style: AppTextStyles.button.copyWith(color: Colors.white)),
+                    Text(l10n.tr('Save & Continue', 'حفظ ومتابعة'),
+                        style: l10n.style(AppTextStyles.button.copyWith(color: Colors.white))),
                     const SizedBox(width: 8),
                     const Icon(Icons.arrow_forward, size: 16, color: Colors.white),
                   ],
@@ -165,8 +172,13 @@ class LanguageSelectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Center(
-              child: Text('Instant bi-directional synchronization active across all devices',
-                  style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+              child: Text(
+                l10n.tr(
+                  'Instant bi-directional synchronization active across all devices',
+                  'المزامنة الفورية ثنائية الاتجاه مفعّلة عبر جميع الصفحات',
+                ),
+                style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+              ),
             ),
             const SizedBox(height: 16),
           ],

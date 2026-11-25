@@ -18,13 +18,13 @@ class EmptyFavoritesScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
-            const Row(
+            Row(
               children: [
-                BackCircle(icon: Icons.close),
-                Expanded(child: Center(child: Text('Saved', style: AppTextStyles.bodyStrong))),
-                LanguageToggle(compact: true),
-                SizedBox(width: 8),
-                CircleAvatar(radius: 16, backgroundImage: AssetImage('assets/images/avatar.jpg')),
+                const BackCircle(icon: Icons.close),
+                const Expanded(child: Center(child: Text('Saved', style: AppTextStyles.bodyStrong))),
+                const LanguageToggle(compact: true),
+                const SizedBox(width: 8),
+                const AvatarButton(radius: 16),
               ],
             ),
             const SizedBox(height: 18),
@@ -94,9 +94,15 @@ class EmptyFavoritesScreen extends StatelessWidget {
               Text('Live Curation', style: AppTextStyles.caps.copyWith(fontSize: 10)),
             ]),
             const SizedBox(height: 12),
-            const _PairingRow(icon: Icons.checkroom, title: 'Cashmere & Pleated', sub: 'Equestrian Neutral • Autumn', tag: '98% Match'),
+            GestureDetector(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyWardrobeScreen())),
+              child: const _PairingRow(icon: Icons.checkroom, title: 'Cashmere & Pleated', sub: 'Equestrian Neutral • Autumn', tag: '98% Match'),
+            ),
             const SizedBox(height: 10),
-            const _PairingRow(icon: Icons.dry_cleaning, title: 'Tailored Trench & Loafers', sub: 'Milanese Minimalism • Smart Casual', tag: 'Trending'),
+            GestureDetector(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyWardrobeScreen())),
+              child: const _PairingRow(icon: Icons.dry_cleaning, title: 'Tailored Trench & Loafers', sub: 'Milanese Minimalism • Smart Casual', tag: 'Trending'),
+            ),
           ],
         ),
       ),

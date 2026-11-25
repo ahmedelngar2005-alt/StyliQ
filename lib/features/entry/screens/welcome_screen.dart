@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
@@ -9,6 +10,7 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -30,34 +32,48 @@ class WelcomeScreen extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) => Container(color: AppColors.camel),
                       ),
-                      Positioned(
-                        top: 14, left: 14,
+                      PositionedDirectional(
+                        top: 14, start: 14,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                           decoration: BoxDecoration(
                             color: AppColors.ivory.withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.auto_awesome, size: 13, color: AppColors.bronze),
-                              SizedBox(width: 6),
-                              Text('AI HAUTE ATELIER', style: AppTextStyles.caps),
+                              const Icon(Icons.auto_awesome, size: 13, color: AppColors.bronze),
+                              const SizedBox(width: 6),
+                              Text(l10n.tr('AI HAUTE ATELIER', 'أتيليه الذكاء الرفيع'), style: l10n.caps),
                             ],
                           ),
                         ),
                       ),
-                      const Positioned(
-                        left: 18, bottom: 16, right: 18,
+                      PositionedDirectional(
+                        start: 18, bottom: 16, end: 18,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('LOOK EDITION 01',
-                                style: TextStyle(fontFamily: AppTextStyles.sans, fontSize: 10, letterSpacing: 2, color: AppColors.camelLight)),
-                            SizedBox(height: 4),
-                            Text('Neutral Fluid Tailoring',
-                                style: TextStyle(fontFamily: AppTextStyles.serif, fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.white)),
+                            Text(
+                              l10n.tr('LOOK EDITION 01', 'إطلالة الإصدار ٠١'),
+                              style: l10n.style(const TextStyle(
+                                fontFamily: AppTextStyles.sans,
+                                fontSize: 10,
+                                letterSpacing: 2,
+                                color: AppColors.camelLight,
+                              )),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.tr('Neutral Fluid Tailoring', 'تفصيل هادئ وانسيابي محايد'),
+                              style: l10n.style(const TextStyle(
+                                fontFamily: AppTextStyles.serif,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.white,
+                              )),
+                            ),
                           ],
                         ),
                       ),
@@ -66,27 +82,38 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(width: 16, child: Divider(thickness: 1, color: AppColors.camel)),
+                  const SizedBox(width: 16, child: Divider(thickness: 1, color: AppColors.camel)),
                   Flexible(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: Text('HAUTE PRECISION', style: AppTextStyles.caps, overflow: TextOverflow.ellipsis),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(
+                        l10n.tr('HAUTE PRECISION', 'دقة رفيعة المستوى'),
+                        style: l10n.caps,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
-                  SizedBox(width: 16, child: Divider(thickness: 1, color: AppColors.camel)),
+                  const SizedBox(width: 16, child: Divider(thickness: 1, color: AppColors.camel)),
                 ],
               ),
               const SizedBox(height: 14),
-              const Text('Discover Your Personal Style',
-                  textAlign: TextAlign.center, style: AppTextStyles.displayMedium),
+              Text(
+                l10n.tr('Discover Your Personal Style', 'اكتشف أسلوبك الشخصي'),
+                textAlign: TextAlign.center,
+                style: l10n.style(AppTextStyles.displayMedium),
+              ),
               const SizedBox(height: 10),
-              const Text(
-                'Curated AI styling, smart wardrobe organization, and personalized daily looks tailored just for you.',
-                textAlign: TextAlign.center, style: AppTextStyles.body,
+              Text(
+                l10n.tr(
+                  'Curated AI styling, smart wardrobe organization, and personalized daily looks tailored just for you.',
+                  'تنسيق أزياء بالذكاء الاصطناعي، وتنظيم ذكي لخزانتك، وإطلالات يومية مخصصة لك وحدك.',
+                ),
+                textAlign: TextAlign.center,
+                style: l10n.style(AppTextStyles.body),
               ),
               const SizedBox(height: 16),
               Row(
@@ -99,7 +126,7 @@ class WelcomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               PillButton(
-                label: 'Get Started',
+                label: l10n.tr('Get Started', 'ابدأ الآن'),
                 showArrow: true,
                 onPressed: () => Navigator.of(context).pushNamed('/onboarding'),
               ),
@@ -107,10 +134,16 @@ class WelcomeScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Already have an account? ', style: AppTextStyles.body),
+                  Text(
+                    l10n.tr('Already have an account? ', 'لديك حساب بالفعل؟ '),
+                    style: l10n.style(AppTextStyles.body),
+                  ),
                   GestureDetector(
                     onTap: () => Navigator.of(context).pushNamed('/login'),
-                    child: const Text('Log In', style: AppTextStyles.link),
+                    child: Text(
+                      l10n.tr('Log In', 'تسجيل الدخول'),
+                      style: l10n.style(AppTextStyles.link),
+                    ),
                   ),
                 ],
               ),

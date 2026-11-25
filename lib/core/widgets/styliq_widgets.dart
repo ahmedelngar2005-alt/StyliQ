@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../locale/app_strings.dart';
 import '../locale/locale_cubit.dart';
 
 /// The StyliQ hanger monogram + wordmark, as in the Figma header.
@@ -67,7 +68,8 @@ class LanguageToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = context.watch<LocaleCubit>().state;
+    final l10n = AppL10n.of(context);
+    final isArabic = l10n.isArabic;
     return GestureDetector(
       onTap: () => context.read<LocaleCubit>().toggle(),
       child: Container(
@@ -84,7 +86,7 @@ class LanguageToggle extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               compact ? (isArabic ? 'EN' : 'عر') : (isArabic ? 'EN' : 'العربية'),
-              style: AppTextStyles.label.copyWith(fontSize: 12),
+              style: l10n.style(AppTextStyles.label.copyWith(fontSize: 12)),
             ),
           ],
         ),
@@ -160,6 +162,7 @@ class PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     final (bg, fg, border) = switch (variant) {
       PillVariant.black => (AppColors.ink, AppColors.white, AppColors.ink),
       PillVariant.white => (AppColors.white, AppColors.ink, AppColors.border),
@@ -188,7 +191,7 @@ class PillButton extends StatelessWidget {
                 Flexible(
                   child: Text(
                     label,
-                    style: AppTextStyles.button.copyWith(color: fg),
+                    style: l10n.style(AppTextStyles.button.copyWith(color: fg)),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -213,6 +216,7 @@ class ChipPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(20)),
@@ -221,7 +225,7 @@ class ChipPill extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: AppColors.bronze),
           const SizedBox(width: 6),
-          Flexible(child: Text(label, style: AppTextStyles.caps, overflow: TextOverflow.ellipsis, maxLines: 1)),
+          Flexible(child: Text(label, style: l10n.caps, overflow: TextOverflow.ellipsis, maxLines: 1)),
         ],
       ),
     );
@@ -338,7 +342,9 @@ class ArchImage extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caps.copyWith(color: AppColors.white, fontSize: labelSize, letterSpacing: 1.0),
+                    style: AppL10n.of(context).style(
+                      AppTextStyles.caps.copyWith(color: AppColors.white, fontSize: labelSize, letterSpacing: 1.0),
+                    ),
                   ),
                 ),
               ),
@@ -347,4 +353,42 @@ class ArchImage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tappable avatar that navigates to ProfileScreen from any screen.
+/// Import lazily to avoid circular deps — uses dynamic import pattern.
+class AvatarButton extends StatelessWidget {
+  const AvatarButton({super.key, this.radius = 16});
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _goToProfile(context),
+      child: CircleAvatar(
+        radius: radius,
+        backgroundImage: const AssetImage('assets/images/avatar.jpg'),
+      ),
+    );
+  }
+
+  static void _goToProfile(BuildContext context) {
+    // We use a dynamic import approach to avoid a hard dependency cycle.
+    // ProfileScreen is resolved at runtime via a registered factory.
+    final factory = _ProfileScreenFactory.instance;
+    if (factory != null) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => factory()));
+    }
+  }
+}
+
+/// Simple service-locator so AvatarButton can reach ProfileScreen
+/// without styliq_widgets.dart importing from features/.
+class _ProfileScreenFactory {
+  static Widget Function()? instance;
+}
+
+/// Call this once in main() or in ProfileScreen's file to register the factory.
+void registerProfileScreenFactory(Widget Function() factory) {
+  _ProfileScreenFactory.instance = factory;
 }

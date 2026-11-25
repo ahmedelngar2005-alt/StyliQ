@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_colors.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
@@ -15,10 +16,20 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
   List<String> _params = List.of(_defaults);
   String _category = 'Outerwear';
   Set<String> _colors = {'Camel Tan', 'Charcoal'};
-  String _season = 'Autumn /\nWinter';
+  String _season = 'autumn';
   Set<String> _fabrics = {'Virgin Wool'};
   String _archetype = 'Quiet Luxury';
   String _sort = 'Newest Archived';
+
+  void _resetAll() => setState(() {
+        _params = List.of(_defaults);
+        _category = 'Outerwear';
+        _colors = {'Camel Tan', 'Charcoal'};
+        _season = 'autumn';
+        _fabrics = {'Virgin Wool'};
+        _archetype = 'Quiet Luxury';
+        _sort = 'Newest Archived';
+      });
 
   void _clearAll() => setState(() {
         _params = [];
@@ -32,46 +43,107 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final paramLabels = {
+      'Outerwear': l10n.tr('Outerwear', 'المعاطف'),
+      'Camel Tan': l10n.tr('Camel Tan', 'جملي دافئ'),
+      'Autumn / Winter': l10n.tr('Autumn / Winter', 'خريف / شتاء'),
+      'Charcoal': l10n.tr('Charcoal', 'فحمي'),
+    };
+    final categories = [
+      ('All', l10n.tr('All', 'الكل')),
+      ('Tops', l10n.tr('Tops', 'علوي')),
+      ('Bottoms', l10n.tr('Bottoms', 'سفلي')),
+      ('Outerwear', l10n.tr('Outerwear', 'معاطف')),
+      ('Dresses', l10n.tr('Dresses', 'فساتين')),
+    ];
+    final colorPairs = [
+      [('Camel Tan', l10n.tr('Camel Tan', 'جملي دافئ'), const Color(0xFFD5BD9D)), ('Ivory Cream', l10n.tr('Ivory Cream', 'كريمي عاجي'), const Color(0xFFF2EFE9))],
+      [('Charcoal', l10n.tr('Charcoal', 'فحمي'), const Color(0xFF2B2B2B)), ('Deep Navy', l10n.tr('Deep Navy', 'كحلي داكن'), const Color(0xFF1F2A44))],
+      [('Olive Noir', l10n.tr('Olive Noir', 'زيتي داكن'), const Color(0xFF4A4A38)), ('Burgundy', l10n.tr('Burgundy', 'عنابي'), const Color(0xFF6E2A3C))],
+      [('Espresso Dark', l10n.tr('Espresso Dark', 'بني داكن'), const Color(0xFF3B2A20)), ('Blush', l10n.tr('Blush', 'وردي ناعم'), const Color(0xFFE7C4C4))],
+    ];
+    final seasons = [
+      ('spring', l10n.tr('Spring /\nSummer', 'ربيع /\nصيف')),
+      ('autumn', l10n.tr('Autumn /\nWinter', 'خريف /\nشتاء')),
+      ('all', l10n.tr('All-Season', 'كل المواسم')),
+    ];
+    final fabrics = [
+      ('Virgin Wool', l10n.tr('Virgin Wool', 'صوف نقي')),
+      ('Mulberry Silk', l10n.tr('Mulberry Silk', 'حرير طبيعي')),
+      ('Cashmere', l10n.tr('Cashmere', 'كشمير')),
+      ('Structured Denim', l10n.tr('Structured Denim', 'دنيم متماسك')),
+      ('Linen', l10n.tr('Linen', 'كتان')),
+      ('Nappa Leather', l10n.tr('Nappa Leather', 'جلد نابا')),
+    ];
+    final archetypePairs = [
+      [
+        ('Minimal Classic', l10n.tr('Minimal Classic', 'كلاسيكي بسيط'), l10n.tr('Essential silhouettes, noble basics.', 'قصّات أساسية أنيقة وبسيطة.')),
+        ('Parisian Chic', l10n.tr('Parisian Chic', 'أناقة باريسية'), l10n.tr('Effortless Rive Gauche tailoring.', 'تفصيل باريسي عفوي وأنيق.')),
+      ],
+      [
+        ('Modern Editorial', l10n.tr('Modern Editorial', 'طراز عصري'), l10n.tr('Structured avant-garde lines.', 'خطوط حديثة ومحددة.')),
+        ('Quiet Luxury', l10n.tr('Quiet Luxury', 'فخامة هادئة'), l10n.tr('Noble raw materials, discreet logos.', 'خامات فاخرة بدون شعارات بارزة.')),
+      ],
+    ];
+    final sortOptions = [
+      ('Newest Archived', l10n.tr('Newest Archived', 'الأحدث أرشفة')),
+      ('Most Styled Outfits', l10n.tr('Most Styled Outfits', 'الأكثر تنسيقاً')),
+      ('Least Worn (Circulation)', l10n.tr('Least Worn (Circulation)', 'الأقل ارتداءً')),
+      ('Thermal Insulation Index', l10n.tr('Thermal Insulation Index', 'مؤشر الدفء الحراري')),
+    ];
+
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
-            const Row(
+            Row(
               children: [
-                BackCircle(),
-                Expanded(child: Center(child: Text('Wardrobe Filter', style: AppTextStyles.bodyStrong))),
-                LanguageToggle(compact: true),
-                SizedBox(width: 8),
-                CircleAvatar(radius: 16, backgroundImage: AssetImage('assets/images/avatar.jpg')),
+                const BackCircle(),
+                Expanded(
+                  child: Center(
+                    child: Text(l10n.tr('Wardrobe Filter', 'تصفية الخزانة'),
+                        style: l10n.style(AppTextStyles.bodyStrong)),
+                  ),
+                ),
+                const LanguageToggle(compact: true),
+                const SizedBox(width: 8),
+                const AvatarButton(radius: 16),
               ],
             ),
             const SizedBox(height: 16),
             Row(children: [
-              const ChipPill(label: 'CURATION ENGINE', icon: Icons.tune),
+              ChipPill(label: l10n.tr('CURATION ENGINE', 'محرك الانتقاء'), icon: Icons.tune),
               const Spacer(),
               GestureDetector(
-                onTap: () => setState(() => _params = List.of(_defaults)),
+                onTap: _resetAll,
                 child: Row(children: [
                   const Icon(Icons.restart_alt, size: 14, color: AppColors.bronze),
                   const SizedBox(width: 4),
-                  Text('RESET ALL', style: AppTextStyles.caps.copyWith(fontSize: 10)),
+                  Text(l10n.tr('RESET ALL', 'إعادة ضبط'), style: l10n.caps.copyWith(fontSize: 10)),
                 ]),
               ),
             ]),
             const SizedBox(height: 14),
-            const Text('Refine Wardrobe', style: AppTextStyles.displayMedium),
+            Text(l10n.tr('Refine Wardrobe', 'تخصيص الخزانة'), style: l10n.style(AppTextStyles.displayMedium)),
             const SizedBox(height: 6),
-            const Text('Filter your private archive by composition, palette, and style archetype.', style: AppTextStyles.body),
+            Text(
+              l10n.tr(
+                'Filter your private archive by composition, palette, and style archetype.',
+                'صفّ أرشيف ملابسك حسب الخامة والألوان والطابع الأسلوبي.',
+              ),
+              style: l10n.style(AppTextStyles.body),
+            ),
             const SizedBox(height: 16),
             Row(children: [
-              Text('ACTIVE PARAMETERS', style: AppTextStyles.caps),
+              Text(l10n.tr('ACTIVE PARAMETERS', 'المعايير النشطة'), style: l10n.caps),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(12)),
-                child: Text('${_params.length} Applied', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+                child: Text(l10n.tr('${_params.length} Applied', 'تم تطبيق ${_params.length}'),
+                    style: l10n.caps.copyWith(fontSize: 9)),
               ),
             ]),
             const SizedBox(height: 10),
@@ -79,7 +151,10 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
               spacing: 8, runSpacing: 8,
               children: [
                 for (final p in _params)
-                  GestureDetector(onTap: () => setState(() => _params.remove(p)), child: _ParamChip(p)),
+                  GestureDetector(
+                    onTap: () => setState(() => _params.remove(p)),
+                    child: _ParamChip(paramLabels[p] ?? p, isCamel: p == 'Camel Tan'),
+                  ),
               ],
             ),
             const SizedBox(height: 14),
@@ -98,33 +173,31 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
                     Row(children: [
                       const Icon(Icons.auto_awesome, size: 11, color: AppColors.bronze),
                       const SizedBox(width: 4),
-                      Text('ATELIER MATCH', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+                      Text(l10n.tr('ATELIER MATCH', 'تطابق الأتيليه'), style: l10n.caps.copyWith(fontSize: 9)),
                     ]),
                     const SizedBox(height: 3),
-                    const Text('Tailored Double-Cashmere Overcoat', style: AppTextStyles.bodyStrong),
+                    Text(l10n.tr('Tailored Double-Cashmere Overcoat', 'معطف كشمير مزدوج مفصّل'),
+                        style: l10n.style(AppTextStyles.bodyStrong)),
                     const SizedBox(height: 2),
-                    Text('Matches 4 of your selected criteria', style: AppTextStyles.body.copyWith(fontSize: 11)),
+                    Text(l10n.tr('Matches 4 of your selected criteria', 'يطابق ٤ من معاييرك المختارة'),
+                        style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11))),
                   ]),
                 ),
-                const Icon(Icons.chevron_right, size: 18, color: AppColors.grayText),
+                const Icon(Icons.arrow_forward_ios, size: 13, color: AppColors.grayText),
               ]),
             ),
             const SizedBox(height: 18),
-            _SectionHead('Category', trailing: 'Single Select'),
+            _SectionHead(l10n.tr('Category', 'الفئة'), trailing: l10n.tr('Single Select', 'اختيار واحد')),
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final c in const ['All', 'Tops', 'Bottoms', 'Outerwear', 'Dresses'])
-                GestureDetector(onTap: () => setState(() => _category = c), child: _SelectChip(c, selected: _category == c)),
+              for (final (key, label) in categories)
+                GestureDetector(onTap: () => setState(() => _category = key), child: _SelectChip(label, selected: _category == key)),
             ]),
             const SizedBox(height: 18),
-            _SectionHead('Color Palette', trailing: '${_colors.length} Selected'),
+            _SectionHead(l10n.tr('Color Palette', 'لوحة الألوان'),
+                trailing: l10n.tr('${_colors.length} Selected', 'تم اختيار ${_colors.length}')),
             const SizedBox(height: 10),
-            for (final (pi, pair) in const [
-              [('Camel Tan', Color(0xFFD5BD9D)), ('Ivory Cream', Color(0xFFF2EFE9))],
-              [('Charcoal', Color(0xFF2B2B2B)), ('Deep Navy', Color(0xFF1F2A44))],
-              [('Olive Noir', Color(0xFF4A4A38)), ('Burgundy', Color(0xFF6E2A3C))],
-              [('Espresso Dark', Color(0xFF3B2A20)), ('Blush', Color(0xFFE7C4C4))],
-            ].indexed) ...[
+            for (final (pi, pair) in colorPairs.indexed) ...[
               if (pi > 0) const SizedBox(height: 8),
               Row(children: [
                 for (final (i, c) in pair.indexed) ...[
@@ -133,61 +206,65 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
                     onTap: () => setState(() {
                       _colors.contains(c.$1) ? _colors.remove(c.$1) : _colors.add(c.$1);
                     }),
-                    child: _ColorRow(c.$1, c.$2, checked: _colors.contains(c.$1)),
+                    child: _ColorRow(c.$2, c.$3, checked: _colors.contains(c.$1)),
                   )),
                 ],
               ]),
             ],
             const SizedBox(height: 18),
-            _SectionHead('Seasonality Cycle'),
+            _SectionHead(l10n.tr('Seasonality Cycle', 'الموسمية')),
             const SizedBox(height: 10),
             Row(children: [
-              for (final (i, s) in const ['Spring /\nSummer', 'Autumn /\nWinter', 'All-Season'].indexed) ...[
+              for (final (i, s) in seasons.indexed) ...[
                 if (i > 0) const SizedBox(width: 8),
-                Expanded(child: GestureDetector(onTap: () => setState(() => _season = s), child: _SelectChip(s, selected: _season == s))),
+                Expanded(child: GestureDetector(onTap: () => setState(() => _season = s.$1), child: _SelectChip(s.$2, selected: _season == s.$1))),
               ],
             ]),
             const SizedBox(height: 18),
-            _SectionHead('Fabric & Tactility', trailing: 'multiple allowed'),
+            _SectionHead(l10n.tr('Fabric & Tactility', 'الخامة والملمس'),
+                trailing: l10n.tr('multiple allowed', 'اختيار متعدد')),
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final f in const ['Virgin Wool', 'Mulberry Silk', 'Cashmere', 'Structured Denim', 'Linen', 'Nappa Leather'])
+              for (final (key, label) in fabrics)
                 GestureDetector(
                   onTap: () => setState(() {
-                    _fabrics.contains(f) ? _fabrics.remove(f) : _fabrics.add(f);
+                    _fabrics.contains(key) ? _fabrics.remove(key) : _fabrics.add(key);
                   }),
-                  child: _SelectChip((_fabrics.contains(f) ? '✓ ' : '') + f, selected: _fabrics.contains(f)),
+                  child: _SelectChip((_fabrics.contains(key) ? '✓ ' : '') + label, selected: _fabrics.contains(key)),
                 ),
             ]),
             const SizedBox(height: 18),
-            _SectionHead('Style Archetype', trailing: 'Persona Filter'),
+            _SectionHead(l10n.tr('Style Archetype', 'الطابع الأسلوبي'),
+                trailing: l10n.tr('Persona Filter', 'تصفية الأسلوب')),
             const SizedBox(height: 10),
-            for (final (pi, pair) in const [
-              [('Minimal Classic', 'Essential silhouettes, noble basics.'), ('Parisian Chic', 'Effortless Rive Gauche tailoring.')],
-              [('Modern Editorial', 'Structured avant-garde lines.'), ('Quiet Luxury', 'Noble raw materials, discreet logos.')],
-            ].indexed) ...[
+            for (final (pi, pair) in archetypePairs.indexed) ...[
               if (pi > 0) const SizedBox(height: 10),
               Row(children: [
                 for (final (i, a) in pair.indexed) ...[
                   if (i > 0) const SizedBox(width: 10),
                   Expanded(child: GestureDetector(
                     onTap: () => setState(() => _archetype = a.$1),
-                    child: _ArchetypeCard(a.$1, a.$2, checked: _archetype == a.$1),
+                    child: _ArchetypeCard(a.$2, a.$3, checked: _archetype == a.$1),
                   )),
                 ],
               ]),
             ],
             const SizedBox(height: 18),
-            _SectionHead('Sort Wardrobe Archive'),
+            _SectionHead(l10n.tr('Sort Wardrobe Archive', 'ترتيب أرشيف الخزانة')),
             const SizedBox(height: 10),
-            for (final s in const ['Newest Archived', 'Most Styled Outfits', 'Least Worn (Circulation)', 'Thermal Insulation Index'])
-              GestureDetector(onTap: () => setState(() => _sort = s), child: _SortRow(s, selected: _sort == s)),
+            for (final (key, label) in sortOptions)
+              GestureDetector(onTap: () => setState(() => _sort = key), child: _SortRow(label, selected: _sort == key)),
             const SizedBox(height: 20),
-            PillButton(label: 'Show 14 Filtered Pieces', showArrow: true, onPressed: () => Navigator.of(context).maybePop(_params)),
+            PillButton(
+              label: l10n.tr('Show 14 Filtered Pieces', 'عرض ١٤ قطعة مطابقة'),
+              showArrow: true,
+              onPressed: () => Navigator.of(context).maybePop(_params),
+            ),
             const SizedBox(height: 14),
             Center(child: GestureDetector(
               onTap: _clearAll,
-              child: Text('CLEAR ALL FILTERS', style: AppTextStyles.caps.copyWith(fontSize: 10, decoration: TextDecoration.underline)),
+              child: Text(l10n.tr('CLEAR ALL FILTERS', 'مسح جميع الفلاتر'),
+                  style: l10n.caps.copyWith(fontSize: 10, decoration: TextDecoration.underline)),
             )),
           ],
         ),
@@ -201,30 +278,37 @@ class _SectionHead extends StatelessWidget {
   final String title;
   final String? trailing;
   @override
-  Widget build(BuildContext context) => Row(children: [
-        Text(title, style: AppTextStyles.bodyStrong.copyWith(fontSize: 16)),
-        const Spacer(),
-        if (trailing != null) Text(trailing!, style: AppTextStyles.caps.copyWith(fontSize: 9, color: AppColors.grayText)),
-      ]);
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return Row(children: [
+      Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 16))),
+      const Spacer(),
+      if (trailing != null) Text(trailing!, style: l10n.caps.copyWith(fontSize: 9, color: AppColors.grayText)),
+    ]);
+  }
 }
 
 class _ParamChip extends StatelessWidget {
-  const _ParamChip(this.label);
+  const _ParamChip(this.label, {this.isCamel = false});
   final String label;
+  final bool isCamel;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-        decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(20)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (label == 'Camel Tan') ...[
-            Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.camel, shape: BoxShape.circle)),
-            const SizedBox(width: 6),
-          ],
-          Text(label, style: AppTextStyles.label.copyWith(color: AppColors.white, fontSize: 12)),
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+      decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (isCamel) ...[
+          Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.camel, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          const Icon(Icons.close, size: 13, color: AppColors.white),
-        ]),
-      );
+        ],
+        Text(label, style: l10n.style(AppTextStyles.label.copyWith(color: AppColors.white, fontSize: 12))),
+        const SizedBox(width: 6),
+        const Icon(Icons.close, size: 13, color: AppColors.white),
+      ]),
+    );
+  }
 }
 
 class _SelectChip extends StatelessWidget {
@@ -232,16 +316,19 @@ class _SelectChip extends StatelessWidget {
   final String label;
   final bool selected;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.ink : AppColors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? AppColors.ink : AppColors.border),
-        ),
-        child: Text(label, textAlign: TextAlign.center,
-            style: AppTextStyles.label.copyWith(fontSize: 12, color: selected ? AppColors.white : AppColors.ink)),
-      );
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.ink : AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: selected ? AppColors.ink : AppColors.border),
+      ),
+      child: Text(label, textAlign: TextAlign.center,
+          style: l10n.style(AppTextStyles.label.copyWith(fontSize: 12, color: selected ? AppColors.white : AppColors.ink))),
+    );
+  }
 }
 
 class _ColorRow extends StatelessWidget {
@@ -250,20 +337,23 @@ class _ColorRow extends StatelessWidget {
   final Color color;
   final bool checked;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(children: [
-          Container(width: 16, height: 16, decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: AppColors.border))),
-          const SizedBox(width: 8),
-          Expanded(child: Text(name, style: AppTextStyles.label.copyWith(fontSize: 12), overflow: TextOverflow.ellipsis)),
-          Icon(checked ? Icons.check_circle : Icons.radio_button_off, size: 17, color: checked ? AppColors.ink : AppColors.border),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(children: [
+        Container(width: 16, height: 16, decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: AppColors.border))),
+        const SizedBox(width: 8),
+        Expanded(child: Text(name, style: l10n.style(AppTextStyles.label.copyWith(fontSize: 12)), overflow: TextOverflow.ellipsis)),
+        Icon(checked ? Icons.check_circle : Icons.radio_button_off, size: 17, color: checked ? AppColors.ink : AppColors.border),
+      ]),
+    );
+  }
 }
 
 class _ArchetypeCard extends StatelessWidget {
@@ -272,22 +362,25 @@ class _ArchetypeCard extends StatelessWidget {
   final String sub;
   final bool checked;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: checked ? AppColors.ink : AppColors.border, width: checked ? 1.4 : 1),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text(title, style: AppTextStyles.bodyStrong.copyWith(fontSize: 13))),
-            Icon(checked ? Icons.check_circle : Icons.radio_button_off, size: 16, color: checked ? AppColors.ink : AppColors.border),
-          ]),
-          const SizedBox(height: 4),
-          Text(sub, style: AppTextStyles.body.copyWith(fontSize: 11)),
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: checked ? AppColors.ink : AppColors.border, width: checked ? 1.4 : 1),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13)))),
+          Icon(checked ? Icons.check_circle : Icons.radio_button_off, size: 16, color: checked ? AppColors.ink : AppColors.border),
         ]),
-      );
+        const SizedBox(height: 4),
+        Text(sub, style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11))),
+      ]),
+    );
+  }
 }
 
 class _SortRow extends StatelessWidget {
@@ -295,17 +388,20 @@ class _SortRow extends StatelessWidget {
   final String label;
   final bool selected;
   @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: selected ? AppColors.ink : AppColors.border, width: selected ? 1.3 : 1),
-        ),
-        child: Row(children: [
-          Expanded(child: Text(label, style: AppTextStyles.label.copyWith(fontSize: 13))),
-          Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, size: 18, color: selected ? AppColors.ink : AppColors.border),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: selected ? AppColors.ink : AppColors.border, width: selected ? 1.3 : 1),
+      ),
+      child: Row(children: [
+        Expanded(child: Text(label, style: l10n.style(AppTextStyles.label.copyWith(fontSize: 13)))),
+        Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, size: 18, color: selected ? AppColors.ink : AppColors.border),
+      ]),
+    );
+  }
 }

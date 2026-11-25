@@ -15,13 +15,13 @@ class CameraPermissionScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
-            const Row(
+            Row(
               children: [
-                BackCircle(icon: Icons.close),
-                Spacer(),
-                LanguageToggle(compact: true),
-                SizedBox(width: 8),
-                CircleAvatar(radius: 16, backgroundImage: AssetImage('assets/images/avatar.jpg')),
+                const BackCircle(icon: Icons.close),
+                const Spacer(),
+                const LanguageToggle(compact: true),
+                const SizedBox(width: 8),
+                const AvatarButton(radius: 16),
               ],
             ),
             const SizedBox(height: 24),

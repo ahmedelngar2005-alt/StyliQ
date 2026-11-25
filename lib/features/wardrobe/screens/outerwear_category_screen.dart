@@ -1,35 +1,53 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../home/screens/home_screen.dart' show StyliQBottomNav, StyliQTab;
+import '../../stylist/screens/choose_occasion_screen.dart';
+import 'camera_permission_screen.dart';
+import 'clothing_details_screen.dart';
+import 'wardrobe_filter_screen.dart';
 
 /// Outerwear Category — Figma node 2-6658.
-/// Static mock data describing the displayed replacement photos; no live services.
-class OuterwearCategoryScreen extends StatelessWidget {
+/// Interactive mock category view with EN / AR localization.
+class OuterwearCategoryScreen extends StatefulWidget {
   const OuterwearCategoryScreen({super.key});
 
   @override
+  State<OuterwearCategoryScreen> createState() => _OuterwearCategoryScreenState();
+}
+
+class _OuterwearCategoryScreenState extends State<OuterwearCategoryScreen> {
+  final Set<int> _favs = {};
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.wardrobe),
-      floatingActionButton: Container(
-        height: 46,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(
-          color: AppColors.ink,
-          borderRadius: BorderRadius.circular(23),
-          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))],
+      floatingActionButton: GestureDetector(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const CameraPermissionScreen()),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.add, color: Colors.white, size: 18),
-            const SizedBox(width: 6),
-            Text('Add Outerwear', style: AppTextStyles.button.copyWith(color: Colors.white, fontSize: 13)),
-          ],
+        child: Container(
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            color: AppColors.ink,
+            borderRadius: BorderRadius.circular(23),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.add, color: Colors.white, size: 18),
+              const SizedBox(width: 6),
+              Text(l10n.tr('Add Outerwear', 'إضافة معطف'),
+                  style: l10n.style(AppTextStyles.button.copyWith(color: Colors.white, fontSize: 13))),
+            ],
+          ),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
@@ -40,18 +58,21 @@ class OuterwearCategoryScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Container(
-                  width: 40, height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: AppColors.border),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    width: 40, height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(Icons.arrow_back, size: 18),
                   ),
-                  child: const Icon(Icons.arrow_back, size: 18),
                 ),
                 const SizedBox(width: 12),
-                Text('Wardrobe Category',
-                    style: AppTextStyles.headlineSerif.copyWith(fontSize: 20)),
+                Text(l10n.tr('Wardrobe Category', 'تصنيف الخزانة'),
+                    style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 20))),
                 const Spacer(),
                 const LanguageToggle(),
               ],
@@ -61,10 +82,11 @@ class OuterwearCategoryScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text('Outerwear', style: AppTextStyles.headlineSerif.copyWith(fontSize: 30)),
+                Text(l10n.tr('Outerwear', 'المعاطف والسترات'),
+                    style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 30))),
                 const SizedBox(width: 8),
-                Text('16 Pieces',
-                    style: AppTextStyles.label.copyWith(fontSize: 12, color: AppColors.bronze)),
+                Text(l10n.tr('16 Pieces', '١٦ قطعة'),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 12, color: AppColors.bronze))),
               ],
             ),
             const SizedBox(height: 12),
@@ -84,23 +106,30 @@ class OuterwearCategoryScreen extends StatelessWidget {
                         const Icon(Icons.search, size: 18, color: AppColors.hint),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text('Search field jackets, wool trenches...',
-                              style: AppTextStyles.body.copyWith(fontSize: 13, color: AppColors.hint),
-                              overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            l10n.tr('Search field jackets, wool trenches...', 'ابحث عن الجاكيتات والمعاطف الصوفية...'),
+                            style: l10n.style(AppTextStyles.body.copyWith(fontSize: 13, color: AppColors.hint)),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                Container(
-                  width: 46, height: 46,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const WardrobeFilterScreen()),
                   ),
-                  child: const Icon(Icons.tune, size: 18),
+                  child: Container(
+                    width: 46, height: 46,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(Icons.tune, size: 18),
+                  ),
                 ),
               ],
             ),
@@ -109,13 +138,13 @@ class OuterwearCategoryScreen extends StatelessWidget {
               height: 36,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                children: const [
-                  _FilterPill(label: 'All'),
-                  _FilterPill(label: 'Tops'),
-                  _FilterPill(label: 'Bottoms'),
-                  _FilterPill(label: 'Outerwear', active: true, count: 16),
-                  _FilterPill(label: 'Shoes'),
-                  _FilterPill(label: 'Accs'),
+                children: [
+                  _FilterPill(label: l10n.tr('All', 'الكل')),
+                  _FilterPill(label: l10n.tr('Tops', 'علوي')),
+                  _FilterPill(label: l10n.tr('Bottoms', 'سفلي')),
+                  _FilterPill(label: l10n.tr('Outerwear', 'معاطف'), active: true, count: 16),
+                  _FilterPill(label: l10n.tr('Shoes', 'أحذية')),
+                  _FilterPill(label: l10n.tr('Accs', 'إكسسوارات')),
                 ],
               ),
             ),
@@ -126,21 +155,21 @@ class OuterwearCategoryScreen extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 children: [
                   _MetaChip(child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('Sort: ', style: AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint)),
-                    Text('Newest', style: AppTextStyles.label.copyWith(fontSize: 11)),
+                    Text(l10n.tr('Sort: ', 'الترتيب: '), style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint))),
+                    Text(l10n.tr('Newest', 'الأحدث'), style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11))),
                     const Icon(Icons.keyboard_arrow_down, size: 14),
                   ])),
                   const SizedBox(width: 8),
                   _MetaChip(child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('Material: ', style: AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint)),
-                    Text('Cotton / Twill', style: AppTextStyles.label.copyWith(fontSize: 11)),
+                    Text(l10n.tr('Material: ', 'الخامة: '), style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint))),
+                    Text(l10n.tr('Cotton / Twill', 'قطن / تويل'), style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11))),
                     const SizedBox(width: 2),
                     const Icon(Icons.close, size: 13),
                   ])),
                   const SizedBox(width: 8),
                   _MetaChip(child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('Season: ', style: AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint)),
-                    Text('Autumn', style: AppTextStyles.label.copyWith(fontSize: 11)),
+                    Text(l10n.tr('Season: ', 'الموسم: '), style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint))),
+                    Text(l10n.tr('Autumn', 'خريف'), style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11))),
                     const Icon(Icons.keyboard_arrow_down, size: 14),
                   ])),
                 ],
@@ -166,10 +195,10 @@ class OuterwearCategoryScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Curated Capsule Cohesion',
-                            style: AppTextStyles.headlineSerif.copyWith(fontSize: 15)),
-                        Text('94% match with your autumn base layers',
-                            style: AppTextStyles.body.copyWith(fontSize: 11.5, color: AppColors.body)),
+                        Text(l10n.tr('Curated Capsule Cohesion', 'تناسق الكبسولة المختارة'),
+                            style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 15))),
+                        Text(l10n.tr('94% match with your autumn base layers', 'تطابق ٩٤٪ مع أساسيات الخريف لديك'),
+                            style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11.5, color: AppColors.body))),
                       ],
                     ),
                   ),
@@ -184,7 +213,8 @@ class OuterwearCategoryScreen extends StatelessWidget {
                       children: [
                         const Icon(Icons.check_circle_outline, size: 12, color: AppColors.bronze),
                         const SizedBox(width: 3),
-                        Text('Ready', style: AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.bronze)),
+                        Text(l10n.tr('Ready', 'جاهز'),
+                            style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.bronze))),
                       ],
                     ),
                   ),
@@ -192,28 +222,42 @@ class OuterwearCategoryScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            const _OuterwearCard(
+            _OuterwearCard(
               asset: 'assets/images/wardrobe_coat.jpg',
-              colorLabel: 'Olive Green',
+              colorLabel: l10n.tr('Olive Green', 'أخضر زيتي'),
               curated: true,
-              season: 'Fall / Winter',
-              edition: 'ATELIER ARCHIVE',
-              archived: 'Archived #041',
-              name: 'Olive Utility Jacket',
-              description: 'Cotton twill field jacket with flap pockets. Structured shoulder, matte garment-dyed finish.',
+              season: l10n.tr('Fall / Winter', 'خريف / شتاء'),
+              edition: l10n.tr('ATELIER ARCHIVE', 'أرشيف الأتيليه'),
+              archived: l10n.tr('Archived #041', 'مؤرشف #٠٤١'),
+              name: l10n.tr('Olive Utility Jacket', 'جاكيت عملي زيتي'),
+              description: l10n.tr(
+                'Cotton twill field jacket with flap pockets. Structured shoulder, matte garment-dyed finish.',
+                'جاكيت قطن تويل بجيوب أمامية وأكتاف محددة بلون مطفي أنيق.',
+              ),
               outfits: 3,
+              isFav: _favs.contains(0),
+              onToggleFav: () => setState(() {
+                _favs.contains(0) ? _favs.remove(0) : _favs.add(0);
+              }),
             ),
             const SizedBox(height: 14),
-            const _OuterwearCard(
+            _OuterwearCard(
               asset: 'assets/images/wardrobe_pants.jpg',
-              colorLabel: 'Navy Blue',
+              colorLabel: l10n.tr('Navy Blue', 'أزرق كحلي'),
               curated: false,
-              season: 'Fall / Spring',
-              edition: 'STUDIO LINE',
-              archived: 'Archived #089',
-              name: 'Navy Tailored Blazer',
-              description: 'Structured two-button blazer with notch lapel. Half-canvas build, naturally breathable weave.',
+              season: l10n.tr('Fall / Spring', 'خريف / ربيع'),
+              edition: l10n.tr('STUDIO LINE', 'خط الاستوديو'),
+              archived: l10n.tr('Archived #089', 'مؤرشف #٠٨٩'),
+              name: l10n.tr('Navy Tailored Blazer', 'بليزر كحلي مفصل'),
+              description: l10n.tr(
+                'Structured two-button blazer with notch lapel. Half-canvas build, naturally breathable weave.',
+                'بليزر رسمي بزرين وياقة كلاسيكية، بنسيج مسامي مريح.',
+              ),
               outfits: 5,
+              isFav: _favs.contains(1),
+              onToggleFav: () => setState(() {
+                _favs.contains(1) ? _favs.remove(1) : _favs.add(1);
+              }),
             ),
             const SizedBox(height: 90),
           ],
@@ -231,8 +275,9 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
-      margin: const EdgeInsets.only(right: 8),
+      margin: const EdgeInsetsDirectional.only(end: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
       decoration: BoxDecoration(
@@ -244,8 +289,8 @@ class _FilterPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label,
-              style: AppTextStyles.label.copyWith(
-                  fontSize: 12, color: active ? Colors.white : AppColors.ink)),
+              style: l10n.style(AppTextStyles.label.copyWith(
+                  fontSize: 12, color: active ? Colors.white : AppColors.ink))),
           if (active && count != null) ...[
             const SizedBox(width: 4),
             Text('$count',
@@ -286,6 +331,8 @@ class _OuterwearCard extends StatelessWidget {
     required this.name,
     required this.description,
     required this.outfits,
+    required this.isFav,
+    required this.onToggleFav,
   });
 
   final String asset;
@@ -297,9 +344,12 @@ class _OuterwearCard extends StatelessWidget {
   final String name;
   final String description;
   final int outfits;
+  final bool isFav;
+  final VoidCallback onToggleFav;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -317,7 +367,7 @@ class _OuterwearCard extends StatelessWidget {
               children: [
                 Image.asset(asset, fit: BoxFit.cover),
                 Align(
-                  alignment: Alignment.topLeft,
+                  alignment: AlignmentDirectional.topStart,
                   child: Padding(
                     padding: const EdgeInsets.all(10),
                     child: Row(
@@ -326,25 +376,32 @@ class _OuterwearCard extends StatelessWidget {
                         _ImgTag(icon: Icons.circle, iconColor: AppColors.bronze, text: colorLabel),
                         if (curated) ...[
                           const SizedBox(width: 6),
-                          const _ImgTag(text: 'Atelier Curated', filled: true),
+                          _ImgTag(text: l10n.tr('Atelier Curated', 'اختيار الأتيليه'), filled: true),
                         ],
                       ],
                     ),
                   ),
                 ),
                 Align(
-                  alignment: Alignment.topRight,
+                  alignment: AlignmentDirectional.topEnd,
                   child: Padding(
                     padding: const EdgeInsets.all(10),
-                    child: CircleAvatar(
-                      radius: 17,
-                      backgroundColor: Colors.white.withValues(alpha: 0.92),
-                      child: const Icon(Icons.favorite_border, size: 17, color: AppColors.ink),
+                    child: GestureDetector(
+                      onTap: onToggleFav,
+                      child: CircleAvatar(
+                        radius: 17,
+                        backgroundColor: Colors.white.withValues(alpha: 0.92),
+                        child: Icon(
+                          isFav ? Icons.favorite : Icons.favorite_border,
+                          size: 17,
+                          color: isFav ? AppColors.error : AppColors.ink,
+                        ),
+                      ),
                     ),
                   ),
                 ),
                 Align(
-                  alignment: Alignment.bottomLeft,
+                  alignment: AlignmentDirectional.bottomStart,
                   child: Padding(
                     padding: const EdgeInsets.all(10),
                     child: Container(
@@ -354,7 +411,7 @@ class _OuterwearCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(season,
-                          style: AppTextStyles.label.copyWith(fontSize: 11, color: Colors.white)),
+                          style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11, color: Colors.white))),
                     ),
                   ),
                 ),
@@ -368,14 +425,14 @@ class _OuterwearCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(edition, style: AppTextStyles.caps.copyWith(fontSize: 10)),
+                    Text(edition, style: l10n.caps.copyWith(fontSize: 10)),
                     const Spacer(),
                     Text(archived,
-                        style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+                        style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint))),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(name, style: AppTextStyles.headlineSerif.copyWith(fontSize: 20)),
+                Text(name, style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 20))),
                 const SizedBox(height: 4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,7 +444,7 @@ class _OuterwearCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(description,
-                          style: AppTextStyles.body.copyWith(fontSize: 12, color: AppColors.body, height: 1.4)),
+                          style: l10n.style(AppTextStyles.body.copyWith(fontSize: 12, color: AppColors.body, height: 1.4))),
                     ),
                   ],
                 ),
@@ -396,34 +453,41 @@ class _OuterwearCard extends StatelessWidget {
                   children: [
                     const Icon(Icons.checkroom, size: 14, color: AppColors.bronze),
                     const SizedBox(width: 5),
-                    Text('$outfits Registered Outfits',
-                        style: AppTextStyles.label.copyWith(fontSize: 11.5)),
+                    Text(l10n.tr('$outfits Registered Outfits', '$outfits إطلالات مسجلة'),
+                        style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5))),
                     const Spacer(),
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const ClothingDetailsScreen()),
+                      ),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: Text('Details',
-                          style: AppTextStyles.label.copyWith(fontSize: 12, color: AppColors.ink)),
+                      child: Text(l10n.tr('Details', 'التفاصيل'),
+                          style: l10n.style(AppTextStyles.label.copyWith(fontSize: 12, color: AppColors.ink))),
                     ),
                     const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: AppColors.ink,
-                        borderRadius: BorderRadius.circular(14),
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const ChooseOccasionScreen()),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.auto_awesome, size: 12, color: AppColors.camelLight),
-                          const SizedBox(width: 4),
-                          Text('Style It',
-                              style: AppTextStyles.label.copyWith(fontSize: 12, color: Colors.white)),
-                        ],
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: AppColors.ink,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.auto_awesome, size: 12, color: AppColors.camelLight),
+                            const SizedBox(width: 4),
+                            Text(l10n.tr('Style It', 'نسّقها'),
+                                style: l10n.style(AppTextStyles.label.copyWith(fontSize: 12, color: Colors.white))),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -446,6 +510,7 @@ class _ImgTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
@@ -460,8 +525,8 @@ class _ImgTag extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Text(text,
-              style: AppTextStyles.label.copyWith(
-                  fontSize: 10.5, color: filled ? AppColors.bronze : AppColors.ink)),
+              style: l10n.style(AppTextStyles.label.copyWith(
+                  fontSize: 10.5, color: filled ? AppColors.bronze : AppColors.ink))),
         ],
       ),
     );

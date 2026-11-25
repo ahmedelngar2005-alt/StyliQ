@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_colors.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
@@ -15,24 +16,24 @@ class ChooseOccasionScreen extends StatefulWidget {
 class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
   int _selected = 0;
 
-  static const _cards = [
-    (Icons.work_outline, 'Work & Executive', 'Tailored, authoritative, chic boardroom poise.', 'WOOL & SILK', true),
-    (Icons.school_outlined, 'University & Campus', 'Smart casual, effortless collegiate comfort.', 'COTTON KNIT', false),
-    (Icons.badge_outlined, 'Job Interview', 'Polished, confident, impeccably structured.', 'SHARP LAPELS', false),
-    (Icons.local_cafe_outlined, 'Casual Outing', 'Relaxed refinement, café terraces & weekend.', 'LINEN & DENIM', false),
-    (Icons.favorite_border, 'Romantic Date', 'Elevated elegance, subtle silk slip allure.', 'CHAMPAGNE SATIN', false),
-    (Icons.nightlife_outlined, 'Party & Soirée', 'Statement silhouettes, modern evening glam.', 'HIGH SHEEN', false),
-    (Icons.flight_takeoff, 'Travel & Transit', 'Wrinkle-resistant luxury, layered jetset travel.', 'MERINO WOOL', false),
-    (Icons.fitness_center, 'Athletic & Club', 'Performance luxury, ergonomic studio polish.', 'TECHNICAL KNIT', false),
-    (Icons.museum_outlined, 'Special Cultural Event', 'Art gallery private viewings, symposiums & theater.', 'SILK JACQUARD', false),
-    (Icons.diamond_outlined, 'Black Tie Gala', 'Black tie, couture-level evening tailoring.', 'VELVET & SATIN', false),
-    (Icons.candlestick_chart_outlined, 'Intimate Soirée', 'Intimate soirée, refined candlelit elegance.', 'SILK CHIFFON', false),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final cards = [
+      (Icons.work_outline, l10n.tr('Work & Executive', 'العمل والاجتماعات'), l10n.tr('Tailored, authoritative, chic boardroom poise.', 'أناقة رسمية متقنة تمنحك حضوراً واثقاً.'), l10n.tr('WOOL & SILK', 'صوف وحرير')),
+      (Icons.school_outlined, l10n.tr('University & Campus', 'الجامعة والحرم الجامعي'), l10n.tr('Smart casual, effortless collegiate comfort.', 'كاجوال أنيق ومريح طوال اليوم.'), l10n.tr('COTTON KNIT', 'قطن محبوك')),
+      (Icons.badge_outlined, l10n.tr('Job Interview', 'مقابلة عمل'), l10n.tr('Polished, confident, impeccably structured.', 'إطلالة مرتبة وواثقة بقصّة محددة.'), l10n.tr('SHARP LAPELS', 'قصّات رسمية')),
+      (Icons.local_cafe_outlined, l10n.tr('Casual Outing', 'خروجة كاجوال'), l10n.tr('Relaxed refinement, café terraces & weekend.', 'بساطة راقية للمقاهي ونهاية الأسبوع.'), l10n.tr('LINEN & DENIM', 'كتان ودنيم')),
+      (Icons.favorite_border, l10n.tr('Romantic Date', 'موعد مسائي'), l10n.tr('Elevated elegance, subtle silk slip allure.', 'نعومة حريرية وأناقة راقية.'), l10n.tr('CHAMPAGNE SATIN', 'ساتان شامبين')),
+      (Icons.nightlife_outlined, l10n.tr('Party & Soirée', 'حفل وسهرة'), l10n.tr('Statement silhouettes, modern evening glam.', 'قصّات لافتة وبريق مسائي عصري.'), l10n.tr('HIGH SHEEN', 'لمعة فاخرة')),
+      (Icons.flight_takeoff, l10n.tr('Travel & Transit', 'السفر والتنقل'), l10n.tr('Wrinkle-resistant luxury, layered jetset travel.', 'أناقة مريحة مقاومة للتجعد للسفر.'), l10n.tr('MERINO WOOL', 'صوف ميرينو')),
+      (Icons.fitness_center, l10n.tr('Athletic & Club', 'النادي والرياضة'), l10n.tr('Performance luxury, ergonomic studio polish.', 'أداء مريح وأناقة رياضية عصرية.'), l10n.tr('TECHNICAL KNIT', 'نسيج تقني')),
+      (Icons.museum_outlined, l10n.tr('Special Cultural Event', 'فعالية ثقافية خاصة'), l10n.tr('Art gallery private viewings, symposiums & theater.', 'معارض الفنون والمسرح والندوات.'), l10n.tr('SILK JACQUARD', 'جاكار حريري')),
+      (Icons.diamond_outlined, l10n.tr('Black Tie Gala', 'حفل رسمي فاخر'), l10n.tr('Black tie, couture-level evening tailoring.', 'فخامة مسائية وتفصيل راقٍ للمناسبات الكبرى.'), l10n.tr('VELVET & SATIN', 'مخمل وساتان')),
+      (Icons.candlestick_chart_outlined, l10n.tr('Intimate Soirée', 'أمسية خاصة'), l10n.tr('Intimate soirée, refined candlelit elegance.', 'أمسية هادئة بأناقة راقية.'), l10n.tr('SILK CHIFFON', 'شيفون حرير')),
+    ];
+
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -40,7 +41,12 @@ class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
             Row(
               children: [
                 const BackCircle(),
-                const Expanded(child: Center(child: Text('Choose Occasion', style: AppTextStyles.bodyStrong))),
+                Expanded(
+                  child: Center(
+                    child: Text(l10n.tr('Choose Occasion', 'اختر المناسبة'),
+                        style: l10n.style(AppTextStyles.bodyStrong)),
+                  ),
+                ),
                 const LanguageToggle(compact: true),
                 const SizedBox(width: 8),
                 Container(
@@ -52,14 +58,22 @@ class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
             ),
             const SizedBox(height: 16),
             Row(children: [
-              Text('STEP 1 OF 4 • EVENT & CONTEXT', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+              Text(l10n.tr('STEP 1 OF 4 • EVENT & CONTEXT', 'الخطوة ١ من ٤ • المناسبة والسياق'),
+                  style: l10n.caps.copyWith(fontSize: 9)),
               const Spacer(),
-              const ChipPill(label: 'Contextual AI'),
+              ChipPill(label: l10n.tr('Contextual AI', 'ذكاء السياق')),
             ]),
             const SizedBox(height: 12),
-            const Text('What is your sartorial destination today?', style: AppTextStyles.displayMedium),
+            Text(l10n.tr('What is your sartorial destination today?', 'ما وجهتك الأنيقة اليوم؟'),
+                style: l10n.style(AppTextStyles.displayMedium)),
             const SizedBox(height: 6),
-            const Text('Curating silhouettes calibrated to your ambiance, posture, and daylight.', style: AppTextStyles.body),
+            Text(
+              l10n.tr(
+                'Curating silhouettes calibrated to your ambiance, posture, and daylight.',
+                'ننسّق قصّات تناسب أجواء المكان ووقتك وإطلالتك.',
+              ),
+              style: l10n.style(AppTextStyles.body),
+            ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
@@ -76,21 +90,25 @@ class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
                     Row(children: [
                       const Icon(Icons.auto_awesome, size: 11, color: AppColors.bronze),
                       const SizedBox(width: 4),
-                      Text('ATELIER MOODBOARD', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+                      Text(l10n.tr('ATELIER MOODBOARD', 'لوحة إلهام الأتيليه'),
+                          style: l10n.caps.copyWith(fontSize: 9)),
                     ]),
                     const SizedBox(height: 3),
-                    const Text('Warm Minimalism FW25', style: AppTextStyles.bodyStrong),
+                    Text(l10n.tr('Warm Minimalism FW25', 'بساطة دافئة خريف وشتاء ٢٥'),
+                        style: l10n.style(AppTextStyles.bodyStrong)),
                     const SizedBox(height: 2),
-                    Text('Elegance in tailored texture & cashmere repose', style: AppTextStyles.body.copyWith(fontSize: 11)),
+                    Text(l10n.tr('Elegance in tailored texture & cashmere repose', 'أناقة في الخامات المفصلة والكشمير الهادئ'),
+                        style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11))),
                   ]),
                 ),
               ]),
             ),
             const SizedBox(height: 18),
             Row(children: [
-              Text('ATMOSPHERIC ARCHETYPES', style: AppTextStyles.caps),
+              Text(l10n.tr('ATMOSPHERIC ARCHETYPES', 'أنماط الأجواء'), style: l10n.caps),
               const Spacer(),
-              Text('1 Selected', style: AppTextStyles.caps.copyWith(fontSize: 9, color: AppColors.grayText)),
+              Text(l10n.tr('1 Selected', 'تم اختيار ١'),
+                  style: l10n.caps.copyWith(fontSize: 9, color: AppColors.grayText)),
             ]),
             const SizedBox(height: 12),
             GridView.count(
@@ -99,24 +117,39 @@ class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 0.98,
+              childAspectRatio: 0.94,
               children: [
-                for (var i = 0; i < _cards.length; i++)
+                for (var i = 0; i < cards.length; i++)
                   GestureDetector(
                     onTap: () => setState(() => _selected = i),
-                    child: _OccasionCard(icon: _cards[i].$1, title: _cards[i].$2, desc: _cards[i].$3, tag: _cards[i].$4, selected: i == _selected),
+                    child: _OccasionCard(
+                      icon: cards[i].$1,
+                      title: cards[i].$2,
+                      desc: cards[i].$3,
+                      tag: cards[i].$4,
+                      selected: i == _selected,
+                    ),
                   ),
               ],
             ),
             const SizedBox(height: 20),
-            PillButton(label: 'Continue to Preferences', showArrow: true, onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OutfitPreferencesScreen()));
-            }),
+            PillButton(
+              label: l10n.tr('Continue to Preferences', 'المتابعة إلى التفضيلات'),
+              showArrow: true,
+              onPressed: () {
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OutfitPreferencesScreen()));
+              },
+            ),
             const SizedBox(height: 14),
-            Center(child: GestureDetector(
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiStylistScreen())),
-              child: Text('Skip Context for now', style: AppTextStyles.link.copyWith(decoration: TextDecoration.none, color: AppColors.grayText)),
-            )),
+            Center(
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiStylistScreen())),
+                child: Text(
+                  l10n.tr('Skip Context for now', 'تخطي السياق الآن'),
+                  style: l10n.style(AppTextStyles.link.copyWith(decoration: TextDecoration.none, color: AppColors.grayText)),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -134,6 +167,7 @@ class _OccasionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
@@ -152,14 +186,16 @@ class _OccasionCard extends StatelessWidget {
           if (selected) const Icon(Icons.check_circle, size: 17, color: AppColors.ink),
         ]),
         const SizedBox(height: 8),
-        Text(title, style: AppTextStyles.bodyStrong.copyWith(fontSize: 13)),
+        Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13)), maxLines: 1, overflow: TextOverflow.ellipsis),
         const SizedBox(height: 3),
-        Expanded(child: Text(desc, style: AppTextStyles.body.copyWith(fontSize: 10.5))),
+        Expanded(
+          child: Text(desc, style: l10n.style(AppTextStyles.body.copyWith(fontSize: 10.5)), maxLines: 3, overflow: TextOverflow.ellipsis),
+        ),
         const SizedBox(height: 6),
         Row(children: [
           const Icon(Icons.link, size: 10, color: AppColors.bronze),
           const SizedBox(width: 4),
-          Text(tag, style: AppTextStyles.caps.copyWith(fontSize: 8)),
+          Flexible(child: Text(tag, style: l10n.caps.copyWith(fontSize: 8), overflow: TextOverflow.ellipsis)),
         ]),
       ]),
     );

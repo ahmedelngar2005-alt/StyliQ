@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/data/mock_profile.dart';
-import 'edit_profile_screen.dart';
-
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/theme_cubit.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../home/screens/home_screen.dart' show StyliQBottomNav, StyliQTab;
+import '../../notifications/screens/notifications_screen.dart';
+import '../../settings/screens/main_settings_screen.dart';
+import '../../wardrobe/screens/empty_favorites_screen.dart';
+import '../../wardrobe/screens/my_wardrobe_screen.dart';
+import 'edit_profile_screen.dart';
+import 'language_selection_screen.dart';
+import 'my_style_profile_screen.dart';
 
 /// Profile — Figma node 2-6240.
 /// Static mock profile; no live services.
@@ -26,8 +34,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final themeIndex = context.watch<ThemeCubit>().state;
+    final themeChip = switch (themeIndex) {
+      1 => l10n.tr('Cute Pink', 'وردي ناعم'),
+      2 => l10n.tr('Sage Green', 'أخضر حكيم'),
+      3 => l10n.tr('Soft Lavender', 'لافندر هادئ'),
+      4 => l10n.tr('Rose Blush', 'وردي دافئ'),
+      5 => l10n.tr('Ocean Blue', 'أزرق محيطي'),
+      7 => l10n.tr('Pure White', 'أبيض نقي'),
+      _ => l10n.tr('Editorial Light', 'بيج أتيليه'),
+    };
+
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.profile),
       body: SafeArea(
         child: ListView(
@@ -38,15 +57,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 const StyliQLogo(size: 20, showWordmark: false),
                 const SizedBox(width: 8),
-                Text('• Profile',
-                    style: AppTextStyles.headlineSerif.copyWith(fontSize: 20)),
+                Text(
+                  l10n.tr('• Profile', '• حسابي'),
+                  style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 20)),
+                ),
                 const Spacer(),
                 const LanguageToggle(),
                 const SizedBox(width: 8),
-                const CircleAvatar(
-                  radius: 16,
-                  backgroundImage: AssetImage('assets/images/avatar.jpg'),
-                ),
+                const AvatarButton(radius: 16),
               ],
             ),
             const SizedBox(height: 14),
@@ -66,17 +84,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         radius: 42,
                         backgroundImage: AssetImage('assets/images/avatar.jpg'),
                       ),
-                      Positioned(
-                        right: 0,
+                      PositionedDirectional(
+                        end: 0,
                         bottom: 2,
-                        child: Container(
-                          width: 24, height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.ink,
-                            border: Border.all(color: Colors.white, width: 2),
+                        child: GestureDetector(
+                          onTap: _openEdit,
+                          child: Container(
+                            width: 24, height: 24,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.ink,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                            child: const Icon(Icons.photo_camera, size: 11, color: Colors.white),
                           ),
-                          child: const Icon(Icons.photo_camera, size: 11, color: Colors.white),
                         ),
                       ),
                     ],
@@ -85,14 +106,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(MockProfile.name,
-                          style: AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
+                      Flexible(
+                        child: Text(MockProfile.name,
+                            style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
+                            overflow: TextOverflow.ellipsis),
+                      ),
                       const SizedBox(width: 5),
                       const Icon(Icons.verified, size: 16, color: AppColors.bronze),
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text('alexandra.vogue@atelier.com',
+                  Text(MockProfile.email,
                       style: AppTextStyles.body.copyWith(fontSize: 12, color: AppColors.hint)),
                   const SizedBox(height: 10),
                   Container(
@@ -106,8 +130,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         const Icon(Icons.diamond_outlined, size: 13, color: AppColors.bronze),
                         const SizedBox(width: 5),
-                        Text('ATELIER SALON MEMBER',
-                            style: AppTextStyles.caps.copyWith(fontSize: 9.5, color: AppColors.bronze)),
+                        Text(
+                          l10n.tr('ATELIER SALON MEMBER', 'عضو صالون الأتيليه'),
+                          style: l10n.caps.copyWith(fontSize: 9.5, color: AppColors.bronze),
+                        ),
                       ],
                     ),
                   ),
@@ -122,8 +148,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       onPressed: _openEdit,
                       icon: const Icon(Icons.edit_outlined, size: 15, color: Colors.white),
-                      label: Text('Edit Profile',
-                          style: AppTextStyles.button.copyWith(color: Colors.white, fontSize: 13)),
+                      label: Text(l10n.tr('Edit Profile', 'تعديل الحساب'),
+                          style: l10n.style(AppTextStyles.button.copyWith(color: Colors.white, fontSize: 13))),
                     ),
                   ),
                 ],
@@ -131,13 +157,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 12),
             // Stats
-            const Row(
+            Row(
               children: [
-                Expanded(child: _StatCard(value: '142', label: 'Wardrobe Pieces', sub: '+8 this season')),
-                SizedBox(width: 10),
-                Expanded(child: _StatCard(value: '38', label: 'Saved Outfits', sub: '4 capsules')),
-                SizedBox(width: 10),
-                Expanded(child: _StatCard(value: '96%', label: 'Wear Ratio', sub: 'Optimal rotation')),
+                Expanded(
+                  child: _StatCard(
+                    value: '142',
+                    label: l10n.tr('Wardrobe Pieces', 'قطع الخزانة'),
+                    dest: 'wardrobe',
+                    sub: l10n.tr('+8 this season', '+٨ هذا الموسم'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatCard(
+                    value: '38',
+                    label: l10n.tr('Saved Outfits', 'إطلالات محفوظة'),
+                    dest: 'saved',
+                    sub: l10n.tr('4 capsules', '٤ كبسولات'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatCard(
+                    value: '96%',
+                    label: l10n.tr('Wear Ratio', 'معدل الارتداء'),
+                    dest: '',
+                    sub: l10n.tr('Optimal rotation', 'تدوير مثالي'),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -157,51 +204,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const Icon(Icons.psychology_outlined, size: 18, color: AppColors.bronze),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text('Style DNA & Signature',
-                            style: AppTextStyles.headlineSerif.copyWith(fontSize: 18)),
+                        child: Text(l10n.tr('Style DNA & Signature', 'بصمة الأناقة الخاصة'),
+                            style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 18))),
                       ),
-                      Text('My Profile →',
-                          style: AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.bronze)),
+                      GestureDetector(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const MyStyleProfileScreen()),
+                        ),
+                        child: Text(l10n.tr('My Profile →', 'ملفي ←'),
+                            style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.bronze))),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text('PREFERRED AESTHETICS', style: AppTextStyles.caps.copyWith(fontSize: 9.5)),
+                  Text(l10n.tr('PREFERRED AESTHETICS', 'الجماليات المفضلة'), style: l10n.caps.copyWith(fontSize: 9.5)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: const [
-                      _DnaChip('Minimal Classic'),
-                      _DnaChip('Parisian Chic'),
-                      _DnaChip('Warm Tailoring'),
+                    children: [
+                      _DnaChip(l10n.tr('Minimal Classic', 'كلاسيكي بسيط')),
+                      _DnaChip(l10n.tr('Parisian Chic', 'أناقة باريسية')),
+                      _DnaChip(l10n.tr('Warm Tailoring', 'تفصيل دافئ')),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text('SIGNATURE PALETTE', style: AppTextStyles.caps.copyWith(fontSize: 9.5)),
+                  Text(l10n.tr('SIGNATURE PALETTE', 'لوحة الألوان المميزة'), style: l10n.caps.copyWith(fontSize: 9.5)),
                   const SizedBox(height: 8),
-                  const Row(
+                  Row(
                     children: [
-                      Expanded(child: _PaletteTile(name: 'Warm Camel', color: Color(0xFFC9A876))),
-                      SizedBox(width: 8),
-                      Expanded(child: _PaletteTile(name: 'Charcoal', color: Color(0xFF3A3A3A))),
+                      Expanded(child: _PaletteTile(name: l10n.tr('Warm Camel', 'جملي دافئ'), color: const Color(0xFFC9A876))),
+                      const SizedBox(width: 8),
+                      Expanded(child: _PaletteTile(name: l10n.tr('Charcoal', 'فحمي'), color: const Color(0xFF3A3A3A))),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Row(
+                  Row(
                     children: [
-                      Expanded(child: _PaletteTile(name: 'Ivory Silk', color: Color(0xFFF3EDE2))),
-                      SizedBox(width: 8),
-                      Expanded(child: _PaletteTile(name: 'Olive Noir', color: Color(0xFF4A4A38))),
+                      Expanded(child: _PaletteTile(name: l10n.tr('Ivory Silk', 'حرير عاجي'), color: const Color(0xFFF3EDE2))),
+                      const SizedBox(width: 8),
+                      Expanded(child: _PaletteTile(name: l10n.tr('Olive Noir', 'زيتي داكن'), color: const Color(0xFF4A4A38))),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Row(
+                  Row(
                     children: [
                       Expanded(
-                        child: _PaletteTile(name: 'Body Fit & Silhouette', icon: Icons.checkroom),
+                        child: _PaletteTile(name: l10n.tr('Body Fit & Silhouette', 'القوام والقصة'), icon: Icons.checkroom),
                       ),
-                      SizedBox(width: 8),
-                      Expanded(child: _PaletteTile(name: 'Fluid Relaxed Tailoring')),
+                      const SizedBox(width: 8),
+                      Expanded(child: _PaletteTile(name: l10n.tr('Fluid Relaxed Tailoring', 'قصّات مريحة منسدلة'))),
                     ],
                   ),
                 ],
@@ -210,10 +262,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Text('ATELIER PREFERENCES', style: AppTextStyles.caps.copyWith(fontSize: 9.5)),
+                Text(l10n.tr('ATELIER PREFERENCES', 'تفضيلات الأتيليه'), style: l10n.caps.copyWith(fontSize: 9.5)),
                 const Spacer(),
-                Text('v2.4 Editorial',
-                    style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+                Text(l10n.tr('v2.4 Editorial', 'الإصدار ٢.٤'),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint))),
               ],
             ),
             const SizedBox(height: 8),
@@ -223,15 +275,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  _PrefRow(icon: Icons.person_outline, title: 'Account Settings', subtitle: 'Email, Security, Password'),
-                  _PrefRow(icon: Icons.dry_cleaning, title: 'My Style Profile', subtitle: 'Manage Aesthetic & Color Filters'),
-                  _PrefRow(icon: Icons.contrast, title: 'Appearance & Theme', subtitle: 'Light Mode / Studio Contrast', trailingChip: 'Editorial Light'),
-                  _PrefRow(icon: Icons.translate, title: 'Language & Region', subtitle: 'English / العربية, Metric sizing', trailingChip: 'EN (UK)'),
-                  _PrefRow(icon: Icons.notifications_outlined, title: 'Notifications & Alerts', subtitle: 'Daily 7:00 AM Outfit Briefs'),
-                  _PrefRow(icon: Icons.lock_outline, title: 'Wardrobe Privacy & Vault', subtitle: 'Biometric FaceID lock enabled', trailingIcon: Icons.fingerprint),
-                  _PrefRow(icon: Icons.support_agent, title: 'Help & Atelier Concierge', subtitle: '24/7 Personal Stylist Support', showDivider: false),
+                  _PrefRow(
+                    icon: Icons.person_outline,
+                    title: l10n.tr('Account Settings', 'إعدادات الحساب'),
+                    subtitle: l10n.tr('Email, Security, Password', 'البريد، الأمان، كلمة المرور'),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MainSettingsScreen())),
+                  ),
+                  _PrefRow(
+                    icon: Icons.dry_cleaning,
+                    title: l10n.tr('My Style Profile', 'ملف أسلوبي'),
+                    subtitle: l10n.tr('Manage Aesthetic & Color Filters', 'إدارة الذوق وفلاتر الألوان'),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyStyleProfileScreen())),
+                  ),
+                  _PrefRow(
+                    icon: Icons.contrast,
+                    title: l10n.tr('Appearance & Theme', 'المظهر والسمة'),
+                    subtitle: l10n.tr('Light Mode / Studio Contrast', 'الوضع الفاتح / تباين الاستوديو'),
+                    trailingChip: themeChip,
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MainSettingsScreen())),
+                  ),
+                  _PrefRow(
+                    icon: Icons.translate,
+                    title: l10n.tr('Language & Region', 'اللغة والمنطقة'),
+                    subtitle: l10n.tr('English / العربية, Metric sizing', 'English / العربية، المقاسات المترية'),
+                    trailingChip: l10n.isArabic ? 'العربية' : 'EN (UK)',
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LanguageSelectionScreen())),
+                  ),
+                  _PrefRow(
+                    icon: Icons.notifications_outlined,
+                    title: l10n.tr('Notifications & Alerts', 'الإشعارات والتنبيهات'),
+                    subtitle: l10n.tr('Daily 7:00 AM Outfit Briefs', 'ملخصات الإطلالة اليومية ٧:٠٠ ص'),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+                  ),
+                  _PrefRow(
+                    icon: Icons.lock_outline,
+                    title: l10n.tr('Wardrobe Privacy & Vault', 'خصوصية الخزانة والخزنة'),
+                    subtitle: l10n.tr('Biometric FaceID lock enabled', 'القفل البيومتري FaceID مفعّل'),
+                    trailingIcon: Icons.fingerprint,
+                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.tr('Biometric settings — demo only.', 'إعدادات البصمة — للعرض التجريبي فقط.'))),
+                    ),
+                  ),
+                  _PrefRow(
+                    icon: Icons.support_agent,
+                    title: l10n.tr('Help & Atelier Concierge', 'المساعدة وكونسيرج الأتيليه'),
+                    subtitle: l10n.tr('24/7 Personal Stylist Support', 'دعم منسّق شخصي على مدار الساعة'),
+                    showDivider: false,
+                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.tr('Concierge support — demo only.', 'دعم الكونسيرج — للعرض التجريبي فقط.'))),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -244,30 +339,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.value, required this.label, required this.sub});
+  const _StatCard({required this.value, required this.label, required this.sub, required this.dest});
   final String value;
   final String label;
   final String sub;
+  final String dest;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-      decoration: BoxDecoration(
-        color: AppColors.cream,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        children: [
-          Text(value, style: AppTextStyles.headlineSerif.copyWith(fontSize: 24)),
-          const SizedBox(height: 2),
-          Text(label,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyStrong.copyWith(fontSize: 10.5)),
-          Text(sub,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(fontSize: 9.5, color: AppColors.hint)),
-        ],
+    final l10n = AppL10n.of(context);
+    return GestureDetector(
+      onTap: dest == 'wardrobe'
+          ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyWardrobeScreen()))
+          : dest == 'saved'
+              ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EmptyFavoritesScreen()))
+              : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+        decoration: BoxDecoration(
+          color: AppColors.cream,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          children: [
+            Text(value, style: AppTextStyles.headlineSerif.copyWith(fontSize: 24)),
+            const SizedBox(height: 2),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 10.5))),
+            Text(sub,
+                textAlign: TextAlign.center,
+                style: l10n.style(AppTextStyles.body.copyWith(fontSize: 9.5, color: AppColors.hint))),
+          ],
+        ),
       ),
     );
   }
@@ -279,13 +383,14 @@ class _DnaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.cream,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(label, style: AppTextStyles.label.copyWith(fontSize: 11.5)),
+      child: Text(label, style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5))),
     );
   }
 }
@@ -298,6 +403,7 @@ class _PaletteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
@@ -323,7 +429,7 @@ class _PaletteTile extends StatelessWidget {
           ],
           Expanded(
             child: Text(name,
-                style: AppTextStyles.label.copyWith(fontSize: 11),
+                style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11)),
                 overflow: TextOverflow.ellipsis),
           ),
         ],
@@ -340,6 +446,7 @@ class _PrefRow extends StatelessWidget {
     this.trailingChip,
     this.trailingIcon,
     this.showDivider = true,
+    this.onTap,
   });
 
   final IconData icon;
@@ -348,50 +455,58 @@ class _PrefRow extends StatelessWidget {
   final String? trailingChip;
   final IconData? trailingIcon;
   final bool showDivider;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 17,
-                backgroundColor: AppColors.cream,
-                child: Icon(icon, size: 16, color: AppColors.ink),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppTextStyles.bodyStrong.copyWith(fontSize: 14)),
-                    Text(subtitle,
-                        style: AppTextStyles.body.copyWith(fontSize: 11, color: AppColors.hint),
-                        overflow: TextOverflow.ellipsis),
-                  ],
+        InkWell(
+          onTap: onTap,
+          borderRadius: showDivider
+              ? BorderRadius.zero
+              : const BorderRadius.vertical(bottom: Radius.circular(22)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 17,
+                  backgroundColor: AppColors.cream,
+                  child: Icon(icon, size: 16, color: AppColors.ink),
                 ),
-              ),
-              if (trailingChip != null) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.camelLight,
-                    borderRadius: BorderRadius.circular(10),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 14))),
+                      Text(subtitle,
+                          style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11, color: AppColors.hint)),
+                          overflow: TextOverflow.ellipsis),
+                    ],
                   ),
-                  child: Text(trailingChip!,
-                      style: AppTextStyles.label.copyWith(fontSize: 9.5, color: AppColors.bronze)),
                 ),
-                const SizedBox(width: 6),
+                if (trailingChip != null) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.camelLight,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(trailingChip!,
+                        style: l10n.style(AppTextStyles.label.copyWith(fontSize: 9.5, color: AppColors.bronze))),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                if (trailingIcon != null) ...[
+                  Icon(trailingIcon, size: 16, color: AppColors.bronze),
+                  const SizedBox(width: 6),
+                ],
+                const Icon(Icons.arrow_forward_ios, size: 13, color: AppColors.hint),
               ],
-              if (trailingIcon != null) ...[
-                Icon(trailingIcon, size: 16, color: AppColors.bronze),
-                const SizedBox(width: 6),
-              ],
-              const Icon(Icons.chevron_right, size: 18, color: AppColors.hint),
-            ],
+            ),
           ),
         ),
         if (showDivider)

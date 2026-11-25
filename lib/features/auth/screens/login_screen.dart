@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/data/mock_profile.dart';
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
@@ -20,7 +22,15 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _hide = true;
 
   @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -29,16 +39,37 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 8),
             const StyliQTopBar(),
             const SizedBox(height: 24),
-            const Align(alignment: AlignmentDirectional.centerStart, child: ChipPill(label: 'AI HAUTE ATELIER')),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ChipPill(label: l10n.tr('AI HAUTE ATELIER', 'أتيليه الذكاء الرفيع')),
+            ),
             const SizedBox(height: 14),
-            const Text('Welcome Back', style: AppTextStyles.displayMedium),
+            Text(
+              l10n.tr('Welcome Back', 'مرحباً بعودتك'),
+              style: l10n.style(AppTextStyles.displayMedium),
+            ),
             const SizedBox(height: 8),
-            const Text('Sign in to access your digital wardrobe and personalized styling capsules.', style: AppTextStyles.body),
+            Text(
+              l10n.tr(
+                'Sign in to access your digital wardrobe and personalized styling capsules.',
+                'سجّل الدخول للوصول إلى خزانتك الرقمية وكبسولات تنسيقك الخاصة.',
+              ),
+              style: l10n.style(AppTextStyles.body),
+            ),
             const SizedBox(height: 24),
-            AtelierField(label: 'Email Address', hint: 'alexandra@domain.com', icon: Icons.alternate_email, controller: _email, keyboardType: TextInputType.emailAddress),
+            AtelierField(
+              label: l10n.tr('Email Address', 'البريد الإلكتروني'),
+              hint: 'alexandra@domain.com',
+              icon: Icons.alternate_email,
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+            ),
             const SizedBox(height: 16),
             AtelierField(
-              label: 'Password', hint: '••••••••••••', icon: Icons.lock_outline, controller: _password,
+              label: l10n.tr('Password', 'كلمة المرور'),
+              hint: '••••••••••••',
+              icon: Icons.lock_outline,
+              controller: _password,
               obscure: _hide,
               trailing: IconButton(
                 icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 19, color: AppColors.grayText),
@@ -58,11 +89,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Text('Remember me', style: AppTextStyles.bodyStrong),
+                Text(l10n.tr('Remember me', 'تذكرني'), style: l10n.style(AppTextStyles.bodyStrong)),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushNamed('/forgot-password'),
-                  child: Text('Forgot Password?', style: AppTextStyles.label.copyWith(color: AppColors.bronze)),
+                  child: Text(
+                    l10n.tr('Forgot Password?', 'نسيت كلمة المرور؟'),
+                    style: l10n.style(AppTextStyles.label.copyWith(color: AppColors.bronze)),
+                  ),
                 ),
               ],
             ),
@@ -74,30 +108,46 @@ class _LoginScreenState extends State<LoginScreen> {
                 }
               },
               builder: (context, state) => PillButton(
-                label: state.status == AuthStatus.submitting ? 'Signing In…' : 'Log In',
+                label: state.status == AuthStatus.submitting
+                    ? l10n.tr('Signing In…', 'جارٍ تسجيل الدخول…')
+                    : l10n.tr('Log In', 'تسجيل الدخول'),
                 showArrow: true,
                 onPressed: state.status != AuthStatus.submitting
-                    ? () => context.read<AuthCubit>().signIn(_email.text, _password.text)
+                    ? () {
+                        if (_email.text.trim().isNotEmpty) {
+                          MockProfile.email = _email.text.trim();
+                        }
+                        context.read<AuthCubit>().signIn(_email.text, _password.text);
+                      }
                     : null,
               ),
             ),
             const SizedBox(height: 20),
-            const Row(
+            Row(
               children: [
-                Expanded(child: Divider(color: AppColors.border)),
+                const Expanded(child: Divider(color: AppColors.border)),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14),
-                  child: Text('OR CONTINUE WITH', style: AppTextStyles.caps),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Text(l10n.tr('OR CONTINUE WITH', 'أو المتابعة عبر'), style: l10n.caps),
                 ),
-                Expanded(child: Divider(color: AppColors.border)),
+                const Expanded(child: Divider(color: AppColors.border)),
               ],
             ),
             const SizedBox(height: 20),
             PillButton(
-              label: 'Continue with Google',
+              label: l10n.tr('Continue with Google', 'المتابعة باستخدام Google'),
               variant: PillVariant.white,
               leading: const Icon(Icons.g_mobiledata, size: 26, color: AppColors.ink),
-              onPressed: () {},
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.tr(
+                      'Google sign-in — connect Firebase to enable.',
+                      'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
+                    )),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 22),
             Container(
@@ -111,17 +161,20 @@ class _LoginScreenState extends State<LoginScreen> {
                         errorBuilder: (context, error, stackTrace) => Container(width: 52, height: 52, color: AppColors.camel)),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(children: [
-                          Icon(Icons.checkroom, size: 12, color: AppColors.bronze),
-                          SizedBox(width: 5),
-                          Text('AUTUMN CAPSULE #04', style: AppTextStyles.caps),
+                          const Icon(Icons.checkroom, size: 12, color: AppColors.bronze),
+                          const SizedBox(width: 5),
+                          Text(l10n.tr('AUTUMN CAPSULE #04', 'كبسولة الخريف #٠٤'), style: l10n.caps),
                         ]),
-                        SizedBox(height: 4),
-                        Text('Curated 12 pieces waiting in your salon', style: AppTextStyles.body),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.tr('Curated 12 pieces waiting in your salon', '١٢ قطعة مختارة بانتظارك في الصالون'),
+                          style: l10n.style(AppTextStyles.body),
+                        ),
                       ],
                     ),
                   ),
@@ -132,10 +185,10 @@ class _LoginScreenState extends State<LoginScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('Don\'t have an account? ', style: AppTextStyles.body),
+                Text(l10n.tr('Don\'t have an account? ', 'ليس لديك حساب؟ '), style: l10n.style(AppTextStyles.body)),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushNamed('/create-account'),
-                  child: const Text('Create Account', style: AppTextStyles.link),
+                  child: Text(l10n.tr('Create Account', 'إنشاء حساب'), style: l10n.style(AppTextStyles.link)),
                 ),
               ],
             ),

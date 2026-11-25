@@ -1,18 +1,48 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 
 /// My Style Profile — Figma node 2-5555 (long scroll frame).
-/// Static mock preferences; no live services.
-class MyStyleProfileScreen extends StatelessWidget {
+/// Interactive mock preferences with EN / AR localization.
+class MyStyleProfileScreen extends StatefulWidget {
   const MyStyleProfileScreen({super.key});
 
   @override
+  State<MyStyleProfileScreen> createState() => _MyStyleProfileScreenState();
+}
+
+class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
+  final Set<String> _styles = {'Casual', 'Minimal', 'Classic', 'Elegant'};
+  final Set<String> _fits = {
+    'Relaxed Tailored',
+    'Oversized Knitwear',
+    'High-Waisted Structured',
+  };
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final styleItems = [
+      ('Casual', l10n.tr('Casual', 'كاجوال')),
+      ('Minimal', l10n.tr('Minimal', 'بسيط')),
+      ('Classic', l10n.tr('Classic', 'كلاسيكي')),
+      ('Elegant', l10n.tr('Elegant', 'أنيق')),
+      ('Formal', l10n.tr('Formal', 'رسمي')),
+      ('Sporty', l10n.tr('Sporty', 'رياضي')),
+      ('Streetwear', l10n.tr('Streetwear', 'ستريت وير')),
+      ('Avant-Garde', l10n.tr('Avant-Garde', 'طليعي')),
+    ];
+    final fitItems = [
+      ('Relaxed Tailored', l10n.tr('Relaxed Tailored', 'مفصل مريح')),
+      ('Oversized Knitwear', l10n.tr('Oversized Knitwear', 'تريكو واسع')),
+      ('High-Waisted Structured', l10n.tr('High-Waisted Structured', 'خصر عالٍ محدد')),
+      ('Skinny / Tight', l10n.tr('Skinny / Tight', 'ضيق')),
+    ];
+
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -20,25 +50,25 @@ class MyStyleProfileScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Container(
-                  width: 40, height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: AppColors.border),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    width: 40, height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(Icons.arrow_back, size: 18),
                   ),
-                  child: const Icon(Icons.arrow_back, size: 18),
                 ),
                 const SizedBox(width: 12),
-                Text('Style Profile',
-                    style: AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
+                Text(l10n.tr('Style Profile', 'ملف الأناقة'),
+                    style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 21))),
                 const Spacer(),
                 const LanguageToggle(),
                 const SizedBox(width: 8),
-                const CircleAvatar(
-                  radius: 17,
-                  backgroundImage: AssetImage('assets/images/avatar.jpg'),
-                ),
+                const AvatarButton(radius: 17),
               ],
             ),
             const SizedBox(height: 14),
@@ -46,20 +76,22 @@ class MyStyleProfileScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.auto_awesome, size: 13, color: AppColors.bronze),
                 const SizedBox(width: 5),
-                Text('ATELIER PERSONALIZATION', style: AppTextStyles.caps),
+                Text(l10n.tr('ATELIER PERSONALIZATION', 'تخصيص الأتيليه'), style: l10n.caps),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Fine-tune your personal aesthetic AI engine for precision outfit '
-              'curation and bespoke seasonal capsules.',
-              style: AppTextStyles.body.copyWith(fontSize: 13, color: AppColors.body, height: 1.45),
+              l10n.tr(
+                'Fine-tune your personal aesthetic AI engine for precision outfit curation and bespoke seasonal capsules.',
+                'اضبط محرك الذكاء الجمالي بدقة لتنسيق إطلالات متقنة وكبسولات موسمية مخصصة لك.',
+              ),
+              style: l10n.style(AppTextStyles.body.copyWith(fontSize: 13, color: AppColors.body, height: 1.45)),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                Text('Preferred Styles',
-                    style: AppTextStyles.bodyStrong.copyWith(fontSize: 15)),
+                Text(l10n.tr('Preferred Styles', 'الأنماط المفضلة'),
+                    style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 15))),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -67,8 +99,8 @@ class MyStyleProfileScreen extends StatelessWidget {
                     color: AppColors.camelLight,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text('4 Selected',
-                      style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.bronze)),
+                  child: Text(l10n.tr('${_styles.length} Selected', 'تم اختيار ${_styles.length}'),
+                      style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.bronze))),
                 ),
               ],
             ),
@@ -76,106 +108,108 @@ class MyStyleProfileScreen extends StatelessWidget {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: const [
-                _StylePill('Casual', selected: true),
-                _StylePill('Minimal', selected: true),
-                _StylePill('Classic', selected: true),
-                _StylePill('Elegant', selected: true),
-                _StylePill('Formal'),
-                _StylePill('Sporty'),
-                _StylePill('Streetwear'),
-                _StylePill('Avant-Garde'),
+              children: [
+                for (final (key, label) in styleItems)
+                  GestureDetector(
+                    onTap: () => setState(() {
+                      _styles.contains(key) ? _styles.remove(key) : _styles.add(key);
+                    }),
+                    child: _StylePill(label, selected: _styles.contains(key)),
+                  ),
               ],
             ),
             const SizedBox(height: 18),
             Row(
               children: [
-                Text('Preferred Color Palette',
-                    style: AppTextStyles.bodyStrong.copyWith(fontSize: 15)),
+                Text(l10n.tr('Preferred Color Palette', 'لوحة الألوان المفضلة'),
+                    style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 15))),
                 const Spacer(),
-                Text('Recommended base',
-                    style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+                Text(l10n.tr('Recommended base', 'الأساس الموصى به'),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint))),
               ],
             ),
             const SizedBox(height: 10),
-            const Row(
+            Row(
               children: [
-                Expanded(child: _ColorTile(name: 'Camel Tan', sub: 'Warm neutral', color: Color(0xFFC9A876), picked: true)),
-                SizedBox(width: 8),
-                Expanded(child: _ColorTile(name: 'Cream / Ivory', sub: 'Soft tone', color: Color(0xFFF3EDE2), picked: true)),
-                SizedBox(width: 8),
-                Expanded(child: _ColorTile(name: 'Charcoal', sub: 'Deep anchor', color: Color(0xFF3A3A3A), picked: true)),
+                Expanded(child: _ColorTile(name: l10n.tr('Camel Tan', 'جملي دافئ'), sub: l10n.tr('Warm neutral', 'محايد دافئ'), color: const Color(0xFFC9A876), picked: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _ColorTile(name: l10n.tr('Cream / Ivory', 'كريمي / عاجي'), sub: l10n.tr('Soft tone', 'درجة ناعمة'), color: const Color(0xFFF3EDE2), picked: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _ColorTile(name: l10n.tr('Charcoal', 'فحمي'), sub: l10n.tr('Deep anchor', 'لون أساسي'), color: const Color(0xFF3A3A3A), picked: true)),
               ],
             ),
             const SizedBox(height: 8),
-            const Row(
+            Row(
               children: [
-                Expanded(child: _ColorTile(name: 'Deep Navy', sub: 'Midnight', color: Color(0xFF232A3A), picked: true)),
-                SizedBox(width: 8),
-                Expanded(child: _ColorTile(name: 'Warm Olive', sub: 'Earth undertone', color: Color(0xFF6B6248), picked: true)),
-                SizedBox(width: 8),
-                Expanded(child: _ColorTile(name: 'Burgundy', sub: 'Rich berry', color: Color(0xFF7A3040), picked: true)),
+                Expanded(child: _ColorTile(name: l10n.tr('Deep Navy', 'كحلي داكن'), sub: l10n.tr('Midnight', 'داكن أنيق'), color: const Color(0xFF232A3A), picked: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _ColorTile(name: l10n.tr('Warm Olive', 'زيتي دافئ'), sub: l10n.tr('Earth undertone', 'ترابي'), color: const Color(0xFF6B6248), picked: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _ColorTile(name: l10n.tr('Burgundy', 'عنابي'), sub: l10n.tr('Rich berry', 'توتي غني'), color: const Color(0xFF7A3040), picked: true)),
               ],
             ),
             const SizedBox(height: 18),
             Row(
               children: [
-                Text('Avoided Colors',
-                    style: AppTextStyles.bodyStrong.copyWith(fontSize: 15)),
+                Text(l10n.tr('Avoided Colors', 'ألوان مستبعدة'),
+                    style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 15))),
                 const SizedBox(width: 5),
                 const Icon(Icons.block, size: 14, color: Colors.redAccent),
                 const Spacer(),
-                Text('Excluded by AI',
-                    style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+                Text(l10n.tr('Excluded by AI', 'مستبعد بالذكاء'),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint))),
               ],
             ),
             const SizedBox(height: 10),
-            const Row(
+            Row(
               children: [
-                Expanded(child: _ColorTile(name: 'Neon Orange', color: Color(0xFFE86A2A), avoided: true)),
-                SizedBox(width: 8),
-                Expanded(child: _ColorTile(name: 'Electric Lime', color: Color(0xFFB8D43A), avoided: true)),
-                SizedBox(width: 8),
-                Expanded(child: _ColorTile(name: 'Fuchsia Pink', color: Color(0xFFD43A8C), avoided: true)),
+                Expanded(child: _ColorTile(name: l10n.tr('Neon Orange', 'برتقالي نيون'), color: const Color(0xFFE86A2A), avoided: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _ColorTile(name: l10n.tr('Electric Lime', 'ليموني ساطع'), color: const Color(0xFFB8D43A), avoided: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _ColorTile(name: l10n.tr('Fuchsia Pink', 'فوشيا ساطع'), color: const Color(0xFFD43A8C), avoided: true)),
               ],
             ),
             const SizedBox(height: 18),
-            Text('Preferred Fits & Silhouettes',
-                style: AppTextStyles.bodyStrong.copyWith(fontSize: 15)),
+            Text(l10n.tr('Preferred Fits & Silhouettes', 'القصّات والمقاسات المفضلة'),
+                style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 15))),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: const [
-                _StylePill('Relaxed Tailored', selected: true),
-                _StylePill('Oversized Knitwear', selected: true),
-                _StylePill('High-Waisted Structured', selected: true),
-                _StylePill('Skinny / Tight'),
+              children: [
+                for (final (key, label) in fitItems)
+                  GestureDetector(
+                    onTap: () => setState(() {
+                      _fits.contains(key) ? _fits.remove(key) : _fits.add(key);
+                    }),
+                    child: _StylePill(label, selected: _fits.contains(key)),
+                  ),
               ],
             ),
             const SizedBox(height: 18),
-            Text('Favorite Clothing Categories',
-                style: AppTextStyles.bodyStrong.copyWith(fontSize: 15)),
+            Text(l10n.tr('Favorite Clothing Categories', 'فئات الملابس المفضلة'),
+                style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 15))),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: const [
-                _CategoryChip(Icons.checkroom, 'Trench Coats & Blazers'),
-                _CategoryChip(Icons.dry_cleaning, 'Silk Blouses'),
-                _CategoryChip(Icons.view_agenda_outlined, 'Pleated Trousers'),
-                _CategoryChip(Icons.directions_walk, 'Minimal Footwear'),
-                _CategoryChip(Icons.shopping_bag_outlined, 'Leather Tote Bags'),
+              children: [
+                _CategoryChip(Icons.checkroom, l10n.tr('Trench Coats & Blazers', 'معاطف ترينش وبليزرات')),
+                _CategoryChip(Icons.dry_cleaning, l10n.tr('Silk Blouses', 'بلوزات حرير')),
+                _CategoryChip(Icons.view_agenda_outlined, l10n.tr('Pleated Trousers', 'بناطيل بكسرات')),
+                _CategoryChip(Icons.directions_walk, l10n.tr('Minimal Footwear', 'أحذية بسيطة')),
+                _CategoryChip(Icons.shopping_bag_outlined, l10n.tr('Leather Tote Bags', 'حقائب جلدية')),
               ],
             ),
             const SizedBox(height: 18),
             Row(
               children: [
-                Text('Style Inspiration Moodboard',
-                    style: AppTextStyles.headlineSerif.copyWith(fontSize: 19)),
+                Text(l10n.tr('Style Inspiration Moodboard', 'لوحة الإلهام الأسلوبي'),
+                    style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 19))),
                 const Spacer(),
-                Text('Active Anchor',
-                    style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+                Text(l10n.tr('Active Anchor', 'المرجع النشط'),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint))),
               ],
             ),
             const SizedBox(height: 10),
@@ -217,7 +251,7 @@ class MyStyleProfileScreen extends StatelessWidget {
                       ),
                     ),
                     Align(
-                      alignment: Alignment.topLeft,
+                      alignment: AlignmentDirectional.topStart,
                       child: Container(
                         margin: const EdgeInsets.all(12),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -230,25 +264,29 @@ class MyStyleProfileScreen extends StatelessWidget {
                           children: [
                             const Icon(Icons.circle, size: 6, color: AppColors.camelLight),
                             const SizedBox(width: 5),
-                            Text('MOODBOARD REFERENCE',
-                                style: AppTextStyles.caps.copyWith(fontSize: 9, color: Colors.white)),
+                            Text(l10n.tr('MOODBOARD REFERENCE', 'مرجع لوحة الإلهام'),
+                                style: l10n.caps.copyWith(fontSize: 9, color: Colors.white)),
                           ],
                         ),
                       ),
                     ),
                     Align(
-                      alignment: Alignment.bottomLeft,
+                      alignment: AlignmentDirectional.bottomStart,
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Current Mood: Warm Minimalist FW25 Curation',
-                                style: AppTextStyles.headlineSerif.copyWith(fontSize: 16, color: Colors.white)),
+                            Text(
+                              l10n.tr('Current Mood: Warm Minimalist FW25 Curation', 'المزاج الحالي: بساطة دافئة خريف وشتاء ٢٥'),
+                              style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 16, color: Colors.white)),
+                            ),
                             const SizedBox(height: 3),
-                            Text('Bespoke wool textures, refined neutrals, tailored drape...',
-                                style: AppTextStyles.body.copyWith(fontSize: 11, color: Colors.white70)),
+                            Text(
+                              l10n.tr('Bespoke wool textures, refined neutrals, tailored drape...', 'خامات صوف فاخرة، درجات محايدة راقية، وقصّات منسدلة...'),
+                              style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11, color: Colors.white70)),
+                            ),
                           ],
                         ),
                       ),
@@ -262,11 +300,16 @@ class MyStyleProfileScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.auto_awesome, size: 13, color: AppColors.bronze),
                 const SizedBox(width: 5),
-                Text('14 visual references',
-                    style: AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint)),
+                Text(l10n.tr('14 visual references', '١٤ مرجعاً بصرياً'),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint))),
                 const Spacer(),
-                Text('+ Upload New Inspiration Photo',
-                    style: AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink)),
+                GestureDetector(
+                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.tr('Photo library — connect image_picker to enable.', 'مكتبة الصور — اربط image_picker للتفعيل.'))),
+                  ),
+                  child: Text(l10n.tr('+ Upload New Inspiration Photo', '+ رفع صورة إلهام جديدة'),
+                      style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink))),
+                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -284,6 +327,7 @@ class _StylePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
@@ -298,8 +342,8 @@ class _StylePill extends StatelessWidget {
             const SizedBox(width: 5),
           ],
           Text(label,
-              style: AppTextStyles.label.copyWith(
-                  fontSize: 12, color: selected ? Colors.white : AppColors.ink)),
+              style: l10n.style(AppTextStyles.label.copyWith(
+                  fontSize: 12, color: selected ? Colors.white : AppColors.ink))),
         ],
       ),
     );
@@ -316,6 +360,7 @@ class _ColorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.all(9),
       decoration: BoxDecoration(
@@ -343,11 +388,11 @@ class _ColorTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name,
-                    style: AppTextStyles.label.copyWith(fontSize: 10.5),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5)),
                     overflow: TextOverflow.ellipsis),
                 if (sub != null)
                   Text(sub!,
-                      style: AppTextStyles.body.copyWith(fontSize: 8.5, color: AppColors.hint),
+                      style: l10n.style(AppTextStyles.body.copyWith(fontSize: 8.5, color: AppColors.hint)),
                       overflow: TextOverflow.ellipsis),
               ],
             ),
@@ -365,6 +410,7 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
@@ -376,7 +422,7 @@ class _CategoryChip extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: AppColors.bronze),
           const SizedBox(width: 6),
-          Text(label, style: AppTextStyles.label.copyWith(fontSize: 11.5)),
+          Text(label, style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5))),
         ],
       ),
     );

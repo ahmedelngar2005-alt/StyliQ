@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/data/mock_profile.dart';
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
@@ -35,19 +36,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   /// Save writes the edits into the mock profile; Cancel discards them.
-  void _save() {
+  void _save(AppL10n l10n) {
     MockProfile.name = _name.text.trim().isEmpty ? MockProfile.name : _name.text.trim();
     MockProfile.handle = _handle.text.trim();
-    MockProfile.email = _email.text.trim();
+    MockProfile.email = _email.text.trim().isEmpty ? MockProfile.email : _email.text.trim();
     MockProfile.phone = _phone.text.trim();
     MockProfile.bias = _bias;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.tr('Profile changes saved.', 'تم حفظ تعديلات الحساب.'))),
+    );
     Navigator.of(context).maybePop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final biasOptions = [
+      ('Feminine', l10n.tr('Feminine', 'نسائي')),
+      ('Masculine', l10n.tr('Masculine', 'رجالي')),
+      ('Fluid / All', l10n.tr('Fluid / All', 'مرن / الكل')),
+    ];
+
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -55,25 +65,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Container(
-                  width: 40, height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: AppColors.border),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    width: 40, height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(Icons.arrow_back, size: 18),
                   ),
-                  child: const Icon(Icons.arrow_back, size: 18),
                 ),
                 const SizedBox(width: 12),
-                Text('Edit Profile',
-                    style: AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
+                Text(l10n.tr('Edit Profile', 'تعديل الملف الشخصي'),
+                    style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 21))),
                 const Spacer(),
                 const LanguageToggle(),
                 const SizedBox(width: 8),
-                const CircleAvatar(
-                  radius: 17,
-                  backgroundImage: AssetImage('assets/images/avatar.jpg'),
-                ),
+                const AvatarButton(radius: 17),
               ],
             ),
             const SizedBox(height: 16),
@@ -84,8 +94,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     radius: 44,
                     backgroundImage: AssetImage('assets/images/avatar.jpg'),
                   ),
-                  Positioned(
-                    right: 0,
+                  PositionedDirectional(
+                    end: 0,
                     bottom: 2,
                     child: Container(
                       width: 26, height: 26,
@@ -107,33 +117,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 children: [
                   const Icon(Icons.auto_awesome, size: 12, color: AppColors.bronze),
                   const SizedBox(width: 5),
-                  Text('Change Atelier Portrait',
-                      style: AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink)),
+                  Text(l10n.tr('Change Atelier Portrait', 'تغيير صورة الأتيليه'),
+                      style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink))),
                 ],
               ),
             ),
             const SizedBox(height: 16),
             _FieldBlock(
-              label: 'FULL NAME',
+              label: l10n.tr('FULL NAME', 'الاسم الكامل'),
               controller: _name,
               icon: Icons.person_outline,
             ),
             const SizedBox(height: 12),
             _FieldBlock(
-              label: 'WARDROBE HANDLE',
+              label: l10n.tr('WARDROBE HANDLE', 'اسم المستخدم'),
               controller: _handle,
               icon: Icons.alternate_email,
             ),
             const SizedBox(height: 12),
             _FieldBlock(
-              label: 'EMAIL ADDRESS',
+              label: l10n.tr('EMAIL ADDRESS', 'البريد الإلكتروني'),
               controller: _email,
               icon: Icons.mail_outline,
               verified: true,
             ),
             const SizedBox(height: 12),
             _FieldBlock(
-              label: 'PHONE NUMBER',
+              label: l10n.tr('PHONE NUMBER', 'رقم الهاتف'),
               controller: _phone,
               icon: Icons.phone_outlined,
               optional: true,
@@ -141,7 +151,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Text('STYLING & TAILORING BIAS', style: AppTextStyles.caps.copyWith(fontSize: 10)),
+                Text(l10n.tr('STYLING & TAILORING BIAS', 'تفضيل التنسيق والقصّة'),
+                    style: l10n.caps.copyWith(fontSize: 10)),
                 const Spacer(),
                 const Icon(Icons.auto_awesome, size: 13, color: AppColors.bronze),
               ],
@@ -155,21 +166,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               child: Row(
                 children: [
-                  for (final option in const ['Feminine', 'Masculine', 'Fluid / All'])
+                  for (final (key, label) in biasOptions)
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => setState(() => _bias = option),
+                        onTap: () => setState(() => _bias = key),
                         child: Container(
                           height: 36,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: _bias == option ? AppColors.ink : Colors.transparent,
+                            color: _bias == key ? AppColors.ink : Colors.transparent,
                             borderRadius: BorderRadius.circular(18),
                           ),
-                          child: Text(option,
-                              style: AppTextStyles.label.copyWith(
+                          child: Text(label,
+                              style: l10n.style(AppTextStyles.label.copyWith(
                                   fontSize: 11.5,
-                                  color: _bias == option ? Colors.white : AppColors.ink)),
+                                  color: _bias == key ? Colors.white : AppColors.ink))),
                         ),
                       ),
                     ),
@@ -177,10 +188,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text('Calibrates AI fit algorithms and runway silhouette suggestions.',
-                style: AppTextStyles.body.copyWith(fontSize: 11.5, color: AppColors.body)),
+            Text(
+              l10n.tr(
+                'Calibrates AI fit algorithms and runway silhouette suggestions.',
+                'يعاير خوارزميات الملاءمة واقتراحات القصّات المناسبة لك.',
+              ),
+              style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11.5, color: AppColors.body)),
+            ),
             const SizedBox(height: 14),
-            Text('LOCATION & MICROCLIMATE SYNC', style: AppTextStyles.caps.copyWith(fontSize: 10)),
+            Text(l10n.tr('LOCATION & MICROCLIMATE SYNC', 'مزامنة الموقع والطقس المحلي'),
+                style: l10n.caps.copyWith(fontSize: 10)),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(14),
@@ -201,10 +218,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Paris, France',
-                            style: AppTextStyles.bodyStrong.copyWith(fontSize: 14.5)),
-                        Text('CET • Mild Temperate (17°C)',
-                            style: AppTextStyles.body.copyWith(fontSize: 11.5, color: AppColors.body)),
+                        Text(MockProfile.city,
+                            style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 14.5))),
+                        Text(l10n.tr('CET • Mild Temperate (17°C)', 'توقيت وسط أوروبا • معتدل (١٧°م)'),
+                            style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11.5, color: AppColors.body))),
                       ],
                     ),
                   ),
@@ -220,12 +237,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   backgroundColor: AppColors.ink,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
                 ),
-                onPressed: _save,
+                onPressed: () => _save(l10n),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('SAVE CHANGES',
-                        style: AppTextStyles.button.copyWith(color: Colors.white, letterSpacing: 1.2)),
+                    Text(l10n.tr('SAVE CHANGES', 'حفظ التغييرات'),
+                        style: l10n.style(AppTextStyles.button.copyWith(color: Colors.white, letterSpacing: 1.2))),
                     const SizedBox(width: 8),
                     const Icon(Icons.check, size: 16, color: Colors.white),
                   ],
@@ -241,8 +258,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
                 ),
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: Text('CANCEL',
-                    style: AppTextStyles.button.copyWith(color: AppColors.ink, letterSpacing: 1.2)),
+                child: Text(l10n.tr('CANCEL', 'إلغاء'),
+                    style: l10n.style(AppTextStyles.button.copyWith(color: AppColors.ink, letterSpacing: 1.2))),
               ),
             ),
             const SizedBox(height: 16),
@@ -270,12 +287,13 @@ class _FieldBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Text(label, style: AppTextStyles.caps.copyWith(fontSize: 10)),
+            Text(label, style: l10n.caps.copyWith(fontSize: 10)),
             const Spacer(),
             if (verified)
               Row(
@@ -283,13 +301,13 @@ class _FieldBlock extends StatelessWidget {
                 children: [
                   const Icon(Icons.verified, size: 12, color: AppColors.bronze),
                   const SizedBox(width: 3),
-                  Text('Verified',
-                      style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.bronze)),
+                  Text(l10n.tr('Verified', 'موثّق'),
+                      style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.bronze))),
                 ],
               ),
             if (optional)
-              Text('Optional',
-                  style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+              Text(l10n.tr('Optional', 'اختياري'),
+                  style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint))),
           ],
         ),
         const SizedBox(height: 7),

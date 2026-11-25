@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
@@ -9,6 +10,7 @@ class AuthWelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -19,44 +21,66 @@ class AuthWelcomeScreen extends StatelessWidget {
             const SizedBox(height: 28),
             const Center(child: MonogramEmblem(diameter: 76, withSparkle: true)),
             const SizedBox(height: 26),
-            const Text('Elevate Your Everyday\nWardrobe',
-                textAlign: TextAlign.center, style: AppTextStyles.displayMedium),
+            Text(
+              l10n.tr('Elevate Your Everyday\nWardrobe', 'ارتقِ بإطلالتك\nاليومية كل يوم'),
+              textAlign: TextAlign.center,
+              style: l10n.style(AppTextStyles.displayMedium),
+            ),
             const SizedBox(height: 12),
-            const Text('Join the private atelier of AI-curated\npersonal styling.',
-                textAlign: TextAlign.center, style: AppTextStyles.body),
+            Text(
+              l10n.tr(
+                'Join the private atelier of AI-curated\npersonal styling.',
+                'انضم إلى الأتيليه الخاص للتنسيق\nالشخصي بالذكاء الاصطناعي.',
+              ),
+              textAlign: TextAlign.center,
+              style: l10n.style(AppTextStyles.body),
+            ),
             const SizedBox(height: 16),
-            const Center(child: ChipPill(label: 'BESPOKE CAPSULES • EDITION 2025')),
+            Center(
+              child: ChipPill(
+                label: l10n.tr('BESPOKE CAPSULES • EDITION 2025', 'كبسولات مخصصة • إصدار ٢٠٢٥'),
+              ),
+            ),
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(28)),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  ArchImage(asset: 'assets/images/auth_tailored.jpg', width: 88, height: 116, label: 'TAILORED'),
-                  SizedBox(width: 12),
-                  ArchImage(asset: 'assets/images/auth_curation.jpg', width: 88, height: 116, label: 'CURATION'),
-                  SizedBox(width: 12),
-                  ArchImage(asset: 'assets/images/auth_fit.jpg', width: 88, height: 116, label: 'FIT'),
+                  ArchImage(asset: 'assets/images/auth_tailored.jpg', width: 88, height: 116, label: l10n.tr('TAILORED', 'مفصّل')),
+                  const SizedBox(width: 12),
+                  ArchImage(asset: 'assets/images/auth_curation.jpg', width: 88, height: 116, label: l10n.tr('CURATION', 'انتقاء')),
+                  const SizedBox(width: 12),
+                  ArchImage(asset: 'assets/images/auth_fit.jpg', width: 88, height: 116, label: l10n.tr('FIT', 'تناسق')),
                 ],
               ),
             ),
             const SizedBox(height: 24),
             PillButton(
-              label: 'Continue with Google',
+              label: l10n.tr('Continue with Google', 'المتابعة باستخدام Google'),
               variant: PillVariant.white,
               leading: const Icon(Icons.g_mobiledata, size: 26, color: AppColors.ink),
-              onPressed: () {},
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.tr(
+                      'Google sign-in — connect Firebase to enable.',
+                      'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
+                    )),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 12),
             PillButton(
-              label: 'Continue with Email',
+              label: l10n.tr('Continue with Email', 'المتابعة بالبريد الإلكتروني'),
               leading: const Icon(Icons.mail_outline, size: 18, color: AppColors.white),
               onPressed: () => Navigator.of(context).pushNamed('/create-account'),
             ),
             const SizedBox(height: 12),
             PillButton(
-              label: 'Continue as Guest',
+              label: l10n.tr('Continue as Guest', 'المتابعة كضيف'),
               variant: PillVariant.camel,
               leading: const Icon(Icons.person_outline, size: 18, color: AppColors.ink),
               onPressed: () => Navigator.of(context).pushNamed('/guest'),
@@ -65,10 +89,10 @@ class AuthWelcomeScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('Already have an account? ', style: AppTextStyles.body),
+                Text(l10n.tr('Already have an account? ', 'لديك حساب بالفعل؟ '), style: l10n.style(AppTextStyles.body)),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushNamed('/login'),
-                  child: const Text('Log In', style: AppTextStyles.link),
+                  child: Text(l10n.tr('Log In', 'تسجيل الدخول'), style: l10n.style(AppTextStyles.link)),
                 ),
               ],
             ),
@@ -76,10 +100,10 @@ class AuthWelcomeScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('New to StyliQ? ', style: AppTextStyles.body),
+                Text(l10n.tr('New to StyliQ? ', 'جديد في StyliQ؟ '), style: l10n.style(AppTextStyles.body)),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushNamed('/create-account'),
-                  child: const Text('Create Account', style: AppTextStyles.link),
+                  child: Text(l10n.tr('Create Account', 'إنشاء حساب'), style: l10n.style(AppTextStyles.link)),
                 ),
               ],
             ),
@@ -87,13 +111,19 @@ class AuthWelcomeScreen extends StatelessWidget {
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
-                style: AppTextStyles.body.copyWith(fontSize: 12),
-                children: const [
-                  TextSpan(text: 'By continuing, you agree to our '),
-                  TextSpan(text: 'Terms of Service', style: TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, color: AppColors.ink)),
-                  TextSpan(text: ' and\n'),
-                  TextSpan(text: 'Privacy Policy', style: TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, color: AppColors.ink)),
-                  TextSpan(text: '.'),
+                style: l10n.style(AppTextStyles.body.copyWith(fontSize: 12)),
+                children: [
+                  TextSpan(text: l10n.tr('By continuing, you agree to our ', 'بالمتابعة، فإنك توافق على ')),
+                  TextSpan(
+                    text: l10n.tr('Terms of Service', 'شروط الخدمة'),
+                    style: const TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, color: AppColors.ink),
+                  ),
+                  TextSpan(text: l10n.tr(' and\n', ' و\n')),
+                  TextSpan(
+                    text: l10n.tr('Privacy Policy', 'سياسة الخصوصية'),
+                    style: const TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, color: AppColors.ink),
+                  ),
+                  const TextSpan(text: '.'),
                 ],
               ),
             ),

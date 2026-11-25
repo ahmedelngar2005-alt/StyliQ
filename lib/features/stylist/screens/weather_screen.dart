@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_colors.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/stylist/screens/ai_stylist_screen.dart';
 
-class WeatherScreen extends StatelessWidget {
+class WeatherScreen extends StatefulWidget {
   const WeatherScreen({super.key});
 
   @override
+  State<WeatherScreen> createState() => _WeatherScreenState();
+}
+
+class _WeatherScreenState extends State<WeatherScreen> {
+  bool _atmosphericFilter = true;
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -18,7 +26,11 @@ class WeatherScreen extends StatelessWidget {
             Row(
               children: [
                 const BackCircle(),
-                const Expanded(child: Center(child: Text('Weather', style: AppTextStyles.bodyStrong))),
+                Expanded(
+                  child: Center(
+                    child: Text(l10n.tr('Weather', 'الطقس'), style: l10n.style(AppTextStyles.bodyStrong)),
+                  ),
+                ),
                 const LanguageToggle(compact: true),
                 const SizedBox(width: 8),
                 Container(
@@ -30,9 +42,10 @@ class WeatherScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Row(children: [
-              Text('STEP 3 OF 4 • CLIMATE CONTEXT', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+              Text(l10n.tr('STEP 3 OF 4 • CLIMATE CONTEXT', 'الخطوة ٣ من ٤ • سياق الطقس'),
+                  style: l10n.caps.copyWith(fontSize: 9)),
               const Spacer(),
-              const ChipPill(label: 'Live Telemetry', icon: Icons.sensors),
+              ChipPill(label: l10n.tr('Live Telemetry', 'بيانات حية'), icon: Icons.sensors),
             ]),
             const SizedBox(height: 14),
             Container(
@@ -46,19 +59,21 @@ class WeatherScreen extends StatelessWidget {
                 Row(children: [
                   const Icon(Icons.near_me_outlined, size: 12, color: AppColors.bronze),
                   const SizedBox(width: 6),
-                  Text('CURRENT LOCATION', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+                  Text(l10n.tr('CURRENT LOCATION', 'الموقع الحالي'), style: l10n.caps.copyWith(fontSize: 9)),
                   const Spacer(),
                   const Icon(Icons.refresh, size: 15, color: AppColors.bronze),
                 ]),
                 const SizedBox(height: 6),
-                const Text('Paris, 8th Arrondissement', style: AppTextStyles.headlineSerif),
+                Text(l10n.tr('Paris, 8th Arrondissement', 'باريس، الدائرة الثامنة'),
+                    style: l10n.style(AppTextStyles.headlineSerif)),
                 const SizedBox(height: 10),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('18°C', style: AppTextStyles.displayLarge.copyWith(fontSize: 44)),
                       const SizedBox(height: 2),
-                      Text('Feels like 17°C • Mild Autumn Drift', style: AppTextStyles.body.copyWith(fontSize: 11)),
+                      Text(l10n.tr('Feels like 17°C • Mild Autumn Drift', 'المحسوسة ١٧°م • أجواء خريفية لطيفة'),
+                          style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11))),
                     ]),
                   ),
                   Container(
@@ -67,20 +82,31 @@ class WeatherScreen extends StatelessWidget {
                     child: Column(children: [
                       const Icon(Icons.cloud_outlined, size: 20, color: AppColors.bronze),
                       const SizedBox(height: 3),
-                      Text('Partly Cloudy', style: AppTextStyles.caps.copyWith(fontSize: 8)),
+                      Text(l10n.tr('Partly Cloudy', 'غائم جزئياً'), style: l10n.caps.copyWith(fontSize: 8)),
                     ]),
                   ),
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: _metric(Icons.umbrella_outlined, 'RAIN RISK', '15% • Negligible')),
+                  Expanded(child: _metric(l10n, Icons.umbrella_outlined, l10n.tr('RAIN RISK', 'احتمال المطر'), l10n.tr('15% • Negligible', '١٥٪ • ضعيف'))),
                   const SizedBox(width: 10),
-                  Expanded(child: _metric(Icons.air, 'AIR CURRENT', '12 km/h WN')),
+                  Expanded(child: _metric(l10n, Icons.air, l10n.tr('AIR CURRENT', 'سرعة الرياح'), l10n.tr('12 km/h WN', '١٢ كم/س شمال غرب'))),
                 ]),
                 const SizedBox(height: 10),
                 Row(children: [
-                  Expanded(child: Text('Humidity: 58% • Air Quality: Pristine', style: AppTextStyles.body.copyWith(fontSize: 11))),
-                  Text('Change Location ›', style: AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.bronze)),
+                  Expanded(
+                    child: Text(
+                      l10n.tr('Humidity: 58% • Air Quality: Pristine', 'الرطوبة: ٥٨٪ • جودة الهواء: نقية'),
+                      style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11)),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.tr('Location services — connect geolocator to enable.', 'خدمات الموقع — اربط geolocator للتفعيل.'))),
+                    ),
+                    child: Text(l10n.tr('Change Location ›', 'تغيير الموقع ‹'),
+                        style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.bronze))),
+                  ),
                 ]),
               ]),
             ),
@@ -96,20 +122,30 @@ class WeatherScreen extends StatelessWidget {
                 Row(children: [
                   const Icon(Icons.auto_awesome, size: 12, color: AppColors.bronze),
                   const SizedBox(width: 6),
-                  Text('ATELIER LAYERING MATRIX', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+                  Text(l10n.tr('ATELIER LAYERING MATRIX', 'مصفوفة الطبقات الذكية'),
+                      style: l10n.caps.copyWith(fontSize: 9)),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(10)),
-                    child: Text('BALANCED THERMAL', style: AppTextStyles.caps.copyWith(fontSize: 8)),
+                    child: Text(l10n.tr('BALANCED THERMAL', 'توازن حراري'), style: l10n.caps.copyWith(fontSize: 8)),
                   ),
                 ]),
                 const SizedBox(height: 10),
-                const Text('Mid-weight Wool Coat + Silk Base Layer + Structured Trousers', style: AppTextStyles.headlineSerif),
+                Text(
+                  l10n.tr(
+                    'Mid-weight Wool Coat + Silk Base Layer + Structured Trousers',
+                    'معطف صوف متوسط + طبقة حرير أساسية + بنطال محدد القصة',
+                  ),
+                  style: l10n.style(AppTextStyles.headlineSerif),
+                ),
                 const SizedBox(height: 8),
-                const Text(
-                  'No heavy water resistance required for diurnal movement. Evening temperates gently settle towards 12°C in the 8th Arrondissement — a tailored double-faced cashmere or camel overcoat provides optimal thermal poise.',
-                  style: AppTextStyles.body,
+                Text(
+                  l10n.tr(
+                    'No heavy water resistance required for diurnal movement. Evening temperates gently settle towards 12°C in the 8th Arrondissement — a tailored double-faced cashmere or camel overcoat provides optimal thermal poise.',
+                    'لا حاجة لحماية ثقيلة من المطر نهاراً. تنخفض الحرارة مساءً إلى ١٢°م — معطف كشمير أو صوف جملي مزدوج الوجه يمنحك دفئاً مثالياً وأناقة متزنة.',
+                  ),
+                  style: l10n.style(AppTextStyles.body),
                 ),
                 const SizedBox(height: 12),
                 Container(
@@ -120,12 +156,17 @@ class WeatherScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('FABRIC STRATEGY', style: AppTextStyles.caps.copyWith(fontSize: 8)),
+                        Text(l10n.tr('FABRIC STRATEGY', 'استراتيجية الخامات'), style: l10n.caps.copyWith(fontSize: 8)),
                         const SizedBox(height: 2),
-                        const Text('Breathable Insulation', style: AppTextStyles.bodyStrong),
+                        Text(l10n.tr('Breathable Insulation', 'عزل حراري مسامي'), style: l10n.style(AppTextStyles.bodyStrong)),
                         const SizedBox(height: 2),
-                        Text('Prioritizing natural fibers for micro-climate regulation indoors and out.',
-                            style: AppTextStyles.body.copyWith(fontSize: 11)),
+                        Text(
+                          l10n.tr(
+                            'Prioritizing natural fibers for micro-climate regulation indoors and out.',
+                            'إعطاء الأولوية للألياف الطبيعية لتنظيم الحرارة داخلياً وخارجياً.',
+                          ),
+                          style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11)),
+                        ),
                       ]),
                     ),
                   ]),
@@ -134,16 +175,18 @@ class WeatherScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Row(children: [
-              Text('Curation Requirements', style: AppTextStyles.bodyStrong.copyWith(fontSize: 16)),
+              Text(l10n.tr('Curation Requirements', 'متطلبات التنسيق'),
+                  style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 16))),
               const Spacer(),
-              Text('3 Adaptive Layers', style: AppTextStyles.caps.copyWith(fontSize: 9, color: AppColors.grayText)),
+              Text(l10n.tr('3 Adaptive Layers', '٣ طبقات متكيفة'),
+                  style: l10n.caps.copyWith(fontSize: 9, color: AppColors.grayText)),
             ]),
             const SizedBox(height: 10),
-            const _ReqRow(icon: Icons.checkroom, title: 'Outer Shell', badge: 'CRUCIAL', sub: 'Tailored Overcoat or Wool Trench'),
+            _ReqRow(icon: Icons.checkroom, title: l10n.tr('Outer Shell', 'الطبقة الخارجية'), badge: l10n.tr('CRUCIAL', 'أساسي'), sub: l10n.tr('Tailored Overcoat or Wool Trench', 'معطف مفصّل أو ترينش صوف')),
             const SizedBox(height: 8),
-            const _ReqRow(icon: Icons.dry_cleaning, title: 'Base & Core', badge: 'THERMAL OPT', sub: 'Silk Blouse or Light Cashmere Knit'),
+            _ReqRow(icon: Icons.dry_cleaning, title: l10n.tr('Base & Core', 'الطبقة الأساسية'), badge: l10n.tr('THERMAL OPT', 'مثالي حرارياً'), sub: l10n.tr('Silk Blouse or Light Cashmere Knit', 'بلوزة حرير أو تريكو كشمير خفيف')),
             const SizedBox(height: 8),
-            const _ReqRow(icon: Icons.hiking, title: 'Footwear', badge: 'DRY PAVEMENT', sub: 'Burnished Loafers or Ankle Leather Boots'),
+            _ReqRow(icon: Icons.hiking, title: l10n.tr('Footwear', 'الأحذية'), badge: l10n.tr('DRY PAVEMENT', 'أرضية جافة'), sub: l10n.tr('Burnished Loafers or Ankle Leather Boots', 'حذاء لوفرز أو بوت جلد قصير')),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -153,8 +196,11 @@ class WeatherScreen extends StatelessWidget {
                 border: Border.all(color: AppColors.border),
               ),
               child: Row(children: [
-                const Expanded(child: Text('Apply Atmospheric Filter', style: AppTextStyles.bodyStrong)),
-                Switch(value: true, onChanged: (_) {}, activeThumbColor: AppColors.ink),
+                Expanded(
+                  child: Text(l10n.tr('Apply Atmospheric Filter', 'تطبيق فلتر الطقس التلقائي'),
+                      style: l10n.style(AppTextStyles.bodyStrong)),
+                ),
+                Switch(value: _atmosphericFilter, onChanged: (v) => setState(() => _atmosphericFilter = v), activeThumbColor: AppColors.ink),
               ]),
             ),
             const SizedBox(height: 12),
@@ -166,40 +212,54 @@ class WeatherScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Stylist Note', style: AppTextStyles.bodyStrong),
+                    Text(l10n.tr('Stylist Note', 'ملاحظة المنسّق'), style: l10n.style(AppTextStyles.bodyStrong)),
                     const SizedBox(height: 4),
-                    Text('Evening settles towards 12°C; the double-faced camel overcoat preserves line and warmth without bulk.',
-                        style: AppTextStyles.body.copyWith(fontSize: 12)),
+                    Text(
+                      l10n.tr(
+                        'Evening settles towards 12°C; the double-faced camel overcoat preserves line and warmth without bulk.',
+                        'تنخفض الحرارة مساءً إلى ١٢°م؛ المعطف الجملي يحفظ أناقة القصة والدفء دون ثقل.',
+                      ),
+                      style: l10n.style(AppTextStyles.body.copyWith(fontSize: 12)),
+                    ),
                   ]),
                 ),
               ]),
             ),
             const SizedBox(height: 18),
-            PillButton(label: 'Apply Weather & Select Items', showArrow: true, onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiStylistScreen()));
-            }),
+            PillButton(
+              label: l10n.tr('Apply Weather & Select Items', 'تطبيق الطقس واختيار القطع'),
+              showArrow: true,
+              onPressed: () {
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiStylistScreen()));
+              },
+            ),
             const SizedBox(height: 14),
-            Center(child: GestureDetector(
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiStylistScreen())),
-              child: Text('Skip Weather Constraint', style: AppTextStyles.link.copyWith(decoration: TextDecoration.none, color: AppColors.grayText)),
-            )),
+            Center(
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiStylistScreen())),
+                child: Text(
+                  l10n.tr('Skip Weather Constraint', 'تخطي قيد الطقس'),
+                  style: l10n.style(AppTextStyles.link.copyWith(decoration: TextDecoration.none, color: AppColors.grayText)),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _metric(IconData icon, String label, String value) => Container(
+  Widget _metric(AppL10n l10n, IconData icon, String label, String value) => Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(icon, size: 13, color: AppColors.bronze),
             const SizedBox(width: 5),
-            Text(label, style: AppTextStyles.caps.copyWith(fontSize: 8)),
+            Text(label, style: l10n.caps.copyWith(fontSize: 8)),
           ]),
           const SizedBox(height: 5),
-          Text(value, style: AppTextStyles.bodyStrong.copyWith(fontSize: 13)),
+          Text(value, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13))),
         ]),
       );
 }
@@ -211,36 +271,39 @@ class _ReqRow extends StatelessWidget {
   final String badge;
   final String sub;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(children: [
+        Container(
+          width: 36, height: 36,
+          decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
+          child: Icon(icon, size: 17, color: AppColors.bronze),
         ),
-        child: Row(children: [
-          Container(
-            width: 36, height: 36,
-            decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
-            child: Icon(icon, size: 17, color: AppColors.bronze),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Text(title, style: AppTextStyles.bodyStrong.copyWith(fontSize: 13)),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(9)),
-                  child: Text(badge, style: AppTextStyles.caps.copyWith(fontSize: 8)),
-                ),
-              ]),
-              const SizedBox(height: 2),
-              Text(sub, style: AppTextStyles.body.copyWith(fontSize: 11)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13))),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(9)),
+                child: Text(badge, style: l10n.caps.copyWith(fontSize: 8)),
+              ),
             ]),
-          ),
-          const Icon(Icons.check_circle, size: 18, color: AppColors.bronze),
-        ]),
-      );
+            const SizedBox(height: 2),
+            Text(sub, style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11))),
+          ]),
+        ),
+        const Icon(Icons.check_circle, size: 18, color: AppColors.bronze),
+      ]),
+    );
+  }
 }

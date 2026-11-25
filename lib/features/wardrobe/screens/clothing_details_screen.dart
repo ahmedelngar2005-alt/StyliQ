@@ -21,14 +21,25 @@ class ClothingDetailsScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                const _CircleBtn(icon: Icons.arrow_back),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: const _CircleBtn(icon: Icons.arrow_back),
+                ),
                 const SizedBox(width: 12),
                 Text('Garment Detail',
                     style: AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
                 const Spacer(),
-                const _CircleBtn(icon: Icons.favorite, filled: true),
+                GestureDetector(
+                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Saved to favourites.'))),
+                  child: const _CircleBtn(icon: Icons.favorite, filled: true),
+                ),
                 const SizedBox(width: 8),
-                const _CircleBtn(icon: Icons.ios_share),
+                GestureDetector(
+                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Share link copied.'))),
+                  child: const _CircleBtn(icon: Icons.ios_share),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -296,7 +307,8 @@ class ClothingDetailsScreen extends StatelessWidget {
                   backgroundColor: AppColors.ink,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
                 ),
-                onPressed: () {},
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Edit garment — demo only.'))),
                 icon: const Icon(Icons.edit_note, color: Colors.white),
                 label: Text('Edit Garment Details',
                     style: AppTextStyles.button.copyWith(color: Colors.white)),

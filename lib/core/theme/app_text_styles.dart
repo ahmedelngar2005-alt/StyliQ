@@ -6,9 +6,10 @@ class AppTextStyles {
 
   static const String serif = 'PlayfairDisplay';
   static const String sans = 'Manrope';
+  static const String arabic = 'Cairo';
 
   /// Arabic glyphs fall back to Cairo on every style.
-  static const List<String> fallback = ['Cairo'];
+  static const List<String> fallback = [arabic];
 
   static const TextStyle displayLarge = TextStyle(
     fontFamily: serif, fontWeight: FontWeight.w600,

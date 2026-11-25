@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/data/mock_profile.dart';
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
@@ -21,6 +23,26 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   bool _agree = false;
   bool _hidePassword = true;
 
+  @override
+  void initState() {
+    super.initState();
+    _password.addListener(_onPasswordChanged);
+  }
+
+  void _onPasswordChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _password.removeListener(_onPasswordChanged);
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
   int get _strength {
     final p = _password.text;
     if (p.isEmpty) return 0;
@@ -34,6 +56,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     final strength = _strength;
     return Scaffold(
       body: SafeArea(
@@ -43,18 +66,44 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             const SizedBox(height: 8),
             const StyliQTopBar(),
             const SizedBox(height: 20),
-            const Align(alignment: AlignmentDirectional.centerStart, child: ChipPill(label: 'ATELIER ACCESS')),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ChipPill(label: l10n.tr('ATELIER ACCESS', 'دخول الأتيليه')),
+            ),
             const SizedBox(height: 14),
-            const Text('Create Your Atelier Profile', style: AppTextStyles.displayMedium),
+            Text(
+              l10n.tr('Create Your Atelier Profile', 'أنشئ ملفك في الأتيليه'),
+              style: l10n.style(AppTextStyles.displayMedium),
+            ),
             const SizedBox(height: 8),
-            const Text('Begin curating your smart wardrobe and bespoke outfit looks.', style: AppTextStyles.body),
+            Text(
+              l10n.tr(
+                'Begin curating your smart wardrobe and bespoke outfit looks.',
+                'ابدأ تنسيق خزانتك الذكية وإطلالاتك المخصصة.',
+              ),
+              style: l10n.style(AppTextStyles.body),
+            ),
             const SizedBox(height: 24),
-            AtelierField(label: 'Full Name', hint: 'e.g. Elena Rostova', icon: Icons.person_outline, controller: _name),
-            const SizedBox(height: 16),
-            AtelierField(label: 'Email Address', hint: 'e.g. elena@example.com', icon: Icons.alternate_email, controller: _email, keyboardType: TextInputType.emailAddress),
+            AtelierField(
+              label: l10n.tr('Full Name', 'الاسم الكامل'),
+              hint: l10n.tr('e.g. Elena Rostova', 'مثال: سارة المنصور'),
+              icon: Icons.person_outline,
+              controller: _name,
+            ),
             const SizedBox(height: 16),
             AtelierField(
-              label: 'Password', hint: 'FashionCurator2025!', icon: Icons.lock_outline, controller: _password,
+              label: l10n.tr('Email Address', 'البريد الإلكتروني'),
+              hint: 'e.g. elena@example.com',
+              icon: Icons.alternate_email,
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+            ),
+            const SizedBox(height: 16),
+            AtelierField(
+              label: l10n.tr('Password', 'كلمة المرور'),
+              hint: 'FashionCurator2025!',
+              icon: Icons.lock_outline,
+              controller: _password,
               obscure: _hidePassword,
               trailing: IconButton(
                 icon: Icon(_hidePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 19, color: AppColors.grayText),
@@ -75,13 +124,20 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                     )),
                 const SizedBox(width: 10),
-                Text(strength >= 4 ? 'STRONG' : (strength >= 2 ? 'FAIR' : 'WEAK'),
-                    style: AppTextStyles.caps.copyWith(color: AppColors.grayText, fontSize: 10)),
+                Text(
+                  strength >= 4
+                      ? l10n.tr('STRONG', 'قوية')
+                      : (strength >= 2 ? l10n.tr('FAIR', 'متوسطة') : l10n.tr('WEAK', 'ضعيفة')),
+                  style: l10n.caps.copyWith(color: AppColors.grayText, fontSize: 10),
+                ),
               ],
             ),
             const SizedBox(height: 16),
             AtelierField(
-              label: 'Confirm Password', hint: 'FashionCurator2025!', icon: Icons.verified_user_outlined, controller: _confirm,
+              label: l10n.tr('Confirm Password', 'تأكيد كلمة المرور'),
+              hint: 'FashionCurator2025!',
+              icon: Icons.verified_user_outlined,
+              controller: _confirm,
               obscure: _hidePassword,
               trailing: IconButton(
                 icon: Icon(_hidePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 19, color: AppColors.grayText),
@@ -106,13 +162,19 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 Expanded(
                   child: RichText(
                     text: TextSpan(
-                      style: AppTextStyles.body,
-                      children: const [
-                        TextSpan(text: 'I agree to StyliQ '),
-                        TextSpan(text: 'Terms of Service', style: TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, color: AppColors.ink)),
-                        TextSpan(text: ' and '),
-                        TextSpan(text: 'Privacy Policy', style: TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, color: AppColors.ink)),
-                        TextSpan(text: ' .'),
+                      style: l10n.style(AppTextStyles.body),
+                      children: [
+                        TextSpan(text: l10n.tr('I agree to StyliQ ', 'أوافق على ')),
+                        TextSpan(
+                          text: l10n.tr('Terms of Service', 'شروط خدمة StyliQ'),
+                          style: const TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, color: AppColors.ink),
+                        ),
+                        TextSpan(text: l10n.tr(' and ', ' و')),
+                        TextSpan(
+                          text: l10n.tr('Privacy Policy', 'سياسة الخصوصية'),
+                          style: const TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, color: AppColors.ink),
+                        ),
+                        const TextSpan(text: '.'),
                       ],
                     ),
                   ),
@@ -127,39 +189,64 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 }
               },
               builder: (context, state) => PillButton(
-                label: state.status == AuthStatus.submitting ? 'Creating…' : 'Create Account',
+                label: state.status == AuthStatus.submitting
+                    ? l10n.tr('Creating…', 'جارٍ الإنشاء…')
+                    : l10n.tr('Create Account', 'إنشاء حساب'),
                 showArrow: true,
                 onPressed: _agree && state.status != AuthStatus.submitting
-                    ? () => context.read<AuthCubit>().createAccount(_name.text, _email.text, _password.text)
+                    ? () {
+                        if (_confirm.text.isNotEmpty && _password.text != _confirm.text) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.tr('Passwords do not match.', 'كلمتا المرور غير متطابقتين.'))),
+                          );
+                          return;
+                        }
+                        if (_name.text.trim().isNotEmpty) {
+                          MockProfile.name = _name.text.trim();
+                        }
+                        if (_email.text.trim().isNotEmpty) {
+                          MockProfile.email = _email.text.trim();
+                        }
+                        context.read<AuthCubit>().createAccount(_name.text, _email.text, _password.text);
+                      }
                     : null,
               ),
             ),
             const SizedBox(height: 20),
-            const Row(
+            Row(
               children: [
-                Expanded(child: Divider(color: AppColors.border)),
+                const Expanded(child: Divider(color: AppColors.border)),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14),
-                  child: Text('OR CONTINUE WITH', style: AppTextStyles.caps),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Text(l10n.tr('OR CONTINUE WITH', 'أو المتابعة عبر'), style: l10n.caps),
                 ),
-                Expanded(child: Divider(color: AppColors.border)),
+                const Expanded(child: Divider(color: AppColors.border)),
               ],
             ),
             const SizedBox(height: 20),
             PillButton(
-              label: 'Continue with Google',
+              label: l10n.tr('Continue with Google', 'المتابعة باستخدام Google'),
               variant: PillVariant.white,
               leading: const Icon(Icons.g_mobiledata, size: 26, color: AppColors.ink),
-              onPressed: () {},
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.tr(
+                      'Google sign-in — connect Firebase to enable.',
+                      'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
+                    )),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('Already have an account? ', style: AppTextStyles.body),
+                Text(l10n.tr('Already have an account? ', 'لديك حساب بالفعل؟ '), style: l10n.style(AppTextStyles.body)),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushNamed('/login'),
-                  child: const Text('Log In', style: AppTextStyles.link),
+                  child: Text(l10n.tr('Log In', 'تسجيل الدخول'), style: l10n.style(AppTextStyles.link)),
                 ),
               ],
             ),
@@ -175,17 +262,23 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         errorBuilder: (context, error, stackTrace) => Container(width: 52, height: 52, color: AppColors.camel)),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(children: [
-                          Icon(Icons.auto_awesome, size: 12, color: AppColors.bronze),
-                          SizedBox(width: 5),
-                          Text('BESPOKE WARDROBE AI', style: AppTextStyles.caps),
+                          const Icon(Icons.auto_awesome, size: 12, color: AppColors.bronze),
+                          const SizedBox(width: 5),
+                          Text(l10n.tr('BESPOKE WARDROBE AI', 'ذكاء خزانة الملابس المخصص'), style: l10n.caps),
                         ]),
-                        SizedBox(height: 4),
-                        Text('Hyper-personalized styling suited to your silhouette', style: AppTextStyles.body),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.tr(
+                            'Hyper-personalized styling suited to your silhouette',
+                            'تنسيق فائق التخصيص يلائم إطلالتك وقوامك',
+                          ),
+                          style: l10n.style(AppTextStyles.body),
+                        ),
                       ],
                     ),
                   ),

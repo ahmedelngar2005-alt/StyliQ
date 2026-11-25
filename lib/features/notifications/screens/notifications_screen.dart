@@ -1,18 +1,36 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import '../../settings/screens/main_settings_screen.dart';
+import '../../stylist/screens/choose_occasion_screen.dart';
+import '../../wardrobe/screens/clothing_details_screen.dart';
+import '../../wardrobe/screens/my_wardrobe_screen.dart';
 
 /// Notifications — Figma node 2-6500 (390 x 1292 scroll content).
-/// Static mock inbox; no live services.
-class NotificationsScreen extends StatelessWidget {
+/// Interactive mock inbox with category filtering and read state.
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  String _filter = 'all';
+  bool _allRead = false;
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final unreadCount = _allRead ? 0 : 2;
+    final showOutfits = _filter == 'all' || _filter == 'outfits';
+    final showWeather = _filter == 'all' || _filter == 'weather';
+    final showWardrobe = _filter == 'all' || _filter == 'wardrobe';
+
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -20,25 +38,27 @@ class NotificationsScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Container(
-                  width: 40, height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: AppColors.border),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    width: 40, height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(Icons.arrow_back, size: 18),
                   ),
-                  child: const Icon(Icons.arrow_back, size: 18),
                 ),
                 const SizedBox(width: 12),
-                Text('Notifications',
-                    style: AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
+                Text(
+                  l10n.tr('Notifications', 'الإشعارات'),
+                  style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
+                ),
                 const Spacer(),
                 const LanguageToggle(),
                 const SizedBox(width: 8),
-                const CircleAvatar(
-                  radius: 17,
-                  backgroundImage: AssetImage('assets/images/avatar.jpg'),
-                ),
+                const AvatarButton(radius: 17),
               ],
             ),
             const SizedBox(height: 16),
@@ -46,7 +66,8 @@ class NotificationsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text('Inbox', style: AppTextStyles.headlineSerif.copyWith(fontSize: 28)),
+                Text(l10n.tr('Inbox', 'البريد الوارد'),
+                    style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 28))),
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -54,12 +75,24 @@ class NotificationsScreen extends StatelessWidget {
                     color: AppColors.camelLight,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text('2 New',
-                      style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.bronze)),
+                  child: Text(
+                    l10n.tr('$unreadCount New', '$unreadCount جديد'),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.bronze)),
+                  ),
                 ),
                 const Spacer(),
-                Text('Mark all as read',
-                    style: AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink)),
+                GestureDetector(
+                  onTap: () {
+                    setState(() => _allRead = true);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.tr('All notifications marked as read.', 'تم تحديد جميع الإشعارات كمقروءة.'))),
+                    );
+                  },
+                  child: Text(
+                    l10n.tr('Mark all as read', 'تحديد الكل كمقروء'),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink)),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -67,82 +100,125 @@ class NotificationsScreen extends StatelessWidget {
               height: 36,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                children: const [
-                  _InboxPill(label: 'All', count: 4, active: true),
-                  _InboxPill(label: 'Outfits'),
-                  _InboxPill(label: 'Weather'),
-                  _InboxPill(label: 'Wardrobe'),
+                children: [
+                  _InboxPill(
+                    label: l10n.tr('All', 'الكل'),
+                    count: 4,
+                    active: _filter == 'all',
+                    onTap: () => setState(() => _filter = 'all'),
+                  ),
+                  _InboxPill(
+                    label: l10n.tr('Outfits', 'الإطلالات'),
+                    active: _filter == 'outfits',
+                    onTap: () => setState(() => _filter = 'outfits'),
+                  ),
+                  _InboxPill(
+                    label: l10n.tr('Weather', 'الطقس'),
+                    active: _filter == 'weather',
+                    onTap: () => setState(() => _filter = 'weather'),
+                  ),
+                  _InboxPill(
+                    label: l10n.tr('Wardrobe', 'الخزانة'),
+                    active: _filter == 'wardrobe',
+                    onTap: () => setState(() => _filter = 'wardrobe'),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 14),
-            const _NotificationCard(
-              icon: Icons.auto_awesome,
-              tag: 'Curated Edit',
-              time: '10m ago',
-              unread: true,
-              title: "Curated Look for Tonight's Dinner Gala",
-              body: 'Based on your 8 PM calendar invite, StyliQ generated an...',
-              inner: _LookPreview(),
-            ),
-            const SizedBox(height: 12),
-            const _NotificationCard(
-              icon: Icons.cloudy_snowing,
-              tag: 'Climate Sync',
-              time: '2h ago',
-              unread: true,
-              title: 'Sudden Rain in Paris: 14°C Forecasted',
-              body: 'We swapped your suede loafers for water-resistant Chelsea boots in today\'s rotation.',
-              inner: _WeatherStrip(),
-            ),
-            const SizedBox(height: 12),
-            const _NotificationCard(
-              icon: Icons.calendar_month_outlined,
-              tag: 'Schedule Ready',
-              time: 'Yesterday',
-              unread: false,
-              title: "Tomorrow's Schedule Ready",
-              body: 'Executive Creative Meeting scheduled for 10:00 AM. 3 pieces pre-steamed and confirmed.',
-              inner: _WardrobeStrip(),
-            ),
-            const SizedBox(height: 12),
-            const _NotificationCard(
-              icon: Icons.dry_cleaning,
-              tag: 'Digital Wardrobe',
-              time: '2 days ago',
-              unread: false,
-              title: '3 New Items Tagged Successfully',
-              body: 'AI identified fabric compositions and auto-categorized your cashmere knits.',
-              inner: _TaggedStrip(),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.cream,
-                borderRadius: BorderRadius.circular(18),
+            if (showOutfits) ...[
+              _NotificationCard(
+                icon: Icons.auto_awesome,
+                tag: l10n.tr('Curated Edit', 'تنسيق مختار'),
+                time: l10n.tr('10m ago', 'منذ ١٠ د'),
+                unread: !_allRead,
+                title: l10n.tr("Curated Look for Tonight's Dinner Gala", 'إطلالة مختارة لحفل عشاء الليلة'),
+                body: l10n.tr(
+                  'Based on your 8 PM calendar invite, StyliQ generated a refined evening pairing.',
+                  'بناءً على موعدك في الثامنة مساءً، أنشأ StyliQ تنسيقاً مسائياً أنيقاً.',
+                ),
+                inner: const _LookPreview(),
               ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 18,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.tune, size: 16, color: AppColors.ink),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Styling Alert Settings',
-                            style: AppTextStyles.bodyStrong.copyWith(fontSize: 14)),
-                        Text('Manage push & calendar alerts',
-                            style: AppTextStyles.body.copyWith(fontSize: 11.5, color: AppColors.body)),
-                      ],
+              const SizedBox(height: 12),
+            ],
+            if (showWeather) ...[
+              _NotificationCard(
+                icon: Icons.cloudy_snowing,
+                tag: l10n.tr('Climate Sync', 'مزامنة الطقس'),
+                time: l10n.tr('2h ago', 'منذ ساعتين'),
+                unread: !_allRead,
+                title: l10n.tr('Sudden Rain in Paris: 14°C Forecasted', 'أمطار مفاجئة في باريس: المتوقع ١٤°م'),
+                body: l10n.tr(
+                  'We swapped your suede loafers for water-resistant Chelsea boots in today\'s rotation.',
+                  'استبدلنا حذاء الشمواه ببوت تشيلسي مقاوم للماء في تنسيق اليوم.',
+                ),
+                inner: const _WeatherStrip(),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (showOutfits) ...[
+              _NotificationCard(
+                icon: Icons.calendar_month_outlined,
+                tag: l10n.tr('Schedule Ready', 'الجدول جاهز'),
+                time: l10n.tr('Yesterday', 'أمس'),
+                unread: false,
+                title: l10n.tr("Tomorrow's Schedule Ready", 'إطلالة جدول الغد جاهزة'),
+                body: l10n.tr(
+                  'Executive Creative Meeting scheduled for 10:00 AM. 3 pieces pre-steamed and confirmed.',
+                  'اجتماع إبداعي في العاشرة صباحاً. ٣ قطع جاهزة ومؤكدة لإطلالتك.',
+                ),
+                inner: const _WardrobeStrip(),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (showWardrobe) ...[
+              _NotificationCard(
+                icon: Icons.dry_cleaning,
+                tag: l10n.tr('Digital Wardrobe', 'الخزانة الرقمية'),
+                time: l10n.tr('2 days ago', 'منذ يومين'),
+                unread: false,
+                title: l10n.tr('3 New Items Tagged Successfully', 'تم وسم ٣ قطع جديدة بنجاح'),
+                body: l10n.tr(
+                  'AI identified fabric compositions and auto-categorized your cashmere knits.',
+                  'تعرّف الذكاء الاصطناعي على نوعية الأقمشة وصنّف قطع الكشمير تلقائياً.',
+                ),
+                inner: const _TaggedStrip(),
+              ),
+              const SizedBox(height: 12),
+            ],
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MainSettingsScreen()),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 18,
+                      backgroundColor: Colors.white,
+                      child: Icon(Icons.tune, size: 16, color: AppColors.ink),
                     ),
-                  ),
-                  const Icon(Icons.chevron_right, color: AppColors.hint),
-                ],
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.tr('Styling Alert Settings', 'إعدادات تنبيهات التنسيق'),
+                              style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 14))),
+                          Text(l10n.tr('Manage push & calendar alerts', 'إدارة إشعارات التنبيه والتقويم'),
+                              style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11.5, color: AppColors.body))),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.hint),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -154,35 +230,40 @@ class NotificationsScreen extends StatelessWidget {
 }
 
 class _InboxPill extends StatelessWidget {
-  const _InboxPill({required this.label, this.count, this.active = false});
+  const _InboxPill({required this.label, this.count, this.active = false, this.onTap});
   final String label;
   final int? count;
   final bool active;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(right: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: active ? AppColors.ink : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: active ? AppColors.ink : AppColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label,
-              style: AppTextStyles.label.copyWith(
-                  fontSize: 12, color: active ? Colors.white : AppColors.ink)),
-          if (count != null) ...[
-            const SizedBox(width: 4),
-            Text('($count)',
-                style: AppTextStyles.label.copyWith(
-                    fontSize: 12, color: active ? Colors.white : AppColors.ink)),
+    final l10n = AppL10n.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsetsDirectional.only(end: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: active ? AppColors.ink : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: active ? AppColors.ink : AppColors.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label,
+                style: l10n.style(AppTextStyles.label.copyWith(
+                    fontSize: 12, color: active ? Colors.white : AppColors.ink))),
+            if (count != null) ...[
+              const SizedBox(width: 4),
+              Text('($count)',
+                  style: l10n.style(AppTextStyles.label.copyWith(
+                      fontSize: 12, color: active ? Colors.white : AppColors.ink))),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -209,6 +290,7 @@ class _NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -234,7 +316,7 @@ class _NotificationCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(tag,
-                    style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.bronze)),
+                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.bronze))),
               ),
               const Spacer(),
               if (unread) ...[
@@ -242,14 +324,14 @@ class _NotificationCard extends StatelessWidget {
                 const SizedBox(width: 4),
               ],
               Text(time,
-                  style: AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint)),
+                  style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10.5, color: AppColors.hint))),
             ],
           ),
           const SizedBox(height: 10),
-          Text(title, style: AppTextStyles.headlineSerif.copyWith(fontSize: 18, height: 1.2)),
+          Text(title, style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 18, height: 1.2))),
           const SizedBox(height: 5),
           Text(body,
-              style: AppTextStyles.body.copyWith(fontSize: 12.5, color: AppColors.body, height: 1.4)),
+              style: l10n.style(AppTextStyles.body.copyWith(fontSize: 12.5, color: AppColors.body, height: 1.4))),
           if (inner != null) ...[
             const SizedBox(height: 10),
             inner!,
@@ -265,6 +347,7 @@ class _LookPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -282,28 +365,33 @@ class _LookPreview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Olive Jacket & Cotton Tee',
-                    style: AppTextStyles.bodyStrong.copyWith(fontSize: 12.5),
+                Text(l10n.tr('Olive Jacket & Cotton Tee', 'جاكيت زيتي وتيشيرت قطني'),
+                    style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 12.5)),
                     overflow: TextOverflow.ellipsis),
-                Text('3 pieces matched',
-                    style: AppTextStyles.body.copyWith(fontSize: 11, color: AppColors.hint)),
+                Text(l10n.tr('3 pieces matched', '٣ قطع متطابقة'),
+                    style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11, color: AppColors.hint))),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.ink,
-              borderRadius: BorderRadius.circular(16),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ClothingDetailsScreen()),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('View Look',
-                    style: AppTextStyles.label.copyWith(fontSize: 11, color: Colors.white)),
-                const SizedBox(width: 4),
-                const Icon(Icons.arrow_forward, size: 11, color: Colors.white),
-              ],
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.ink,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.tr('View Look', 'عرض الإطلالة'),
+                      style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11, color: Colors.white))),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.arrow_forward, size: 11, color: Colors.white),
+                ],
+              ),
             ),
           ),
         ],
@@ -317,6 +405,7 @@ class _WeatherStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
@@ -328,11 +417,16 @@ class _WeatherStrip extends StatelessWidget {
           const Icon(Icons.thermostat, size: 15, color: AppColors.bronze),
           const SizedBox(width: 6),
           Expanded(
-            child: Text('14°C · Rain shower at 4 PM',
-                style: AppTextStyles.label.copyWith(fontSize: 11.5)),
+            child: Text(l10n.tr('14°C · Rain shower at 4 PM', '١٤°م · زخات مطر الساعة ٤ عصراً'),
+                style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5))),
           ),
-          Text('Update Look',
-              style: AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.bronze)),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ChooseOccasionScreen()),
+            ),
+            child: Text(l10n.tr('Update Look', 'تحديث الإطلالة'),
+                style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.bronze))),
+          ),
         ],
       ),
     );
@@ -344,6 +438,7 @@ class _WardrobeStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
@@ -362,8 +457,13 @@ class _WardrobeStrip extends StatelessWidget {
             child: Image.asset('assets/images/wardrobe_pants.jpg', width: 30, height: 30, fit: BoxFit.cover),
           ),
           const Spacer(),
-          Text('Check Wardrobe',
-              style: AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink)),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MyWardrobeScreen()),
+            ),
+            child: Text(l10n.tr('Check Wardrobe', 'فحص الخزانة'),
+                style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink))),
+          ),
         ],
       ),
     );
@@ -375,6 +475,7 @@ class _TaggedStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
@@ -386,11 +487,16 @@ class _TaggedStrip extends StatelessWidget {
           const Icon(Icons.done_all, size: 14, color: AppColors.bronze),
           const SizedBox(width: 6),
           Expanded(
-            child: Text('Synced to Capsule Fall',
-                style: AppTextStyles.label.copyWith(fontSize: 11.5)),
+            child: Text(l10n.tr('Synced to Capsule Fall', 'متزامن مع كبسولة الخريف'),
+                style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5))),
           ),
-          Text('View Closet',
-              style: AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink)),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MyWardrobeScreen()),
+            ),
+            child: Text(l10n.tr('View Closet', 'عرض الخزانة'),
+                style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11.5, color: AppColors.ink))),
+          ),
         ],
       ),
     );

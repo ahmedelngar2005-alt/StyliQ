@@ -21,14 +21,17 @@ class AddNewClothingScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Container(
-                  width: 40, height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: AppColors.border),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    width: 40, height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(Icons.arrow_back, size: 18),
                   ),
-                  child: const Icon(Icons.arrow_back, size: 18),
                 ),
                 const SizedBox(width: 12),
                 Text('Add Clothing',
@@ -249,7 +252,8 @@ class AddNewClothingScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Center(
               child: TextButton.icon(
-                onPressed: () {},
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AiClothingAnalysisScreen())),
                 icon: const Icon(Icons.playlist_add, size: 16, color: AppColors.ink),
                 label: Text('Enter Details Manually',
                     style: AppTextStyles.label.copyWith(fontSize: 13, color: AppColors.ink)),
@@ -272,7 +276,10 @@ class _IntakeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const AiClothingAnalysisScreen())),
+      child: Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -327,6 +334,7 @@ class _IntakeRow extends StatelessWidget {
             child: Icon(Icons.arrow_forward, size: 14, color: AppColors.ink),
           ),
         ],
+      ),
       ),
     );
   }

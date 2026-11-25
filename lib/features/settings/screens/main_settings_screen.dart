@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:styliq/core/data/mock_profile.dart';
+import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_colors.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
+import 'package:styliq/core/theme/theme_cubit.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/home/screens/home_screen.dart';
 import 'package:styliq/features/notifications/screens/notifications_screen.dart';
@@ -17,20 +21,41 @@ class MainSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final themeIndex = context.watch<ThemeCubit>().state;
+    final activeThemeName = switch (themeIndex) {
+      1 => l10n.tr('Cute Pink', 'وردي ناعم'),
+      2 => l10n.tr('Sage Green', 'أخضر حكيم'),
+      3 => l10n.tr('Soft Lavender', 'لافندر هادئ'),
+      4 => l10n.tr('Rose Blush', 'وردي دافئ'),
+      5 => l10n.tr('Ocean Blue', 'أزرق محيطي'),
+      6 => l10n.tr('Classic Dark', 'كلاسيكي داكن'),
+      7 => l10n.tr('Pure White', 'أبيض نقي'),
+      8 => l10n.tr('Midnight Black', 'أسود ليلي'),
+      9 => l10n.tr('Automatic / System', 'تلقائي / النظام'),
+      _ => l10n.tr('Minimal Beige', 'بيج هادئ'),
+    };
+
     return Scaffold(
-      backgroundColor: AppColors.ivory,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.profile),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
-            const Row(
+            Row(
               children: [
-                BackCircle(),
-                Expanded(child: Center(child: Text('Atelier Settings', style: AppTextStyles.bodyStrong))),
-                LanguageToggle(compact: true),
-                SizedBox(width: 8),
-                CircleAvatar(radius: 16, backgroundImage: AssetImage('assets/images/avatar.jpg')),
+                const BackCircle(),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      l10n.tr('Atelier Settings', 'إعدادات الأتيليه'),
+                      style: l10n.style(AppTextStyles.bodyStrong),
+                    ),
+                  ),
+                ),
+                const LanguageToggle(compact: true),
+                const SizedBox(width: 8),
+                const AvatarButton(radius: 16),
               ],
             ),
             const SizedBox(height: 18),
@@ -46,18 +71,25 @@ class MainSettingsScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Row(children: [
-                      Text('Alex Vance', style: AppTextStyles.bodyStrong),
-                      SizedBox(width: 4),
-                      Icon(Icons.verified, size: 15, color: AppColors.bronze),
+                    Row(children: [
+                      Flexible(
+                        child: Text(MockProfile.name,
+                            style: l10n.style(AppTextStyles.bodyStrong),
+                            overflow: TextOverflow.ellipsis),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.verified, size: 15, color: AppColors.bronze),
                     ]),
                     const SizedBox(height: 2),
-                    Text('alex.vance@atelier-couture.io', style: AppTextStyles.body.copyWith(fontSize: 11), overflow: TextOverflow.ellipsis),
+                    Text(MockProfile.email,
+                        style: AppTextStyles.body.copyWith(fontSize: 11),
+                        overflow: TextOverflow.ellipsis),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(12)),
-                      child: Text('HAUTE VIP TIER', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+                      child: Text(l10n.tr('HAUTE VIP TIER', 'عضوية VIP الرفيعة'),
+                          style: l10n.caps.copyWith(fontSize: 9)),
                     ),
                   ]),
                 ),
@@ -71,40 +103,41 @@ class MainSettingsScreen extends StatelessWidget {
                     child: const Icon(Icons.qr_code_2, size: 22, color: AppColors.ink),
                   ),
                   const SizedBox(height: 4),
-                  Text('Synchronized Vault', style: AppTextStyles.caps.copyWith(fontSize: 7)),
+                  Text(l10n.tr('Synchronized Vault', 'خزنة متزامنة'),
+                      style: l10n.caps.copyWith(fontSize: 7)),
                 ]),
               ]),
             ),
             const SizedBox(height: 20),
-            const _Section('ACCOUNT', [
-              (Icons.person_outline, 'Personal Information', 'Full name, email & verified status'),
-              (Icons.edit_outlined, 'Edit Profile', 'Update portrait, handle & styling bio'),
-              (Icons.lock_outline, 'Password & Security', 'Biometric FaceID, passcode & login activity'),
+            _Section(l10n.tr('ACCOUNT', 'الحساب'), [
+              ('personal_info', Icons.person_outline, l10n.tr('Personal Information', 'المعلومات الشخصية'), l10n.tr('Full name, email & verified status', 'الاسم الكامل والبريد وحالة التوثيق')),
+              ('edit_profile', Icons.edit_outlined, l10n.tr('Edit Profile', 'تعديل الملف الشخصي'), l10n.tr('Update portrait, handle & styling bio', 'تحديث الصورة واسم المستخدم والذوق')),
+              ('password', Icons.lock_outline, l10n.tr('Password & Security', 'كلمة المرور والأمان'), l10n.tr('Biometric FaceID, passcode & login activity', 'البصمة ورمز الدخول ونشاط الحساب')),
             ]),
-            const _Section('APPEARANCE & PERSONALIZATION', [
-              (Icons.palette_outlined, 'Themes', 'Minimal Beige'),
-              (Icons.translate, 'Language & Region', 'English / العربية regional sizing & metrics'),
-              (Icons.auto_awesome, 'Style Preferences', 'Aesthetic DNA, excluded colors & silhouettes'),
+            _Section(l10n.tr('APPEARANCE & PERSONALIZATION', 'المظهر والتخصيص'), [
+              ('themes', Icons.palette_outlined, l10n.tr('Themes', 'السمات'), activeThemeName),
+              ('language', Icons.translate, l10n.tr('Language & Region', 'اللغة والمنطقة'), l10n.tr('English / العربية regional sizing & metrics', 'English / العربية والمقاسات الإقليمية')),
+              ('style_prefs', Icons.auto_awesome, l10n.tr('Style Preferences', 'تفضيلات الأسلوب'), l10n.tr('Aesthetic DNA, excluded colors & silhouettes', 'البصمة الجمالية والألوان المستبعدة')),
             ]),
-            const _Section('APP PREFERENCES', [
-              (Icons.notifications_outlined, 'Notifications', 'Style alerts, weather triggers & daily briefs'),
-              (Icons.privacy_tip_outlined, 'Privacy Settings', 'Chosen encryption, vault visibility & sync'),
-              (Icons.phonelink_lock_outlined, 'Device Permissions', 'Camera, studio, photo library & microphone'),
+            _Section(l10n.tr('APP PREFERENCES', 'تفضيلات التطبيق'), [
+              ('notifications', Icons.notifications_outlined, l10n.tr('Notifications', 'الإشعارات'), l10n.tr('Style alerts, weather triggers & daily briefs', 'تنبيهات الأسلوب والطقس والملخص اليومي')),
+              ('privacy', Icons.privacy_tip_outlined, l10n.tr('Privacy Settings', 'إعدادات الخصوصية'), l10n.tr('Chosen encryption, vault visibility & sync', 'التشفير ورؤية الخزنة والمزامنة')),
+              ('permissions', Icons.phonelink_lock_outlined, l10n.tr('Device Permissions', 'أذونات الجهاز'), l10n.tr('Camera, studio, photo library & microphone', 'الكاميرا والاستوديو ومكتبة الصور')),
             ]),
-            const _Section('MY ACTIVITY', [
-              (Icons.checkroom, 'My Wardrobe', '148 archived luxury pieces'),
-              (Icons.favorite_border, 'Favorite Outfits', '38 saved combinations & capsules'),
-              (Icons.calendar_month_outlined, 'Outfit Calendar', 'Scheduled looks for upcoming occasions'),
-              (Icons.history, 'Recently Viewed', 'Recently viewed formulas & silhouettes'),
+            _Section(l10n.tr('MY ACTIVITY', 'نشاطي'), [
+              ('wardrobe', Icons.checkroom, l10n.tr('My Wardrobe', 'خزانتي'), l10n.tr('148 archived luxury pieces', '١٤٨ قطعة مؤرشفة')),
+              ('favorites', Icons.favorite_border, l10n.tr('Favorite Outfits', 'الإطلالات المفضلة'), l10n.tr('38 saved combinations & capsules', '٣٨ تنسيقاً وكبسولة محفوظة')),
+              ('calendar', Icons.calendar_month_outlined, l10n.tr('Outfit Calendar', 'تقويم الإطلالات'), l10n.tr('Scheduled looks for upcoming occasions', 'إطلالات مجدولة للمناسبات القادمة')),
+              ('recent', Icons.history, l10n.tr('Recently Viewed', 'شوهد مؤخراً'), l10n.tr('Recently viewed formulas & silhouettes', 'التنسيقات والقصّات المشاهدة مؤخراً')),
             ]),
-            const _Section('SUPPORT & ABOUT', [
-              (Icons.help_outline, 'Help Center & FAQs', 'Stylist AI guidance & wardrobe tagging'),
-              (Icons.headset_mic_outlined, 'Contact StyliQ Concierge', '24/7 personal styling support'),
-              (Icons.info_outline, 'About StyliQ', 'Version 2.4.0 Haute Atelier Edition'),
-              (Icons.description_outlined, 'Terms & Privacy', 'Legal agreements & biometric policy'),
+            _Section(l10n.tr('SUPPORT & ABOUT', 'الدعم وحول التطبيق'), [
+              ('help', Icons.help_outline, l10n.tr('Help Center & FAQs', 'مركز المساعدة والأسئلة الشائعة'), l10n.tr('Stylist AI guidance & wardrobe tagging', 'إرشادات المنسّق الذكي ووسم الملابس')),
+              ('concierge', Icons.headset_mic_outlined, l10n.tr('Contact StyliQ Concierge', 'تواصل مع كونسيرج StyliQ'), l10n.tr('24/7 personal styling support', 'دعم تنسيق شخصي على مدار الساعة')),
+              ('about', Icons.info_outline, l10n.tr('About StyliQ', 'حول StyliQ'), l10n.tr('Version 2.4.0 Haute Atelier Edition', 'الإصدار ٢.٤.٠ نسخة الأتيليه')),
+              ('terms', Icons.description_outlined, l10n.tr('Terms & Privacy', 'الشروط والخصوصية'), l10n.tr('Legal agreements & biometric policy', 'الاتفاقيات القانونية وسياسة الخصوصية')),
             ]),
             const SizedBox(height: 6),
-            Text('ACCOUNT ACTIONS', style: AppTextStyles.caps),
+            Text(l10n.tr('ACCOUNT ACTIONS', 'إجراءات الحساب'), style: l10n.caps),
             const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
@@ -113,17 +146,17 @@ class MainSettingsScreen extends StatelessWidget {
                 border: Border.all(color: AppColors.border),
               ),
               child: Column(children: [
-                _ActionRow(icon: Icons.logout, label: 'Log Out', color: AppColors.ink),
+                _ActionRow(actionKey: 'logout', icon: Icons.logout, label: l10n.tr('Log Out', 'تسجيل الخروج'), color: AppColors.ink),
                 const Divider(height: 1, color: AppColors.border, indent: 56),
-                _ActionRow(icon: Icons.delete_outline, label: 'Delete Account', color: AppColors.error),
+                _ActionRow(actionKey: 'delete', icon: Icons.delete_outline, label: l10n.tr('Delete Account', 'حذف الحساب'), color: AppColors.error),
               ]),
             ),
             const SizedBox(height: 22),
-            Center(child: Text('ENCRYPTED PERSONAL VAULT', style: AppTextStyles.caps.copyWith(fontSize: 9))),
+            Center(child: Text(l10n.tr('ENCRYPTED PERSONAL VAULT', 'خزنة شخصية مشفرة'), style: l10n.caps.copyWith(fontSize: 9))),
             const SizedBox(height: 4),
             Center(
-              child: Text('StyliQ Haute Couture AI • Release 2.4.0',
-                  style: AppTextStyles.body.copyWith(fontSize: 11, color: AppColors.grayText)),
+              child: Text(l10n.tr('StyliQ Haute Couture AI • Release 2.4.0', 'StyliQ ذكاء الأزياء الرفيعة • الإصدار ٢.٤.٠'),
+                  style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11, color: AppColors.grayText))),
             ),
           ],
         ),
@@ -132,39 +165,44 @@ class MainSettingsScreen extends StatelessWidget {
   }
 }
 
-/// Mock settings navigation: rows that have a designed screen push it;
-/// the rest show an honest demo snackbar (listed in docs/RUN_GUIDE_AR.md).
-void _openSettingsRow(BuildContext context, String label) {
-  final Widget? dest = switch (label) {
-    'Personal Information' => const EditProfileScreen(),
-    'Edit Profile' => const EditProfileScreen(),
-    'Themes' => const ThemeGalleryScreen(),
-    'Language & Region' => const LanguageSelectionScreen(),
-    'Style Preferences' => const MyStyleProfileScreen(),
-    'Notifications' => const NotificationsScreen(),
-    'Device Permissions' => const CameraPermissionScreen(),
-    'My Wardrobe' => const MyWardrobeScreen(),
-    'Favorite Outfits' => const EmptyFavoritesScreen(),
-    _ => null,
+void _openSettingsRow(BuildContext context, String key, String displayLabel) {
+  final l10n = AppL10n.read(context);
+  final Widget? dest = switch (key) {
+    'personal_info' => const EditProfileScreen(),
+    'edit_profile'  => const EditProfileScreen(),
+    'themes'        => const ThemeGalleryScreen(),
+    'language'      => const LanguageSelectionScreen(),
+    'style_prefs'   => const MyStyleProfileScreen(),
+    'notifications' => const NotificationsScreen(),
+    'permissions'   => const CameraPermissionScreen(),
+    'wardrobe'      => const MyWardrobeScreen(),
+    'favorites'     => const EmptyFavoritesScreen(),
+    _               => null,
   };
   if (dest != null) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => dest));
   } else {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Demo only: "$label" is not wired in this UI package.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.tr(
+        '"$displayLabel" — coming in the next release.',
+        '«$displayLabel» — سيتوفر في الإصدار القادم.',
+      ))),
+    );
   }
 }
 
 class _Section extends StatelessWidget {
   const _Section(this.title, this.rows);
   final String title;
-  final List<(IconData, String, String)> rows;
+  final List<(String, IconData, String, String)> rows;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: AppTextStyles.caps),
+        Text(title, style: l10n.caps),
         const SizedBox(height: 10),
         Container(
           decoration: BoxDecoration(
@@ -177,25 +215,25 @@ class _Section extends StatelessWidget {
               if (i > 0) const Divider(height: 1, color: AppColors.border, indent: 56),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => _openSettingsRow(context, rows[i].$2),
+                onTap: () => _openSettingsRow(context, rows[i].$1, rows[i].$3),
                 child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                child: Row(children: [
-                  Container(
-                    width: 34, height: 34,
-                    decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
-                    child: Icon(rows[i].$1, size: 16, color: AppColors.bronze),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(rows[i].$2, style: AppTextStyles.bodyStrong.copyWith(fontSize: 13)),
-                      Text(rows[i].$3, style: AppTextStyles.body.copyWith(fontSize: 11), overflow: TextOverflow.ellipsis),
-                    ]),
-                  ),
-                  const Icon(Icons.chevron_right, size: 18, color: AppColors.grayText),
-                ]),
-              ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(children: [
+                    Container(
+                      width: 34, height: 34,
+                      decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
+                      child: Icon(rows[i].$2, size: 16, color: AppColors.bronze),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(rows[i].$3, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13))),
+                        Text(rows[i].$4, style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11)), overflow: TextOverflow.ellipsis),
+                      ]),
+                    ),
+                    const Icon(Icons.arrow_forward_ios, size: 13, color: AppColors.grayText),
+                  ]),
+                ),
               ),
             ],
           ]),
@@ -206,28 +244,55 @@ class _Section extends StatelessWidget {
 }
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow({required this.icon, required this.label, required this.color});
+  const _ActionRow({required this.actionKey, required this.icon, required this.label, required this.color});
+  final String actionKey;
   final IconData icon;
   final String label;
   final Color color;
+
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          if (label == 'Log Out') {
-            Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Demo only: account deletion is not wired in this UI package.')));
-          }
-        },
-        child: Padding(
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (actionKey == 'logout') {
+          Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+        } else if (actionKey == 'delete') {
+          showDialog(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: Text(l10n.tr('Delete Account', 'حذف الحساب')),
+              content: Text(l10n.tr(
+                'This action is irreversible and will remove all your wardrobe data. (Demo only)',
+                'هذا الإجراء نهائي وسيؤدي لحذف جميع بيانات خزانتك. (للعرض التجريبي فقط)',
+              )),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.tr('Cancel', 'إلغاء')),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+                  },
+                  child: Text(l10n.tr('Delete', 'حذف'), style: const TextStyle(color: Colors.red)),
+                ),
+              ],
+            ),
+          );
+        }
+      },
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         child: Row(children: [
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 12),
-          Expanded(child: Text(label, style: AppTextStyles.bodyStrong.copyWith(fontSize: 13, color: color))),
-          Icon(Icons.chevron_right, size: 18, color: color),
+          Expanded(child: Text(label, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13, color: color)))),
+          Icon(Icons.arrow_forward_ios, size: 13, color: color),
         ]),
       ),
-      );
+    );
+  }
 }
