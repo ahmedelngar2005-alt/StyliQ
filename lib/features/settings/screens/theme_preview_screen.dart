@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:styliq/core/theme/app_colors.dart';
+import 'package:styliq/core/theme/app_text_styles.dart';
+import 'package:styliq/core/widgets/styliq_widgets.dart';
+
+class ThemePreviewScreen extends StatelessWidget {
+  const ThemePreviewScreen({super.key});
+
+  static const _pink = Color(0xFFF8C8DC);
+  static const _pinkSurface = Color(0xFFFCEAF1);
+  static const _pinkAccent = Color(0xFFE88EAE);
+  static const _pinkText = Color(0xFF684653);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.ivory,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          children: [
+            const Row(
+              children: [
+                BackCircle(),
+                Expanded(child: Center(child: Text('Atelier Settings', style: AppTextStyles.bodyStrong))),
+                LanguageToggle(compact: true),
+                SizedBox(width: 8),
+                CircleAvatar(radius: 16, backgroundImage: AssetImage('assets/images/avatar.jpg')),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: _pinkSurface, borderRadius: BorderRadius.circular(20)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const Icon(Icons.auto_awesome, size: 15, color: _pinkText),
+                  const SizedBox(width: 6),
+                  Text('Previewing: Cute Pink Theme', style: AppTextStyles.bodyStrong.copyWith(color: _pinkText)),
+                ]),
+                const SizedBox(height: 6),
+                Text(
+                  'Edition Floue — Experiencing how bespoke typography, micro-borders, and tailored cards adapt in real time.',
+                  style: AppTextStyles.body.copyWith(fontSize: 12, color: _pinkText),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.cream,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(children: [
+                _seg('Home', true),
+                _seg('Wardrobe', false),
+                _seg('Profile', false),
+                _seg('Settings', false),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: _pinkSurface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: _pink),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('BESPOKE ATELIER', style: AppTextStyles.caps.copyWith(color: _pinkAccent, fontSize: 9)),
+                const SizedBox(height: 4),
+                Row(children: [
+                  Text('Morning, Alex', style: AppTextStyles.headlineSerif.copyWith(color: _pinkText)),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(color: _pink, borderRadius: BorderRadius.circular(12)),
+                    child: Text('Floue Vibe', style: AppTextStyles.caps.copyWith(fontSize: 8, color: _pinkText)),
+                  ),
+                ]),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(18)),
+                  child: Row(children: [
+                    const ArchImage(asset: 'assets/images/wardrobe_coat.jpg', width: 52, height: 64, circular: true),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text("TODAY'S PICK", style: AppTextStyles.caps.copyWith(fontSize: 8, color: _pinkAccent)),
+                        Text('Utility Coat & Knit', style: AppTextStyles.bodyStrong.copyWith(color: _pinkText, fontSize: 13)),
+                        Text('98% Match • Paris Atelier', style: AppTextStyles.body.copyWith(fontSize: 11, color: _pinkText)),
+                      ]),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: _miniStat('Palette Sync', 'Blush / Taupe')),
+                  const SizedBox(width: 8),
+                  Expanded(child: _miniStat('Stylist Bot', 'Active')),
+                ]),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity, height: 48,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: _pinkText, borderRadius: BorderRadius.circular(26)),
+                    child: Center(child: Text('Generate Ensemble →', style: AppTextStyles.button.copyWith(fontSize: 14))),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            Row(children: [
+              Text('Palette Breakdown', style: AppTextStyles.bodyStrong.copyWith(fontSize: 16)),
+              const Spacer(),
+              Text('TONAL MAP', style: AppTextStyles.caps.copyWith(fontSize: 9)),
+            ]),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(children: [
+                _toneRow('Primary', '#F8C8DC', _pink),
+                const SizedBox(height: 8),
+                _toneRow('Surface', '#FCEAF1', _pinkSurface),
+                const SizedBox(height: 8),
+                _toneRow('Accent', '#E88EAE', _pinkAccent),
+                const SizedBox(height: 8),
+                _toneRow('Text', '#684653', _pinkText),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            Row(children: [
+              const Icon(Icons.check_circle_outline, size: 16, color: AppColors.bronze),
+              const SizedBox(width: 6),
+              Text('AA Contrast Ratio Approved 4.8:1', style: AppTextStyles.label.copyWith(fontSize: 12, color: AppColors.bronze)),
+            ]),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity, height: 56,
+              child: Material(
+                color: _pinkText,
+                borderRadius: BorderRadius.circular(32),
+                child: InkWell(
+                  onTap: () => Navigator.of(context).pop(true),
+                  borderRadius: BorderRadius.circular(32),
+                  child: const Center(child: Text('Apply Cute Pink Theme ✓', style: AppTextStyles.button)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Center(child: GestureDetector(
+              onTap: () => Navigator.of(context).pop(false),
+              child: Text('Cancel & Keep Minimal Beige', style: AppTextStyles.link.copyWith(decoration: TextDecoration.none)),
+            )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _seg(String label, bool active) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(
+            color: active ? AppColors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Text(label, textAlign: TextAlign.center,
+              style: AppTextStyles.label.copyWith(fontSize: 12, color: active ? AppColors.ink : AppColors.grayText)),
+        ),
+      );
+
+  Widget _miniStat(String k, String v) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(14)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(k, style: AppTextStyles.caps.copyWith(fontSize: 8, color: _pinkAccent)),
+          const SizedBox(height: 2),
+          Text(v, style: AppTextStyles.label.copyWith(fontSize: 12, color: _pinkText)),
+        ]),
+      );
+
+  Widget _toneRow(String name, String hex, Color c) => Row(children: [
+        Container(width: 18, height: 18, decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: AppColors.border))),
+        const SizedBox(width: 10),
+        Expanded(child: Text(name, style: AppTextStyles.label.copyWith(fontSize: 13))),
+        Text(hex, style: AppTextStyles.caps.copyWith(fontSize: 10, color: AppColors.grayText)),
+      ]);
+}
