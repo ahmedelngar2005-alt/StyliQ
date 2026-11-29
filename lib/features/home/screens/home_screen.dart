@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/locale/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../../profile/screens/profile_screen.dart';
@@ -26,7 +26,9 @@ class HomeScreen extends StatelessWidget {
     final l10n = AppL10n.of(context);
     final ar = l10n.isArabic;
     final data = repository;
+    final c    = StyliQColors.of(context);
     return Scaffold(
+      backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.home),
       body: SafeArea(
         child: ListView(
@@ -44,24 +46,25 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Text(
                         l10n.tr('ATELIER DAILY EDITION', 'إصدار الأتيليه اليومي'),
-                        style: l10n.caps,
+                        style: l10n.caps.copyWith(color: c.accentStrong),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         data.greeting(isArabic: ar),
-                        style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 27)),
+                        style: l10n.style(AppTextStyles.headlineSerif.copyWith(
+                            fontSize: 27, color: c.textPrimary)),
                       ),
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          const Icon(Icons.cloud_outlined,
-                              size: 15, color: AppColors.grayText),
+                          Icon(Icons.cloud_outlined,
+                              size: 15, color: c.textSecondary),
                           const SizedBox(width: 5),
                           Flexible(
                             child: Text(
                               data.weatherLine(isArabic: ar),
                               style: l10n.style(AppTextStyles.body
-                                  .copyWith(fontSize: 12, color: AppColors.grayText)),
+                                  .copyWith(fontSize: 12, color: c.textSecondary)),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -97,7 +100,7 @@ class HomeScreen extends StatelessWidget {
             Text(
               l10n.tr('Algorithmic aesthetic recommendations', 'توصيات جمالية ذكية مخصصة لك'),
               style: l10n.style(AppTextStyles.body
-                  .copyWith(fontSize: 12, color: AppColors.grayText)),
+                  .copyWith(fontSize: 12, color: c.textSecondary)),
             ),
             const SizedBox(height: 12),
             _CuratedRow(looks: data.curated(isArabic: ar)),
@@ -129,6 +132,7 @@ class _HomeTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Row(
       children: [
         Flexible(
@@ -138,11 +142,12 @@ class _HomeTopBar extends StatelessWidget {
               children: [
                 TextSpan(
                     text: 'StyliQ',
-                    style: AppTextStyles.wordmark.copyWith(fontSize: 20)),
+                    style: AppTextStyles.wordmark.copyWith(
+                        fontSize: 20, color: c.textPrimary)),
                 TextSpan(
                     text: l10n.tr(' · Home', ' · الرئيسية'),
                     style: l10n.style(AppTextStyles.body
-                        .copyWith(fontSize: 15, color: AppColors.grayText))),
+                        .copyWith(fontSize: 15, color: c.textSecondary))),
               ],
             ),
           ),
@@ -161,28 +166,24 @@ class _BellButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = StyliQColors.of(context);
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const NotificationsScreen()),
       ),
       child: Container(
-        width: 38,
-        height: 38,
-        decoration: const BoxDecoration(
-            color: AppColors.white, shape: BoxShape.circle),
+        width: 38, height: 38,
+        decoration: BoxDecoration(color: c.card, shape: BoxShape.circle),
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const Icon(Icons.notifications_outlined,
-                size: 20, color: AppColors.inkSoft),
+            Icon(Icons.notifications_outlined, size: 20, color: c.iconPrimary),
             PositionedDirectional(
-              top: 9,
-              end: 10,
+              top: 9, end: 10,
               child: Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                    color: AppColors.camel, shape: BoxShape.circle),
+                width: 6, height: 6,
+                decoration: BoxDecoration(
+                    color: c.accent, shape: BoxShape.circle),
               ),
             ),
           ],
@@ -207,12 +208,13 @@ class _HeroCardState extends State<_HeroCard> {
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final ar = l10n.isArabic;
+    final c  = StyliQColors.of(context);
     final data = widget.data;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: c.card,
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,17 +246,17 @@ class _HeroCardState extends State<_HeroCard> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 7),
                       decoration: BoxDecoration(
-                        color: AppColors.white.withValues(alpha: 0.92),
+                        color: c.card.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.auto_awesome,
-                              size: 13, color: AppColors.bronze),
+                          Icon(Icons.auto_awesome, size: 13, color: c.accentStrong),
                           const SizedBox(width: 5),
                           Text(data.styleTag(isArabic: ar),
-                              style: l10n.style(AppTextStyles.label.copyWith(fontSize: 12))),
+                              style: l10n.style(AppTextStyles.label
+                                  .copyWith(fontSize: 12, color: c.textPrimary))),
                         ],
                       ),
                     ),
@@ -275,11 +277,11 @@ class _HeroCardState extends State<_HeroCard> {
                       },
                       child: CircleAvatar(
                         radius: 16,
-                        backgroundColor: _saved ? AppColors.ink : AppColors.white,
+                        backgroundColor: _saved ? c.accentStrong : c.card,
                         child: Icon(
                           _saved ? Icons.bookmark : Icons.bookmark_border,
                           size: 16,
-                          color: _saved ? AppColors.camelLight : AppColors.inkSoft,
+                          color: _saved ? c.onAccent : c.iconPrimary,
                         ),
                       ),
                     ),
@@ -297,21 +299,21 @@ class _HeroCardState extends State<_HeroCard> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 9, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppColors.camelLight,
+                                color: c.chipBg,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(data.pickChip(isArabic: ar),
                                   style: l10n.caps
-                                      .copyWith(color: AppColors.bronze, fontSize: 9)),
+                                      .copyWith(color: c.chipText, fontSize: 9)),
                             ),
                             const SizedBox(width: 8),
                             const Icon(Icons.calendar_today_outlined,
-                                size: 12, color: AppColors.white),
+                                size: 12, color: Colors.white),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(data.pickOccasion(isArabic: ar),
                                   style: l10n.style(AppTextStyles.body.copyWith(
-                                      fontSize: 11, color: AppColors.white)),
+                                      fontSize: 11, color: Colors.white)),
                                   overflow: TextOverflow.ellipsis),
                             ),
                           ],
@@ -319,7 +321,7 @@ class _HeroCardState extends State<_HeroCard> {
                         const SizedBox(height: 6),
                         Text(data.pickTitle(isArabic: ar),
                             style: l10n.style(AppTextStyles.headlineSerif.copyWith(
-                                fontSize: 22, color: AppColors.white))),
+                                fontSize: 22, color: Colors.white))),
                       ],
                     ),
                   ),
@@ -335,12 +337,19 @@ class _HeroCardState extends State<_HeroCard> {
                 Row(
                   children: [
                     Text(l10n.tr('PALETTE\nMATCH', 'تطابق\nالألوان'),
-                        style: l10n.caps.copyWith(height: 1.3)),
+                        style: l10n.caps.copyWith(
+                            height: 1.3, color: c.accentStrong)),
                     const SizedBox(width: 14),
-                    for (final p in data.palette(isArabic: ar)) ...[
-                      _PaletteDot(label: p),
-                      const SizedBox(width: 8),
-                    ],
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          for (final p in data.palette(isArabic: ar))
+                            _PaletteDot(label: p),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -379,27 +388,28 @@ class _PaletteDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     final dot = switch (label) {
-      'Camel' || 'جملي' => AppColors.camel,
-      'Charcoal' || 'فحمي' => AppColors.inkSoft,
-      _ => AppColors.creamDeep,
+      'Camel' || 'جملي'    => c.accent,
+      'Charcoal' || 'فحمي' => c.textPrimary,
+      _                    => c.surface,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.ivory,
+        color: c.background,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-              width: 8,
-              height: 8,
+              width: 8, height: 8,
               decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          Text(label, style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11))),
+          Text(label, style: l10n.style(AppTextStyles.label.copyWith(
+              fontSize: 11, color: c.textPrimary))),
         ],
       ),
     );
@@ -413,16 +423,16 @@ class _PieceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.ivory,
+        color: c.background,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          const Icon(Icons.checkroom_outlined,
-              size: 18, color: AppColors.bronze),
+          Icon(Icons.checkroom_outlined, size: 18, color: c.accentStrong),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -430,11 +440,12 @@ class _PieceChip extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(piece.name,
-                    style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 11)),
+                    style: l10n.style(AppTextStyles.bodyStrong.copyWith(
+                        fontSize: 11, color: c.textPrimary)),
                     overflow: TextOverflow.ellipsis),
                 Text(piece.detail,
                     style: l10n.style(AppTextStyles.body
-                        .copyWith(fontSize: 10, color: AppColors.grayText)),
+                        .copyWith(fontSize: 10, color: c.textSecondary)),
                     overflow: TextOverflow.ellipsis),
               ],
             ),
@@ -456,24 +467,25 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
         Flexible(
           child: Text(title,
-              style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
+              style: l10n.style(AppTextStyles.headlineSerif.copyWith(
+                  fontSize: 21, color: c.textPrimary)),
               overflow: TextOverflow.ellipsis),
         ),
         const Spacer(),
         GestureDetector(
           onTap: onActionTap,
-          child: Text(
-            action,
+          child: Text(action,
             style: actionIsCaps
-                ? l10n.caps
+                ? l10n.caps.copyWith(color: c.accentStrong)
                 : l10n.style(AppTextStyles.body
-                    .copyWith(fontSize: 12, color: AppColors.grayText)),
+                    .copyWith(fontSize: 12, color: c.textSecondary)),
           ),
         ),
       ],
@@ -495,6 +507,7 @@ class _StudioGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -509,26 +522,26 @@ class _StudioGrid extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: c.card,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: c.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(
                     radius: 18,
-                    backgroundColor:
-                        i == 0 ? AppColors.camelLight : AppColors.creamDeep,
-                    child: Icon(_icons[i], size: 17, color: AppColors.bronze),
+                    backgroundColor: i == 0 ? c.chipBg : c.surface,
+                    child: Icon(_icons[i], size: 17, color: c.accentStrong),
                   ),
                   const Spacer(),
                   Text(tiles[i].title,
-                      style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 15))),
+                      style: l10n.style(AppTextStyles.bodyStrong.copyWith(
+                          fontSize: 15, color: c.textPrimary))),
                   const SizedBox(height: 2),
                   Text(tiles[i].subtitle,
                       style: l10n.style(AppTextStyles.body
-                          .copyWith(fontSize: 11, color: AppColors.grayText)),
+                          .copyWith(fontSize: 11, color: c.textSecondary)),
                       overflow: TextOverflow.ellipsis),
                 ],
               ),
@@ -556,6 +569,7 @@ class _CuratedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return SizedBox(
       height: 256,
       child: ListView.separated(
@@ -571,9 +585,9 @@ class _CuratedRow extends StatelessWidget {
             child: Container(
               width: 170,
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: c.card,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: c.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -595,18 +609,18 @@ class _CuratedRow extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppColors.white.withValues(alpha: 0.92),
+                                color: c.card.withValues(alpha: 0.92),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.star_outline,
-                                      size: 11, color: AppColors.bronze),
+                                  Icon(Icons.star_outline, size: 11, color: c.accentStrong),
                                   const SizedBox(width: 3),
                                   Text(
                                     l10n.tr('${look.matchPct}% Match', 'تطابق ${look.matchPct}%'),
-                                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 10)),
+                                    style: l10n.style(AppTextStyles.label.copyWith(
+                                        fontSize: 10, color: c.textPrimary)),
                                   ),
                                 ],
                               ),
@@ -621,16 +635,16 @@ class _CuratedRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(look.tag,
-                            style: l10n.caps.copyWith(fontSize: 9)),
+                        Text(look.tag, style: l10n.caps.copyWith(fontSize: 9, color: c.accentStrong)),
                         const SizedBox(height: 3),
                         Text(look.title,
-                            style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13)),
+                            style: l10n.style(AppTextStyles.bodyStrong.copyWith(
+                                fontSize: 13, color: c.textPrimary)),
                             overflow: TextOverflow.ellipsis),
                         const SizedBox(height: 2),
                         Text(look.detail,
                             style: l10n.style(AppTextStyles.body.copyWith(
-                                fontSize: 10, color: AppColors.grayText)),
+                                fontSize: 10, color: c.textSecondary)),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis),
                       ],
@@ -653,6 +667,7 @@ class _EnsembleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const ClothingDetailsScreen()),
@@ -660,26 +675,26 @@ class _EnsembleCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: c.card,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: c.border),
         ),
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 48, height: 48,
               decoration: BoxDecoration(
-                color: AppColors.creamDeep,
+                color: c.surface,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(ensemble.weekday,
-                      style: l10n.caps.copyWith(fontSize: 8)),
+                      style: l10n.caps.copyWith(fontSize: 8, color: c.accentStrong)),
                   Text(ensemble.day,
-                      style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 16))),
+                      style: l10n.style(AppTextStyles.bodyStrong.copyWith(
+                          fontSize: 16, color: c.textPrimary))),
                 ],
               ),
             ),
@@ -689,20 +704,21 @@ class _EnsembleCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(ensemble.title,
-                      style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 14)),
+                      style: l10n.style(AppTextStyles.bodyStrong.copyWith(
+                          fontSize: 14, color: c.textPrimary)),
                       overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 2),
                   Text(ensemble.detail,
                       style: l10n.style(AppTextStyles.body
-                          .copyWith(fontSize: 11, color: AppColors.grayText)),
+                          .copyWith(fontSize: 11, color: c.textSecondary)),
                       overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),
-            const CircleAvatar(
+            CircleAvatar(
               radius: 14,
-              backgroundColor: AppColors.creamDeep,
-              child: Icon(Icons.arrow_forward_ios, size: 12, color: AppColors.inkSoft),
+              backgroundColor: c.surface,
+              child: Icon(Icons.arrow_forward_ios, size: 12, color: c.iconSecondary),
             ),
           ],
         ),
@@ -719,10 +735,11 @@ class _ProTipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.camelLight,
+        color: c.chipBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -730,16 +747,15 @@ class _ProTipCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline,
-                  size: 17, color: AppColors.bronze),
+              Icon(Icons.lightbulb_outline, size: 17, color: c.chipText),
               const SizedBox(width: 6),
-              Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 14))),
+              Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(
+                  fontSize: 14, color: c.chipText))),
             ],
           ),
           const SizedBox(height: 8),
-          Text(body,
-              style: l10n.style(
-                  AppTextStyles.body.copyWith(fontSize: 12, height: 1.45))),
+          Text(body, style: l10n.style(AppTextStyles.body.copyWith(
+              fontSize: 12, height: 1.45, color: c.textPrimary))),
         ],
       ),
     );
@@ -757,6 +773,7 @@ class StyliQBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     final items = [
       (StyliQTab.home, Icons.home_outlined, l10n.tr('HOME', 'الرئيسية')),
       (StyliQTab.wardrobe, Icons.checkroom_outlined, l10n.tr('WARDROBE', 'خزانتي')),
@@ -765,9 +782,9 @@ class StyliQBottomNav extends StatelessWidget {
       (StyliQTab.profile, Icons.person_outline, l10n.tr('Profile', 'حسابي')),
     ];
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: c.card,
+        border: Border(top: BorderSide(color: c.border)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: SafeArea(
@@ -783,21 +800,15 @@ class StyliQBottomNav extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(icon,
-                          size: 22,
-                          color: tab == active
-                              ? AppColors.ink
-                              : AppColors.grayText),
+                      Icon(icon, size: 22,
+                          color: tab == active ? c.accentStrong : c.iconSecondary),
                       const SizedBox(height: 3),
-                      Text(
-                        label,
+                      Text(label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: l10n.caps.copyWith(
                           fontSize: 9,
-                          color: tab == active
-                              ? AppColors.ink
-                              : AppColors.grayText,
+                          color: tab == active ? c.accentStrong : c.textSecondary,
                         ),
                       ),
                     ],

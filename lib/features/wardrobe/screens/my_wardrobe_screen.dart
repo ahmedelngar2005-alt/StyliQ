@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/locale/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../home/screens/home_screen.dart' show StyliQBottomNav, StyliQTab;
 import '../../stylist/screens/choose_occasion_screen.dart';
@@ -15,7 +15,8 @@ import 'wardrobe_filter_screen.dart';
 /// My Wardrobe Main — Figma node 2-7196 (390 x 1197 scroll content).
 /// Interactive mock wardrobe with filter pills, favorites toggle, and search.
 class MyWardrobeScreen extends StatefulWidget {
-  const MyWardrobeScreen({super.key, this.repository = const MockWardrobeRepository()});
+  const MyWardrobeScreen(
+      {super.key, this.repository = const MockWardrobeRepository()});
 
   final MockWardrobeRepository repository;
 
@@ -31,17 +32,18 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppL10n.of(context);
-    final ar = l10n.isArabic;
-    final data = widget.repository;
-    final filters = data.filters(isArabic: ar);
+    final l10n      = AppL10n.of(context);
+    final c         = StyliQColors.of(context);
+    final ar        = l10n.isArabic;
+    final data      = widget.repository;
+    final filters   = data.filters(isArabic: ar);
     final allPieces = data.pieces(isArabic: ar);
     final filteredPieces = allPieces.where((p) {
       final matchesCategory = switch (_activeFilter) {
         'outerwear' => p.category == 'OUTERWEAR',
-        'tops' => p.category == 'TOPS',
-        'bags' => p.category == 'BAGS',
-        _ => true,
+        'tops'      => p.category == 'TOPS',
+        'bags'      => p.category == 'BAGS',
+        _           => true,
       };
       final q = _query.trim().toLowerCase();
       final matchesQuery = q.isEmpty ||
@@ -52,6 +54,7 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
     }).toList();
 
     return Scaffold(
+      backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.wardrobe),
       body: SafeArea(
         child: ListView(
@@ -61,9 +64,12 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text(l10n.tr('My Wardrobe', 'خزانتي'),
-                      style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
-                      overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    l10n.tr('My Wardrobe', 'خزانتي'),
+                    style: l10n.style(AppTextStyles.headlineSerif
+                        .copyWith(fontSize: 21, color: c.textPrimary)),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 _IconBtn(
                   icon: _showSearch ? Icons.close : Icons.search,
@@ -77,7 +83,8 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                   icon: Icons.tune,
                   onTap: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const WardrobeFilterScreen()),
+                      MaterialPageRoute(
+                          builder: (_) => const WardrobeFilterScreen()),
                     );
                   },
                 ),
@@ -86,7 +93,8 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                   icon: Icons.add,
                   onTap: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const CameraPermissionScreen()),
+                      MaterialPageRoute(
+                          builder: (_) => const CameraPermissionScreen()),
                     );
                   },
                 ),
@@ -98,21 +106,26 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
               const SizedBox(height: 10),
               TextField(
                 onChanged: (v) => setState(() => _query = v),
-                style: l10n.style(AppTextStyles.bodyStrong),
+                style: l10n.style(
+                    AppTextStyles.bodyStrong.copyWith(color: c.textPrimary)),
                 decoration: InputDecoration(
-                  hintText: l10n.tr('Search garments, colors, fabrics…', 'ابحث عن القطع، الألوان، الأقمشة…'),
-                  hintStyle: l10n.style(AppTextStyles.body.copyWith(color: AppColors.hint)),
-                  prefixIcon: const Icon(Icons.search, size: 18, color: AppColors.grayText),
+                  hintText: l10n.tr('Search garments, colors, fabrics…',
+                      'ابحث عن القطع، الألوان، الأقمشة…'),
+                  hintStyle: l10n.style(
+                      AppTextStyles.body.copyWith(color: c.textSecondary)),
+                  prefixIcon:
+                      Icon(Icons.search, size: 18, color: c.iconSecondary),
                   filled: true,
-                  fillColor: AppColors.white,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  fillColor: c.card,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: c.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(color: AppColors.ink),
+                    borderSide: BorderSide(color: c.accentStrong),
                   ),
                 ),
               ),
@@ -120,18 +133,28 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.circle, size: 7, color: AppColors.bronze),
+                Icon(Icons.circle, size: 7, color: c.accentStrong),
                 const SizedBox(width: 5),
-                Text(data.capsule(isArabic: ar), style: l10n.caps),
-                const Spacer(),
-                const Icon(Icons.explore_outlined, size: 14, color: AppColors.bronze),
+                Expanded(
+                  child: Text(
+                    data.capsule(isArabic: ar),
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.caps.copyWith(color: c.accentStrong),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.explore_outlined, size: 14, color: c.accentStrong),
                 const SizedBox(width: 4),
-                Text(data.cataloged(isArabic: ar),
-                    style: l10n.style(AppTextStyles.label.copyWith(fontSize: 11))),
+                Text(
+                  data.cataloged(isArabic: ar),
+                  style: l10n.style(AppTextStyles.label
+                      .copyWith(fontSize: 11, color: c.textPrimary)),
+                ),
               ],
             ),
             const SizedBox(height: 14),
-            _InventoryCard(archived: data.archived, stats: data.stats(isArabic: ar)),
+            _InventoryCard(
+                archived: data.archived, stats: data.stats(isArabic: ar)),
             const SizedBox(height: 14),
             SizedBox(
               height: 34,
@@ -147,7 +170,8 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                       setState(() => _activeFilter = key);
                       if (key == 'outerwear') {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const OuterwearCategoryScreen()),
+                          MaterialPageRoute(
+                              builder: (_) => const OuterwearCategoryScreen()),
                         );
                       }
                     },
@@ -155,16 +179,18 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: active ? AppColors.ink : AppColors.white,
+                        color: active ? c.accentStrong : c.card,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
-                            color: active ? AppColors.ink : AppColors.border),
+                            color: active ? c.accentStrong : c.border),
                       ),
-                      child: Text('$label  $count',
-                          style: l10n.style(AppTextStyles.label.copyWith(
-                            fontSize: 12,
-                            color: active ? AppColors.white : AppColors.inkSoft,
-                          ))),
+                      child: Text(
+                        '$label  $count',
+                        style: l10n.style(AppTextStyles.label.copyWith(
+                          fontSize: 12,
+                          color: active ? c.onAccent : c.textPrimary,
+                        )),
+                      ),
                     ),
                   );
                 },
@@ -179,12 +205,22 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text(l10n.tr('Curated Pieces', 'قطع مختارة'),
-                      style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 21))),
-                  const Spacer(),
-                  Text(l10n.tr('SORT: RECENT', 'ترتيب: الأحدث'),
-                      style: l10n.caps.copyWith(fontSize: 10)),
-                  const Icon(Icons.keyboard_arrow_down, size: 14, color: AppColors.bronze),
+                  Expanded(
+                    child: Text(
+                      l10n.tr('Curated Pieces', 'قطع مختارة'),
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.style(AppTextStyles.headlineSerif
+                          .copyWith(fontSize: 21, color: c.textPrimary)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.tr('SORT: RECENT', 'ترتيب: الأحدث'),
+                    style: l10n.caps
+                        .copyWith(fontSize: 10, color: c.accentStrong),
+                  ),
+                  Icon(Icons.keyboard_arrow_down,
+                      size: 14, color: c.accentStrong),
                 ],
               ),
             ),
@@ -193,17 +229,20 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: c.card,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: c.border),
                 ),
                 child: Column(
                   children: [
-                    const Icon(Icons.checkroom_outlined, size: 32, color: AppColors.bronze),
+                    Icon(Icons.checkroom_outlined,
+                        size: 32, color: c.accentStrong),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.tr('No matching pieces in this view.', 'لا توجد قطع مطابقة في هذا التصنيف.'),
-                      style: l10n.style(AppTextStyles.body),
+                      l10n.tr('No matching pieces in this view.',
+                          'لا توجد قطع مطابقة في هذا التصنيف.'),
+                      style: l10n.style(
+                          AppTextStyles.body.copyWith(color: c.textSecondary)),
                     ),
                   ],
                 ),
@@ -220,7 +259,8 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                   for (final p in filteredPieces)
                     GestureDetector(
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const ClothingDetailsScreen()),
+                        MaterialPageRoute(
+                            builder: (_) => const ClothingDetailsScreen()),
                       ),
                       child: _PieceCard(
                         piece: p,
@@ -238,44 +278,54 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.creamDeep,
+                color: c.deepSurface,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 16,
-                    backgroundColor: AppColors.camelLight,
-                    child: Icon(Icons.auto_awesome, size: 15, color: AppColors.bronze),
+                    backgroundColor: c.chipBg,
+                    child: Icon(Icons.auto_awesome,
+                        size: 15, color: c.accentStrong),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l10n.tr('Stylist Inspiration', 'إلهام المنسّق'),
-                            style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13))),
-                        Text(data.inspiration(isArabic: ar),
-                            style: l10n.style(AppTextStyles.body.copyWith(
-                                fontSize: 11, color: AppColors.grayText)),
-                            overflow: TextOverflow.ellipsis),
+                        Text(
+                          l10n.tr('Stylist Inspiration', 'إلهام المنسّق'),
+                          style: l10n.style(AppTextStyles.bodyStrong
+                              .copyWith(fontSize: 13, color: c.textPrimary)),
+                        ),
+                        Text(
+                          data.inspiration(isArabic: ar),
+                          style: l10n.style(AppTextStyles.body.copyWith(
+                              fontSize: 11, color: c.textSecondary)),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const ChooseOccasionScreen()),
+                      MaterialPageRoute(
+                          builder: (_) => const ChooseOccasionScreen()),
                     ),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: AppColors.ink,
+                        color: c.accentStrong,
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text(l10n.tr('Pair Look', 'تنسيق إطلالة'),
-                          style: l10n.style(AppTextStyles.label
-                              .copyWith(fontSize: 11, color: AppColors.white))),
+                      child: Text(
+                        l10n.tr('Pair Look', 'تنسيق إطلالة'),
+                        style: l10n.style(AppTextStyles.label
+                            .copyWith(fontSize: 11, color: c.onAccent)),
+                      ),
                     ),
                   ),
                 ],
@@ -296,6 +346,7 @@ class _IconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = StyliQColors.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
@@ -303,11 +354,11 @@ class _IconBtn extends StatelessWidget {
         width: 34,
         height: 34,
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: c.card,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: c.border),
         ),
-        child: Icon(icon, size: 17, color: AppColors.inkSoft),
+        child: Icon(icon, size: 17, color: c.textPrimary),
       ),
     );
   }
@@ -321,21 +372,26 @@ class _InventoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cream,
+        color: c.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(l10n.tr('COLLECTION INVENTORY', 'جرد المجموعة'), style: l10n.caps),
+              Text(
+                l10n.tr('COLLECTION INVENTORY', 'جرد المجموعة'),
+                style: l10n.caps.copyWith(color: c.accentStrong),
+              ),
               const Spacer(),
-              const Icon(Icons.inventory_2_outlined, size: 16, color: AppColors.bronze),
+              Icon(Icons.inventory_2_outlined,
+                  size: 16, color: c.accentStrong),
             ],
           ),
           const SizedBox(height: 8),
@@ -343,12 +399,15 @@ class _InventoryCard extends StatelessWidget {
             text: TextSpan(
               children: [
                 TextSpan(
-                    text: '$archived',
-                    style: AppTextStyles.headlineSerif.copyWith(fontSize: 30)),
+                  text: '$archived',
+                  style: AppTextStyles.headlineSerif
+                      .copyWith(fontSize: 30, color: c.textPrimary),
+                ),
                 TextSpan(
-                    text: l10n.tr('  Archived Pieces', '  قطعة مؤرشفة'),
-                    style: l10n.style(AppTextStyles.body
-                        .copyWith(fontSize: 12, color: AppColors.grayText))),
+                  text: l10n.tr('  Archived Pieces', '  قطعة مؤرشفة'),
+                  style: l10n.style(AppTextStyles.body
+                      .copyWith(fontSize: 12, color: c.textSecondary)),
+                ),
               ],
             ),
           ),
@@ -360,18 +419,22 @@ class _InventoryCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: c.card,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
                       children: [
-                        Text(e.key,
-                            style: l10n.style(AppTextStyles.body.copyWith(
-                                fontSize: 10, color: AppColors.grayText)),
-                            overflow: TextOverflow.ellipsis),
-                        Text('${e.value}',
-                            style:
-                                AppTextStyles.bodyStrong.copyWith(fontSize: 15)),
+                        Text(
+                          e.key,
+                          style: l10n.style(AppTextStyles.body
+                              .copyWith(fontSize: 10, color: c.textSecondary)),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          '${e.value}',
+                          style: AppTextStyles.bodyStrong
+                              .copyWith(fontSize: 15, color: c.textPrimary),
+                        ),
                       ],
                     ),
                   ),
@@ -387,7 +450,11 @@ class _InventoryCard extends StatelessWidget {
 }
 
 class _PieceCard extends StatelessWidget {
-  const _PieceCard({required this.piece, required this.isFav, required this.onToggleFav});
+  const _PieceCard({
+    required this.piece,
+    required this.isFav,
+    required this.onToggleFav,
+  });
   final WardrobePiece piece;
   final bool isFav;
   final VoidCallback onToggleFav;
@@ -395,17 +462,18 @@ class _PieceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     final catLabel = switch (piece.category) {
       'OUTERWEAR' => l10n.tr('OUTERWEAR', 'معاطف'),
-      'TOPS' => l10n.tr('TOPS', 'علوي'),
-      'BAGS' => l10n.tr('BAGS', 'حقائب'),
-      _ => piece.category,
+      'TOPS'      => l10n.tr('TOPS', 'علوي'),
+      'BAGS'      => l10n.tr('BAGS', 'حقائب'),
+      _           => piece.category,
     };
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: c.card,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,11 +493,11 @@ class _PieceCard extends StatelessWidget {
                       onTap: onToggleFav,
                       child: CircleAvatar(
                         radius: 13,
-                        backgroundColor: AppColors.white.withValues(alpha: 0.92),
+                        backgroundColor: c.card.withValues(alpha: 0.92),
                         child: Icon(
                           isFav ? Icons.favorite : Icons.favorite_border,
                           size: 14,
-                          color: isFav ? AppColors.error : AppColors.inkSoft,
+                          color: isFav ? c.error : c.textPrimary,
                         ),
                       ),
                     ),
@@ -441,17 +509,19 @@ class _PieceCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.ink.withValues(alpha: 0.85),
+                        color: c.card.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.circle, size: 6, color: AppColors.camel),
+                          Icon(Icons.circle, size: 6, color: c.accentStrong),
                           const SizedBox(width: 4),
-                          Text(piece.colorLabel,
-                              style: l10n.style(AppTextStyles.label.copyWith(
-                                  fontSize: 9, color: AppColors.white))),
+                          Text(
+                            piece.colorLabel,
+                            style: l10n.style(AppTextStyles.label
+                                .copyWith(fontSize: 9, color: c.textPrimary)),
+                          ),
                         ],
                       ),
                     ),
@@ -465,28 +535,50 @@ class _PieceCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(catLabel, style: l10n.caps.copyWith(fontSize: 9)),
+                Text(
+                  catLabel,
+                  style: l10n.caps
+                      .copyWith(fontSize: 9, color: c.accentStrong),
+                ),
                 const SizedBox(height: 2),
-                Text(piece.name,
-                    style: l10n.style(AppTextStyles.headlineSerif.copyWith(fontSize: 14)),
-                    overflow: TextOverflow.ellipsis),
+                Text(
+                  piece.name,
+                  style: l10n.style(AppTextStyles.headlineSerif
+                      .copyWith(fontSize: 14, color: c.textPrimary)),
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.creamDeep,
-                        borderRadius: BorderRadius.circular(999),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: c.surface,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          piece.trait,
+                          overflow: TextOverflow.ellipsis,
+                          style: l10n.style(AppTextStyles.label
+                              .copyWith(fontSize: 9, color: c.textPrimary)),
+                        ),
                       ),
-                      child: Text(piece.trait,
-                          style: l10n.style(AppTextStyles.label.copyWith(fontSize: 9))),
                     ),
-                    const Spacer(),
-                    Text(l10n.tr('${piece.outfits} Outfits', '${piece.outfits} إطلالات'),
-                        style: l10n.style(AppTextStyles.body
-                            .copyWith(fontSize: 10, color: AppColors.grayText))),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          l10n.tr('${piece.outfits} Outfits',
+                              '${piece.outfits} إطلالات'),
+                          overflow: TextOverflow.ellipsis,
+                          style: l10n.style(AppTextStyles.body
+                              .copyWith(fontSize: 10, color: c.textSecondary)),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ],

@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/data/mock_profile.dart';
 import '../../../core/locale/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/auth_cubit.dart';
 
-/// Login (Figma: Login Screen, node 30-829).
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -31,7 +30,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Scaffold(
+      backgroundColor: c.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -44,17 +45,15 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ChipPill(label: l10n.tr('AI HAUTE ATELIER', 'أتيليه الذكاء الرفيع')),
             ),
             const SizedBox(height: 14),
-            Text(
-              l10n.tr('Welcome Back', 'مرحباً بعودتك'),
-              style: l10n.style(AppTextStyles.displayMedium),
-            ),
+            Text(l10n.tr('Welcome Back', 'مرحباً بعودتك'),
+                style: l10n.style(AppTextStyles.displayMedium.copyWith(color: c.textPrimary))),
             const SizedBox(height: 8),
             Text(
               l10n.tr(
                 'Sign in to access your digital wardrobe and personalized styling capsules.',
                 'سجّل الدخول للوصول إلى خزانتك الرقمية وكبسولات تنسيقك الخاصة.',
               ),
-              style: l10n.style(AppTextStyles.body),
+              style: l10n.style(AppTextStyles.body.copyWith(color: c.textSecondary)),
             ),
             const SizedBox(height: 24),
             AtelierField(
@@ -72,7 +71,10 @@ class _LoginScreenState extends State<LoginScreen> {
               controller: _password,
               obscure: _hide,
               trailing: IconButton(
-                icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 19, color: AppColors.grayText),
+                icon: Icon(
+                  _hide ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  size: 19, color: c.iconSecondary,
+                ),
                 onPressed: () => setState(() => _hide = !_hide),
               ),
             ),
@@ -84,18 +86,27 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Checkbox(
                     value: _remember,
                     onChanged: (v) => setState(() => _remember = v ?? false),
-                    activeColor: AppColors.ink,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(l10n.tr('Remember me', 'تذكرني'), style: l10n.style(AppTextStyles.bodyStrong)),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pushNamed('/forgot-password'),
-                  child: Text(
-                    l10n.tr('Forgot Password?', 'نسيت كلمة المرور؟'),
-                    style: l10n.style(AppTextStyles.label.copyWith(color: AppColors.bronze)),
+                Flexible(
+                  child: Text(l10n.tr('Remember me', 'تذكرني'),
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.style(AppTextStyles.bodyStrong.copyWith(color: c.textPrimary))),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).pushNamed('/forgot-password'),
+                      child: Text(
+                        l10n.tr('Forgot Password?', 'نسيت كلمة المرور؟'),
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(AppTextStyles.label.copyWith(color: c.accentStrong)),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -125,40 +136,39 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 20),
             Row(
               children: [
-                const Expanded(child: Divider(color: AppColors.border)),
+                Expanded(child: Divider(color: c.border)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(l10n.tr('OR CONTINUE WITH', 'أو المتابعة عبر'), style: l10n.caps),
+                  child: Text(l10n.tr('OR CONTINUE WITH', 'أو المتابعة عبر'),
+                      style: l10n.caps.copyWith(color: c.accentStrong)),
                 ),
-                const Expanded(child: Divider(color: AppColors.border)),
+                Expanded(child: Divider(color: c.border)),
               ],
             ),
             const SizedBox(height: 20),
             PillButton(
               label: l10n.tr('Continue with Google', 'المتابعة باستخدام Google'),
               variant: PillVariant.white,
-              leading: const Icon(Icons.g_mobiledata, size: 26, color: AppColors.ink),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.tr(
-                      'Google sign-in — connect Firebase to enable.',
-                      'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
-                    )),
-                  ),
-                );
-              },
+              leading: Icon(Icons.g_mobiledata, size: 26, color: c.textPrimary),
+              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.tr(
+                  'Google sign-in — connect Firebase to enable.',
+                  'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
+                ))),
+              ),
             ),
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20)),
               child: Row(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(14),
-                    child: Image.asset('assets/images/auth_curation.jpg', width: 52, height: 52, fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(width: 52, height: 52, color: AppColors.camel)),
+                    child: Image.asset('assets/images/auth_curation.jpg', width: 52, height: 52,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            Container(width: 52, height: 52, color: c.accent)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -166,14 +176,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(children: [
-                          const Icon(Icons.checkroom, size: 12, color: AppColors.bronze),
+                          Icon(Icons.checkroom, size: 12, color: c.accentStrong),
                           const SizedBox(width: 5),
-                          Text(l10n.tr('AUTUMN CAPSULE #04', 'كبسولة الخريف #٠٤'), style: l10n.caps),
+                          Text(l10n.tr('AUTUMN CAPSULE #04', 'كبسولة الخريف #٠٤'),
+                              style: l10n.caps.copyWith(color: c.accentStrong)),
                         ]),
                         const SizedBox(height: 4),
                         Text(
-                          l10n.tr('Curated 12 pieces waiting in your salon', '١٢ قطعة مختارة بانتظارك في الصالون'),
-                          style: l10n.style(AppTextStyles.body),
+                          l10n.tr('Curated 12 pieces waiting in your salon',
+                              '١٢ قطعة مختارة بانتظارك في الصالون'),
+                          style: l10n.style(AppTextStyles.body.copyWith(color: c.textSecondary)),
                         ),
                       ],
                     ),
@@ -182,13 +194,16 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(l10n.tr('Don\'t have an account? ', 'ليس لديك حساب؟ '), style: l10n.style(AppTextStyles.body)),
+                Text(l10n.tr('Don\'t have an account? ', 'ليس لديك حساب؟ '),
+                    style: l10n.style(AppTextStyles.body.copyWith(color: c.textSecondary))),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushNamed('/create-account'),
-                  child: Text(l10n.tr('Create Account', 'إنشاء حساب'), style: l10n.style(AppTextStyles.link)),
+                  child: Text(l10n.tr('Create Account', 'إنشاء حساب'),
+                      style: l10n.style(AppTextStyles.link.copyWith(color: c.textPrimary))),
                 ),
               ],
             ),

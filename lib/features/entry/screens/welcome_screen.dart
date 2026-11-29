@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/locale/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 
 /// Welcome Screen (Figma: Welcome Screen, node 30-219).
@@ -11,14 +11,19 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Scaffold(
+      backgroundColor: c.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: [
               const SizedBox(height: 8),
-              const StyliQTopBar(showBack: false, trailing: LanguageToggle(compact: true)),
+              const StyliQTopBar(
+                showBack: false,
+                trailing: LanguageToggle(compact: true),
+              ),
               const SizedBox(height: 20),
               SizedBox(
                 height: 340,
@@ -30,48 +35,68 @@ class WelcomeScreen extends StatelessWidget {
                       Image.asset(
                         'assets/images/welcome_hero.jpg',
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(color: AppColors.camel),
+                        errorBuilder: (context, error, stackTrace) =>
+                            Container(color: c.surface),
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00000000), Color(0x88000000)],
+                            stops: [0.5, 1.0],
+                          ),
+                        ),
                       ),
                       PositionedDirectional(
-                        top: 14, start: 14,
+                        top: 14,
+                        start: 14,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 7),
                           decoration: BoxDecoration(
-                            color: AppColors.ivory.withValues(alpha: 0.9),
+                            color: c.card.withValues(alpha: 0.92),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.auto_awesome, size: 13, color: AppColors.bronze),
+                              Icon(Icons.auto_awesome,
+                                  size: 13, color: c.accentStrong),
                               const SizedBox(width: 6),
-                              Text(l10n.tr('AI HAUTE ATELIER', 'أتيليه الذكاء الرفيع'), style: l10n.caps),
+                              Text(
+                                l10n.tr('AI HAUTE ATELIER', 'أتيليه الذكاء الرفيع'),
+                                style: l10n.caps.copyWith(color: c.accentStrong),
+                              ),
                             ],
                           ),
                         ),
                       ),
                       PositionedDirectional(
-                        start: 18, bottom: 16, end: 18,
+                        start: 18,
+                        bottom: 16,
+                        end: 18,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               l10n.tr('LOOK EDITION 01', 'إطلالة الإصدار ٠١'),
-                              style: l10n.style(const TextStyle(
+                              style: l10n.style(TextStyle(
                                 fontFamily: AppTextStyles.sans,
                                 fontSize: 10,
                                 letterSpacing: 2,
-                                color: AppColors.camelLight,
+                                color: c.white.withValues(alpha: 0.85),
                               )),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              l10n.tr('Neutral Fluid Tailoring', 'تفصيل هادئ وانسيابي محايد'),
-                              style: l10n.style(const TextStyle(
+                              l10n.tr('Neutral Fluid Tailoring',
+                                  'تفصيل هادئ وانسيابي محايد'),
+                              style: l10n.style(TextStyle(
                                 fontFamily: AppTextStyles.serif,
                                 fontSize: 22,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.white,
+                                color: c.white,
                               )),
                             ),
                           ],
@@ -86,25 +111,32 @@ class WelcomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(width: 16, child: Divider(thickness: 1, color: AppColors.camel)),
+                  SizedBox(
+                    width: 16,
+                    child: Divider(thickness: 1, color: c.accent),
+                  ),
                   Flexible(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
                         l10n.tr('HAUTE PRECISION', 'دقة رفيعة المستوى'),
-                        style: l10n.caps,
+                        style: l10n.caps.copyWith(color: c.accentStrong),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16, child: Divider(thickness: 1, color: AppColors.camel)),
+                  SizedBox(
+                    width: 16,
+                    child: Divider(thickness: 1, color: c.accent),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
               Text(
                 l10n.tr('Discover Your Personal Style', 'اكتشف أسلوبك الشخصي'),
                 textAlign: TextAlign.center,
-                style: l10n.style(AppTextStyles.displayMedium),
+                style: l10n.style(AppTextStyles.displayMedium
+                    .copyWith(color: c.textPrimary)),
               ),
               const SizedBox(height: 10),
               Text(
@@ -113,15 +145,25 @@ class WelcomeScreen extends StatelessWidget {
                   'تنسيق أزياء بالذكاء الاصطناعي، وتنظيم ذكي لخزانتك، وإطلالات يومية مخصصة لك وحدك.',
                 ),
                 textAlign: TextAlign.center,
-                style: l10n.style(AppTextStyles.body),
+                style: l10n.style(
+                    AppTextStyles.body.copyWith(color: c.textSecondary)),
               ),
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(width: 18, height: 6, decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(3))),
+                  Container(
+                    width: 18,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: c.accentStrong,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
                   const SizedBox(width: 6),
-                  const _Dot(), const SizedBox(width: 6), const _Dot(),
+                  const _Dot(),
+                  const SizedBox(width: 6),
+                  const _Dot(),
                 ],
               ),
               const SizedBox(height: 18),
@@ -131,18 +173,21 @@ class WelcomeScreen extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pushNamed('/onboarding'),
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     l10n.tr('Already have an account? ', 'لديك حساب بالفعل؟ '),
-                    style: l10n.style(AppTextStyles.body),
+                    style: l10n.style(
+                        AppTextStyles.body.copyWith(color: c.textSecondary)),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.of(context).pushNamed('/login'),
                     child: Text(
                       l10n.tr('Log In', 'تسجيل الدخول'),
-                      style: l10n.style(AppTextStyles.link),
+                      style: l10n.style(
+                          AppTextStyles.link.copyWith(color: c.textPrimary)),
                     ),
                   ),
                 ],
@@ -158,7 +203,14 @@ class WelcomeScreen extends StatelessWidget {
 
 class _Dot extends StatelessWidget {
   const _Dot();
+
   @override
-  Widget build(BuildContext context) =>
-      Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.camel, shape: BoxShape.circle));
+  Widget build(BuildContext context) {
+    final c = StyliQColors.of(context);
+    return Container(
+      width: 6,
+      height: 6,
+      decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+    );
+  }
 }

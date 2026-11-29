@@ -1,134 +1,201 @@
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
 import 'app_text_styles.dart';
+import 'styliq_colors.dart';
+import 'theme_cubit.dart';
 
+/// ──────────────────────────────────────────────────────────────────────────
+/// StyliQ Theme Factory
+///
+/// Builds [ThemeData] for each of the three approved themes:
+///   Minimal Beige (default)  •  Classic Dark  •  Cute Pink
+/// All colour values come from [StyliQColors] — no hardcoded theme literals.
+/// ──────────────────────────────────────────────────────────────────────────
 class AppTheme {
   AppTheme._();
 
-  /// Returns the ThemeData for a given theme index (matches ThemeGalleryScreen order).
-  static ThemeData forIndex(int index) {
-    switch (index) {
-      case 1:
-        return _pink;
-      case 2:
-        return _tinted(
-          bg: const Color(0xFFEFF3EA),
-          mid: const Color(0xFFA9BD9F),
-          fg: const Color(0xFF3C4A36),
-        );
-      case 3:
-        return _tinted(
-          bg: const Color(0xFFF1EEF8),
-          mid: const Color(0xFFC9BFE3),
-          fg: const Color(0xFF4E4664),
-        );
-      case 4:
-        return _tinted(
-          bg: const Color(0xFFF9EFEA),
-          mid: const Color(0xFFDDB0A4),
-          fg: const Color(0xFF6B463E),
-        );
-      case 5:
-        return _tinted(
-          bg: const Color(0xFFEBF2F6),
-          mid: const Color(0xFFA8C4D8),
-          fg: const Color(0xFF2E4456),
-        );
-      case 7:
-        return _tinted(
-          bg: const Color(0xFFFFFFFF),
-          mid: const Color(0xFFE4E2DC),
-          fg: const Color(0xFF232323),
-        );
-      default:
-        return light;
-    }
+  static ThemeData build(StyliQThemeId themeId) {
+    final (palette, brightness) = switch (themeId) {
+      StyliQThemeId.minimalBeige => (StyliQColors.minimalBeige, Brightness.light),
+      StyliQThemeId.classicDark  => (StyliQColors.classicDark,  Brightness.dark),
+      StyliQThemeId.cutePink     => (StyliQColors.cutePink,     Brightness.light),
+    };
+    return _build(palette, brightness);
   }
 
-  static ThemeData _tinted({
-    required Color bg,
-    required Color mid,
-    required Color fg,
-  }) {
-    return ThemeData(
-      useMaterial3: true,
-      scaffoldBackgroundColor: bg,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: fg,
-        brightness: Brightness.light,
-        surface: bg,
-        primary: fg,
-        secondary: mid,
-      ),
-      cardColor: Colors.white,
-      dividerColor: mid,
-      textTheme: TextTheme(
-        displayLarge: AppTextStyles.displayLarge.copyWith(color: fg),
-        displayMedium: AppTextStyles.displayMedium.copyWith(color: fg),
-        headlineSmall: AppTextStyles.headlineSerif.copyWith(color: fg),
-        bodyMedium: AppTextStyles.body.copyWith(color: fg),
-        bodyLarge: AppTextStyles.bodyStrong.copyWith(color: fg),
-        labelLarge: AppTextStyles.label.copyWith(color: fg),
-      ),
-      splashFactory: InkSparkle.splashFactory,
+  static ThemeData _build(StyliQColors c, Brightness brightness) {
+    final cs = ColorScheme(
+      brightness:              brightness,
+      primary:                 c.accentStrong,
+      onPrimary:               c.onAccent,
+      primaryContainer:        c.surface,
+      onPrimaryContainer:      c.textPrimary,
+      secondary:               c.accent,
+      onSecondary:             c.onAccent,
+      secondaryContainer:      c.deepSurface,
+      onSecondaryContainer:    c.textPrimary,
+      tertiary:                c.accent,
+      onTertiary:              c.onAccent,
+      error:                   c.error,
+      onError:                 c.white,
+      surface:                 c.card,
+      onSurface:               c.textPrimary,
+      surfaceContainerHighest: c.deepSurface,
+      outline:                 c.border,
+      outlineVariant:          c.border,
     );
-  }
 
-  static ThemeData get light {
-    return ThemeData(
-      useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.ivory,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.ink,
-        brightness: Brightness.light,
-        surface: AppColors.ivory,
-        primary: AppColors.ink,
-        secondary: AppColors.camel,
-      ),
-      textTheme: const TextTheme(
-        displayLarge: AppTextStyles.displayLarge,
-        displayMedium: AppTextStyles.displayMedium,
-        headlineSmall: AppTextStyles.headlineSerif,
-        bodyMedium: AppTextStyles.body,
-        bodyLarge: AppTextStyles.bodyStrong,
-        labelLarge: AppTextStyles.label,
-      ),
-      splashFactory: InkSparkle.splashFactory,
+    final tt = TextTheme(
+      displayLarge:   AppTextStyles.displayLarge.copyWith(color: c.textPrimary),
+      displayMedium:  AppTextStyles.displayMedium.copyWith(color: c.textPrimary),
+      headlineMedium: AppTextStyles.headlineSerif.copyWith(color: c.textPrimary),
+      headlineSmall:  AppTextStyles.headlineSerif.copyWith(color: c.textPrimary),
+      bodyLarge:      AppTextStyles.bodyStrong.copyWith(color: c.textPrimary),
+      bodyMedium:     AppTextStyles.body.copyWith(color: c.textSecondary),
+      labelLarge:     AppTextStyles.label.copyWith(color: c.textPrimary),
+      labelSmall:     AppTextStyles.caps.copyWith(color: c.accentStrong),
     );
-  }
 
-  static const _pinkBg   = Color(0xFFFCEAF1);
-  static const _pinkMid  = Color(0xFFF8C8DC);
-  static const _pinkFg   = Color(0xFF684653);
-  static const _pinkAccent = Color(0xFFE88EAE);
-
-  static ThemeData get _pink {
     return ThemeData(
-      useMaterial3: true,
-      scaffoldBackgroundColor: _pinkBg,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: _pinkFg,
-        brightness: Brightness.light,
-        surface: _pinkBg,
-        primary: _pinkFg,
-        secondary: _pinkMid,
+      useMaterial3:            true,
+      brightness:              brightness,
+      colorScheme:             cs,
+      scaffoldBackgroundColor: c.background,
+      cardColor:               c.card,
+      dividerColor:            c.border,
+      dividerTheme:            DividerThemeData(color: c.border, thickness: 1),
+      textTheme:               tt,
+      extensions:              [StyliQColorsExtension(c)],
+      appBarTheme: AppBarTheme(
+        backgroundColor:  c.card,
+        foregroundColor:  c.textPrimary,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
       ),
-      cardColor: Colors.white,
-      dividerColor: _pinkMid,
-      textTheme: TextTheme(
-        displayLarge: AppTextStyles.displayLarge.copyWith(color: _pinkFg),
-        displayMedium: AppTextStyles.displayMedium.copyWith(color: _pinkFg),
-        headlineSmall: AppTextStyles.headlineSerif.copyWith(color: _pinkFg),
-        bodyMedium: AppTextStyles.body.copyWith(color: _pinkFg),
-        bodyLarge: AppTextStyles.bodyStrong.copyWith(color: _pinkFg),
-        labelLarge: AppTextStyles.label.copyWith(color: _pinkFg),
+      cardTheme: CardThemeData(
+        color: c.card,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: c.border),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled:    true,
+        fillColor: c.card,
+        hintStyle: TextStyle(
+          color: c.textSecondary,
+          fontSize: 14,
+          fontFamily: AppTextStyles.sans,
+        ),
+        labelStyle: TextStyle(
+          color: c.textSecondary,
+          fontSize: 13,
+          fontFamily: AppTextStyles.sans,
+        ),
+        prefixIconColor: c.iconSecondary,
+        suffixIconColor: c.iconSecondary,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide(color: c.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide(color: c.accentStrong, width: 1.4),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide(color: c.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide(color: c.error, width: 1.4),
+        ),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
       ),
       checkboxTheme: CheckboxThemeData(
-        fillColor: WidgetStatePropertyAll(_pinkFg),
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? c.accentStrong
+              : Colors.transparent,
+        ),
+        checkColor: WidgetStatePropertyAll(c.onAccent),
+        side: BorderSide(color: c.border, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStatePropertyAll(_pinkFg),
-        trackColor: WidgetStatePropertyAll(_pinkAccent),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? c.onAccent
+              : c.textSecondary,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? c.accentStrong
+              : c.surface,
+        ),
+        trackOutlineColor: WidgetStatePropertyAll(c.border),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.accentStrong,
+        linearTrackColor: c.border,
+      ),
+      iconTheme: IconThemeData(color: c.iconPrimary, size: 22),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: c.accentStrong,
+        foregroundColor: c.onAccent,
+        shape: const CircleBorder(),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: c.accentStrong),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: c.accentStrong,
+          foregroundColor: c.onAccent,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: c.textPrimary,
+          side: BorderSide(color: c.border),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: c.deepSurface,
+        contentTextStyle: TextStyle(
+          color: c.textPrimary,
+          fontSize: 13,
+          fontFamily: AppTextStyles.sans,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.card,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle:
+            AppTextStyles.headlineSerif.copyWith(color: c.textPrimary, fontSize: 18),
+        contentTextStyle:
+            AppTextStyles.body.copyWith(color: c.textSecondary),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.card,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: c.card,
+        surfaceTintColor: Colors.transparent,
+        textStyle: AppTextStyles.body.copyWith(color: c.textPrimary),
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor:     c.card,
+        selectedItemColor:   c.accentStrong,
+        unselectedItemColor: c.textSecondary,
       ),
       splashFactory: InkSparkle.splashFactory,
     );

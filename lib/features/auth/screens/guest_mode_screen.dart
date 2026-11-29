@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/locale/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/auth_cubit.dart';
 
@@ -13,7 +13,9 @@ class GuestModeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Scaffold(
+      backgroundColor: c.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -21,16 +23,18 @@ class GuestModeScreen extends StatelessWidget {
             const SizedBox(height: 8),
             const StyliQTopBar(),
             const SizedBox(height: 24),
-            const Center(child: MonogramEmblem(diameter: 64, withSparkle: true)),
+            const Center(
+              child: MonogramEmblem(diameter: 64, withSparkle: true),
+            ),
             const SizedBox(height: 14),
             Center(
               child: Text(
                 l10n.tr('STYLIQ ATELIER PREVIEW', 'معاينة أتيليه StyliQ'),
-                style: l10n.style(const TextStyle(
+                style: l10n.style(TextStyle(
                   fontFamily: AppTextStyles.sans,
                   fontSize: 11,
                   letterSpacing: 3,
-                  color: AppColors.bronze,
+                  color: c.accentStrong,
                   fontWeight: FontWeight.w600,
                 )),
               ),
@@ -39,7 +43,8 @@ class GuestModeScreen extends StatelessWidget {
             Text(
               l10n.tr('Explore as Guest', 'استكشف كضيف'),
               textAlign: TextAlign.center,
-              style: l10n.style(AppTextStyles.displayMedium),
+              style: l10n.style(
+                  AppTextStyles.displayMedium.copyWith(color: c.textPrimary)),
             ),
             const SizedBox(height: 10),
             Text(
@@ -48,12 +53,14 @@ class GuestModeScreen extends StatelessWidget {
                 'جرّب أتيليه StyliQ قبل إنشاء حساب. تصفح الإطلالات المختارة، وجرّب تنسيقات تجريبية وتناغم الألوان الذكي.',
               ),
               textAlign: TextAlign.center,
-              style: l10n.style(AppTextStyles.body),
+              style: l10n
+                  .style(AppTextStyles.body.copyWith(color: c.textSecondary)),
             ),
             const SizedBox(height: 22),
             _GuestCard(
               icon: Icons.menu_book_outlined,
-              title: l10n.tr('Browse Curated Capsules', 'تصفّح الكبسولات المختارة'),
+              title: l10n.tr(
+                  'Browse Curated Capsules', 'تصفّح الكبسولات المختارة'),
               tag: l10n.tr('Archive', 'أرشيف'),
               body: l10n.tr(
                 'Full public archive with season runway edits, micro-trends, and timeless foundations.',
@@ -73,7 +80,8 @@ class GuestModeScreen extends StatelessWidget {
             const SizedBox(height: 12),
             _GuestCard(
               icon: Icons.checkroom,
-              title: l10n.tr('Preview Wardrobe Organizer', 'معاينة منظم الخزانة'),
+              title: l10n.tr(
+                  'Preview Wardrobe Organizer', 'معاينة منظم الخزانة'),
               tag: l10n.tr('Demo', 'تجربة'),
               body: l10n.tr(
                 'Explore virtual closet racks, fabric analytics, and dynamic category tags.',
@@ -84,10 +92,24 @@ class GuestModeScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.tr('FEATURED LOOK PREVIEWS', 'إطلالات مميزة للمعاينة'), style: l10n.caps),
-                Text(
-                  l10n.tr('Updated daily', 'تُحدّث يومياً'),
-                  style: l10n.style(const TextStyle(fontFamily: AppTextStyles.sans, fontSize: 12, color: AppColors.grayText)),
+                Expanded(
+                  child: Text(
+                    l10n.tr('FEATURED LOOK PREVIEWS', 'إطلالات مميزة للمعاينة'),
+                    style: l10n.caps.copyWith(color: c.accentStrong),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    l10n.tr('Updated daily', 'تُحدّث يومياً'),
+                    style: l10n.style(TextStyle(
+                      fontFamily: AppTextStyles.sans,
+                      fontSize: 12,
+                      color: c.textSecondary,
+                    )),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -95,21 +117,39 @@ class GuestModeScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ArchImage(asset: 'assets/images/guest_beige.jpg', width: 96, height: 128, label: l10n.tr('Marigold Tracksuit', 'طقم ماريجولد')),
+                ArchImage(
+                  asset: 'assets/images/guest_beige.jpg',
+                  width: 96,
+                  height: 128,
+                  label: l10n.tr('Marigold Tracksuit', 'طقم ماريجولد'),
+                ),
                 const SizedBox(width: 10),
-                ArchImage(asset: 'assets/images/guest_drapes.jpg', width: 96, height: 128, label: l10n.tr('Pink Wool Coat', 'معطف صوف وردي')),
+                ArchImage(
+                  asset: 'assets/images/guest_drapes.jpg',
+                  width: 96,
+                  height: 128,
+                  label: l10n.tr('Pink Wool Coat', 'معطف صوف وردي'),
+                ),
                 const SizedBox(width: 10),
-                ArchImage(asset: 'assets/images/guest_noir.jpg', width: 96, height: 128, label: l10n.tr('Red Tee & Jacket', 'جاكيت أسود وقميص')),
+                ArchImage(
+                  asset: 'assets/images/guest_noir.jpg',
+                  width: 96,
+                  height: 128,
+                  label: l10n.tr('Red Tee & Jacket', 'جاكيت أسود وقميص'),
+                ),
               ],
             ),
             const SizedBox(height: 18),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(18),
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline, size: 18, color: AppColors.bronze),
+                  Icon(Icons.info_outline, size: 18, color: c.accentStrong),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -117,7 +157,8 @@ class GuestModeScreen extends StatelessWidget {
                         'Note: Synchronizing personal garments and saving custom lookbooks requires an account.',
                         'ملاحظة: مزامنة ملابسك الشخصية وحفظ إطلالاتك يتطلبان إنشاء حساب.',
                       ),
-                      style: l10n.style(AppTextStyles.body),
+                      style: l10n.style(
+                          AppTextStyles.body.copyWith(color: c.textSecondary)),
                     ),
                   ),
                 ],
@@ -127,7 +168,8 @@ class GuestModeScreen extends StatelessWidget {
             BlocConsumer<AuthCubit, AuthState>(
               listener: (context, state) {
                 if (state.status == AuthStatus.guest) {
-                  Navigator.of(context).pushNamedAndRemoveUntil('/home', (r) => false);
+                  Navigator.of(context)
+                      .pushNamedAndRemoveUntil('/home', (r) => false);
                 }
               },
               builder: (context, state) => PillButton(
@@ -143,18 +185,25 @@ class GuestModeScreen extends StatelessWidget {
             const SizedBox(height: 12),
             PillButton(
               label: l10n.tr('Create an Account', 'إنشاء حساب'),
-              variant: PillVariant.cream,
-              leading: const Icon(Icons.person_add_alt, size: 18, color: AppColors.ink),
-              onPressed: () => Navigator.of(context).pushNamed('/create-account'),
+              variant: PillVariant.surface,
+              leading:
+                  Icon(Icons.person_add_alt, size: 18, color: c.textPrimary),
+              onPressed: () =>
+                  Navigator.of(context).pushNamed('/create-account'),
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(l10n.tr('Log In to Sync Data ', 'سجّل الدخول لمزامنة بياناتك '), style: l10n.style(AppTextStyles.body)),
+                Text(
+                  l10n.tr('Log In to Sync Data ', 'سجّل الدخول لمزامنة بياناتك '),
+                  style: l10n.style(
+                      AppTextStyles.body.copyWith(color: c.textSecondary)),
+                ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushNamed('/login'),
-                  child: const Icon(Icons.lock_outline, size: 14, color: AppColors.grayText),
+                  child: Icon(Icons.lock_outline,
+                      size: 14, color: c.iconSecondary),
                 ),
               ],
             ),
@@ -167,20 +216,34 @@ class GuestModeScreen extends StatelessWidget {
 }
 
 class _GuestCard extends StatelessWidget {
-  const _GuestCard({required this.icon, required this.title, required this.tag, required this.body});
+  const _GuestCard({
+    required this.icon,
+    required this.title,
+    required this.tag,
+    required this.body,
+  });
   final IconData icon;
   final String title, tag, body;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: c.border),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(radius: 22, backgroundColor: AppColors.camelLight, child: Icon(icon, size: 20, color: AppColors.bronze)),
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: c.chipBg,
+            child: Icon(icon, size: 20, color: c.accentStrong),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -188,17 +251,35 @@ class _GuestCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Flexible(child: Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 15)))),
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: l10n.style(AppTextStyles.bodyStrong
+                            .copyWith(fontSize: 15, color: c.textPrimary)),
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(10)),
-                      child: Text(tag, style: l10n.caps.copyWith(fontSize: 9)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: c.chipBg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        tag,
+                        style: l10n.caps
+                            .copyWith(fontSize: 9, color: c.chipText),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(body, style: l10n.style(AppTextStyles.body)),
+                Text(
+                  body,
+                  style: l10n.style(
+                      AppTextStyles.body.copyWith(color: c.textSecondary)),
+                ),
               ],
             ),
           ),

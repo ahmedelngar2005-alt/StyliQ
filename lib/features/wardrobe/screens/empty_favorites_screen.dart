@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:styliq/core/theme/app_colors.dart';
+import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
+import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/home/screens/home_screen.dart';
 import 'package:styliq/features/stylist/screens/ai_stylist_screen.dart';
@@ -11,8 +12,10 @@ class EmptyFavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.saved),
       body: SafeArea(
         child: ListView(
@@ -21,7 +24,15 @@ class EmptyFavoritesScreen extends StatelessWidget {
             Row(
               children: [
                 const BackCircle(icon: Icons.close),
-                const Expanded(child: Center(child: Text('Saved', style: AppTextStyles.bodyStrong))),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      l10n.tr('Saved', 'المحفوظات'),
+                      style: l10n.style(AppTextStyles.bodyStrong
+                          .copyWith(color: c.textPrimary)),
+                    ),
+                  ),
+                ),
                 const LanguageToggle(compact: true),
                 const SizedBox(width: 8),
                 const AvatarButton(radius: 16),
@@ -31,77 +42,155 @@ class EmptyFavoritesScreen extends StatelessWidget {
             Row(children: [
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: c.card,
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: c.border),
                   ),
                   child: Row(children: [
-                    const Icon(Icons.search, size: 18, color: AppColors.grayText),
+                    Icon(Icons.search, size: 18, color: c.iconSecondary),
                     const SizedBox(width: 8),
-                    Text('Search saved archives or silhouettes…',
-                        style: AppTextStyles.body.copyWith(fontSize: 12, color: AppColors.hint)),
+                    Expanded(
+                      child: Text(
+                        l10n.tr('Search saved archives or silhouettes…',
+                            'ابحث في المحفوظات أو القصّات…'),
+                        style: l10n.style(AppTextStyles.body.copyWith(
+                            fontSize: 12, color: c.textSecondary)),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ]),
                 ),
               ),
               const SizedBox(width: 10),
               Container(
-                width: 44, height: 44,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.cream, shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.border),
+                  color: c.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.border),
                 ),
-                child: const Icon(Icons.tune, size: 18, color: AppColors.ink),
+                child: Icon(Icons.tune, size: 18, color: c.iconPrimary),
               ),
             ]),
             const SizedBox(height: 24),
-            const Align(alignment: Alignment.centerRight, child: BackCircle(dark: true)),
+            const Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: BackCircle(dark: true),
+            ),
             const SizedBox(height: 10),
             Center(
               child: Container(
-                width: 110, height: 110,
+                width: 110,
+                height: 110,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle, color: AppColors.cream,
-                  border: Border.all(color: AppColors.border),
+                  shape: BoxShape.circle,
+                  color: c.surface,
+                  border: Border.all(color: c.border),
                 ),
-                child: const Center(child: Icon(Icons.dry_cleaning, size: 44, color: AppColors.bronze)),
+                child: Center(
+                  child: Icon(Icons.dry_cleaning,
+                      size: 44, color: c.accentStrong),
+                ),
               ),
             ),
             const SizedBox(height: 18),
-            const Center(child: ChipPill(label: 'NO SAVED FORMULAS YET', icon: Icons.hourglass_empty)),
+            Center(
+              child: ChipPill(
+                label: l10n.tr('NO SAVED FORMULAS YET', 'لا توجد إطلالات محفوظة بعد'),
+                icon: Icons.hourglass_empty,
+              ),
+            ),
             const SizedBox(height: 14),
-            const Text('Your Lookbook Awaits Curation', style: AppTextStyles.displayMedium, textAlign: TextAlign.center),
+            Text(
+              l10n.tr('Your Lookbook Awaits Curation',
+                  'دليل إطلالاتك بانتظار التنسيق'),
+              style: l10n.style(
+                  AppTextStyles.displayMedium.copyWith(color: c.textPrimary)),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 10),
-            const Text(
-              'You have not archived any outfit formulas yet. Explore daily suggestions in AI Stylist or pair pieces from your digital wardrobe to craft your signature capsule.',
-              style: AppTextStyles.body, textAlign: TextAlign.center,
+            Text(
+              l10n.tr(
+                'You have not archived any outfit formulas yet. Explore daily suggestions in AI Stylist or pair pieces from your digital wardrobe to craft your signature capsule.',
+                'لم تحفظ أي تنسيقات إطلالات بعد. استكشف الاقتراحات اليومية في المنسّق الذكي أو نسّق قطعاً من خزانتك الرقمية لصنع كبسولتك الخاصة.',
+              ),
+              style: l10n
+                  .style(AppTextStyles.body.copyWith(color: c.textSecondary)),
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            PillButton(label: 'Generate First Outfit with AI', leading: const Icon(Icons.auto_awesome, size: 18, color: AppColors.white), onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiStylistScreen()));
-            }),
+            PillButton(
+              label: l10n.tr('Generate First Outfit with AI',
+                  'أنشئ أول إطلالة بالذكاء الاصطناعي'),
+              leading:
+                  Icon(Icons.auto_awesome, size: 18, color: c.onAccent),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AiStylistScreen()),
+                );
+              },
+            ),
             const SizedBox(height: 12),
-            PillButton(label: 'Browse Curated Capsules', variant: PillVariant.white, leading: const Icon(Icons.menu_book_outlined, size: 18, color: AppColors.ink), onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyWardrobeScreen()));
-            }),
+            PillButton(
+              label: l10n.tr(
+                  'Browse Curated Capsules', 'تصفّح الكبسولات المختارة'),
+              variant: PillVariant.white,
+              leading: Icon(Icons.menu_book_outlined,
+                  size: 18, color: c.textPrimary),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MyWardrobeScreen()),
+                );
+              },
+            ),
             const SizedBox(height: 24),
             Row(children: [
-              Text('TRENDING ATELIER PAIRINGS', style: AppTextStyles.caps),
-              const Spacer(),
-              const Icon(Icons.bolt, size: 13, color: AppColors.bronze),
+              Expanded(
+                child: Text(
+                  l10n.tr('TRENDING ATELIER PAIRINGS',
+                      'تنسيقات الأتيليه الرائجة'),
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.caps.copyWith(color: c.accentStrong),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.bolt, size: 13, color: c.accentStrong),
               const SizedBox(width: 4),
-              Text('Live Curation', style: AppTextStyles.caps.copyWith(fontSize: 10)),
+              Text(
+                l10n.tr('Live Curation', 'تنسيق حي'),
+                style: l10n.caps.copyWith(fontSize: 10, color: c.accentStrong),
+              ),
             ]),
             const SizedBox(height: 12),
             GestureDetector(
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyWardrobeScreen())),
-              child: const _PairingRow(icon: Icons.checkroom, title: 'Cashmere & Pleated', sub: 'Equestrian Neutral • Autumn', tag: '98% Match'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MyWardrobeScreen()),
+              ),
+              child: _PairingRow(
+                icon: Icons.checkroom,
+                title: l10n.tr('Cashmere & Pleated', 'كشمير وبنطال بكسرات'),
+                sub: l10n.tr('Equestrian Neutral • Autumn',
+                    'درجات محايدة فاخرة • خريف'),
+                tag: l10n.tr('98% Match', '٩٨٪ تطابق'),
+              ),
             ),
             const SizedBox(height: 10),
             GestureDetector(
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyWardrobeScreen())),
-              child: const _PairingRow(icon: Icons.dry_cleaning, title: 'Tailored Trench & Loafers', sub: 'Milanese Minimalism • Smart Casual', tag: 'Trending'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MyWardrobeScreen()),
+              ),
+              child: _PairingRow(
+                icon: Icons.dry_cleaning,
+                title: l10n.tr('Tailored Trench & Loafers',
+                    'ترينش مفصّل وحذاء لوفرز'),
+                sub: l10n.tr('Milanese Minimalism • Smart Casual',
+                    'بساطة ميلانو • سمارت كاجوال'),
+                tag: l10n.tr('Trending', 'رائج'),
+              ),
             ),
           ],
         ),
@@ -111,7 +200,12 @@ class EmptyFavoritesScreen extends StatelessWidget {
 }
 
 class _PairingRow extends StatelessWidget {
-  const _PairingRow({required this.icon, required this.title, required this.sub, required this.tag});
+  const _PairingRow({
+    required this.icon,
+    required this.title,
+    required this.sub,
+    required this.tag,
+  });
   final IconData icon;
   final String title;
   final String sub;
@@ -119,34 +213,56 @@ class _PairingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: c.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.border),
       ),
       child: Row(children: [
         Container(
-          width: 40, height: 40,
-          decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
-          child: Icon(icon, size: 19, color: AppColors.bronze),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
+          child: Icon(icon, size: 19, color: c.accentStrong),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: AppTextStyles.bodyStrong, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 2),
-            Text(sub, style: AppTextStyles.body.copyWith(fontSize: 11), overflow: TextOverflow.ellipsis),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: l10n.style(
+                    AppTextStyles.bodyStrong.copyWith(color: c.textPrimary)),
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                sub,
+                style: l10n.style(AppTextStyles.body
+                    .copyWith(fontSize: 11, color: c.textSecondary)),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(12)),
-          child: Text(tag, style: AppTextStyles.caps.copyWith(fontSize: 9)),
+          decoration: BoxDecoration(
+            color: c.chipBg,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            tag,
+            style: l10n.caps.copyWith(fontSize: 9, color: c.chipText),
+          ),
         ),
         const SizedBox(width: 4),
-        const Icon(Icons.chevron_right, size: 18, color: AppColors.grayText),
+        Icon(Icons.arrow_forward_ios, size: 14, color: c.iconSecondary),
       ]),
     );
   }

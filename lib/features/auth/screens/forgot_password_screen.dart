@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/locale/app_strings.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/auth_cubit.dart';
 
@@ -26,7 +26,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Scaffold(
+      backgroundColor: c.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -39,13 +41,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    width: 84, height: 84,
-                    decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
-                    child: const Center(child: Icon(Icons.lock_person_outlined, size: 34, color: AppColors.bronze)),
+                    width: 84,
+                    height: 84,
+                    decoration:
+                        BoxDecoration(color: c.surface, shape: BoxShape.circle),
+                    child: Center(
+                      child: Icon(Icons.lock_person_outlined,
+                          size: 34, color: c.accentStrong),
+                    ),
                   ),
-                  const Positioned(
-                    top: -2, right: -2,
-                    child: CircleAvatar(radius: 13, backgroundColor: AppColors.ink, child: Icon(Icons.add, size: 14, color: AppColors.white)),
+                  PositionedDirectional(
+                    top: -2,
+                    end: -2,
+                    child: CircleAvatar(
+                      radius: 13,
+                      backgroundColor: c.accentStrong,
+                      child: Icon(Icons.add, size: 14, color: c.onAccent),
+                    ),
                   ),
                 ],
               ),
@@ -55,9 +67,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.lock_outline, size: 12, color: AppColors.bronze),
+                  Icon(Icons.lock_outline, size: 12, color: c.accentStrong),
                   const SizedBox(width: 6),
-                  Text(l10n.tr('STYLIQ VAULT ACCESS', 'دخول خزنة StyliQ'), style: l10n.caps),
+                  Text(
+                    l10n.tr('STYLIQ VAULT ACCESS', 'دخول خزنة StyliQ'),
+                    style: l10n.caps.copyWith(color: c.accentStrong),
+                  ),
                 ],
               ),
             ),
@@ -65,7 +80,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             Text(
               l10n.tr('Reset Password', 'إعادة تعيين كلمة المرور'),
               textAlign: TextAlign.center,
-              style: l10n.style(AppTextStyles.displayMedium),
+              style: l10n.style(
+                  AppTextStyles.displayMedium.copyWith(color: c.textPrimary)),
             ),
             const SizedBox(height: 10),
             Text(
@@ -74,12 +90,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 'أدخل بريدك الإلكتروني المسجّل وسنرسل لك رابطاً ورمزاً آمناً لاستعادة حسابك.',
               ),
               textAlign: TextAlign.center,
-              style: l10n.style(AppTextStyles.body),
+              style: l10n
+                  .style(AppTextStyles.body.copyWith(color: c.textSecondary)),
             ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: c.card,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: c.border),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -93,11 +114,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.verified_user_outlined, size: 16, color: AppColors.bronze),
+                        Icon(Icons.verified_user_outlined,
+                            size: 16, color: c.accentStrong),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -105,7 +130,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               'Encrypted authentication link expires in 15 minutes. High-fashion wardrobe privacy guaranteed.',
                               'ينتهي رابط المصادقة المشفّر خلال ١٥ دقيقة. خصوصية خزانتك مضمونة بالكامل.',
                             ),
-                            style: l10n.style(AppTextStyles.body),
+                            style: l10n.style(AppTextStyles.body
+                                .copyWith(color: c.textSecondary)),
                           ),
                         ),
                       ],
@@ -139,29 +165,47 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(20),
+              ),
               child: Row(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(14),
-                    child: Image.asset('assets/images/auth_fit.jpg', width: 64, height: 64, fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(width: 64, height: 64, color: AppColors.camel)),
+                    child: Image.asset(
+                      'assets/images/auth_fit.jpg',
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          Container(width: 64, height: 64, color: c.accent),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l10n.tr('CONCIERGE PROTECTION', 'حماية الكونسيرج'), style: l10n.caps),
+                        Text(
+                          l10n.tr('CONCIERGE PROTECTION', 'حماية الكونسيرج'),
+                          style: l10n.caps.copyWith(color: c.accentStrong),
+                        ),
                         const SizedBox(height: 4),
-                        Text(l10n.tr('Preserving Your Curation', 'حفظ تنسيقاتك الخاصة'), style: l10n.style(AppTextStyles.headlineSerif)),
+                        Text(
+                          l10n.tr('Preserving Your Curation',
+                              'حفظ تنسيقاتك الخاصة'),
+                          style: l10n.style(AppTextStyles.headlineSerif
+                              .copyWith(color: c.textPrimary)),
+                        ),
                         const SizedBox(height: 4),
                         Text(
                           l10n.tr(
                             'Personalized AI measurements and virtual archiving stay sealed.',
                             'تبقى مقاساتك الذكية وأرشيفك الرقمي محفوظين بأمان.',
                           ),
-                          style: l10n.style(AppTextStyles.body),
+                          style: l10n.style(AppTextStyles.body
+                              .copyWith(color: c.textSecondary)),
                         ),
                       ],
                     ),
@@ -173,10 +217,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(l10n.tr('Remember your password? ', 'تذكّرت كلمة المرور؟ '), style: l10n.style(AppTextStyles.body)),
+                Text(
+                  l10n.tr('Remember your password? ', 'تذكّرت كلمة المرور؟ '),
+                  style: l10n.style(
+                      AppTextStyles.body.copyWith(color: c.textSecondary)),
+                ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
-                  child: Text(l10n.tr('Back to Login', 'العودة لتسجيل الدخول'), style: l10n.style(AppTextStyles.link)),
+                  child: Text(
+                    l10n.tr('Back to Login', 'العودة لتسجيل الدخول'),
+                    style: l10n.style(
+                        AppTextStyles.link.copyWith(color: c.textPrimary)),
+                  ),
                 ),
               ],
             ),
@@ -184,12 +236,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.headset_mic_outlined, size: 14, color: AppColors.bronze),
+                Icon(Icons.headset_mic_outlined,
+                    size: 14, color: c.accentStrong),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    l10n.tr('Need personal assistance? Contact StyliQ Concierge', 'تحتاج مساعدة شخصية؟ تواصل مع كونسيرج StyliQ'),
-                    style: l10n.style(AppTextStyles.body),
+                    l10n.tr(
+                      'Need personal assistance? Contact StyliQ Concierge',
+                      'تحتاج مساعدة شخصية؟ تواصل مع كونسيرج StyliQ',
+                    ),
+                    style: l10n.style(
+                        AppTextStyles.body.copyWith(color: c.textSecondary)),
                   ),
                 ),
               ],

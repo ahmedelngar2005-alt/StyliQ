@@ -2,41 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:styliq/core/data/mock_profile.dart';
 import 'package:styliq/core/locale/app_strings.dart';
-import 'package:styliq/core/theme/app_colors.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
+import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/theme/theme_cubit.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
-import 'package:styliq/features/home/screens/home_screen.dart';
 import 'package:styliq/features/notifications/screens/notifications_screen.dart';
 import 'package:styliq/features/profile/screens/edit_profile_screen.dart';
 import 'package:styliq/features/profile/screens/language_selection_screen.dart';
 import 'package:styliq/features/profile/screens/my_style_profile_screen.dart';
+import 'package:styliq/features/settings/screens/appearance_settings_screen.dart';
 import 'package:styliq/features/settings/screens/theme_gallery_screen.dart';
 import 'package:styliq/features/wardrobe/screens/camera_permission_screen.dart';
 import 'package:styliq/features/wardrobe/screens/empty_favorites_screen.dart';
 import 'package:styliq/features/wardrobe/screens/my_wardrobe_screen.dart';
+import 'package:styliq/features/home/screens/home_screen.dart';
 
 class MainSettingsScreen extends StatelessWidget {
   const MainSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppL10n.of(context);
-    final themeIndex = context.watch<ThemeCubit>().state;
-    final activeThemeName = switch (themeIndex) {
-      1 => l10n.tr('Cute Pink', 'وردي ناعم'),
-      2 => l10n.tr('Sage Green', 'أخضر حكيم'),
-      3 => l10n.tr('Soft Lavender', 'لافندر هادئ'),
-      4 => l10n.tr('Rose Blush', 'وردي دافئ'),
-      5 => l10n.tr('Ocean Blue', 'أزرق محيطي'),
-      6 => l10n.tr('Classic Dark', 'كلاسيكي داكن'),
-      7 => l10n.tr('Pure White', 'أبيض نقي'),
-      8 => l10n.tr('Midnight Black', 'أسود ليلي'),
-      9 => l10n.tr('Automatic / System', 'تلقائي / النظام'),
-      _ => l10n.tr('Minimal Beige', 'بيج هادئ'),
+    final l10n    = AppL10n.of(context);
+    final c       = StyliQColors.of(context);
+    final themeId = context.watch<ThemeCubit>().state;
+    final themeName = switch (themeId) {
+      StyliQThemeId.minimalBeige => l10n.tr('Minimal Beige', 'بيج هادئ'),
+      StyliQThemeId.classicDark  => l10n.tr('Classic Dark', 'كلاسيكي داكن'),
+      StyliQThemeId.cutePink     => l10n.tr('Cute Pink', 'وردي ناعم'),
     };
 
     return Scaffold(
+      backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.profile),
       body: SafeArea(
         child: ListView(
@@ -49,7 +45,8 @@ class MainSettingsScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       l10n.tr('Atelier Settings', 'إعدادات الأتيليه'),
-                      style: l10n.style(AppTextStyles.bodyStrong),
+                      style: l10n.style(AppTextStyles.bodyStrong
+                          .copyWith(color: c.textPrimary)),
                     ),
                   ),
                 ),
@@ -62,49 +59,74 @@ class MainSettingsScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: c.card,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: c.border),
               ),
               child: Row(children: [
-                const CircleAvatar(radius: 28, backgroundImage: AssetImage('assets/images/avatar.jpg')),
+                CircleAvatar(
+                  radius: 28,
+                  backgroundColor: c.surface,
+                  backgroundImage: const AssetImage('assets/images/avatar.jpg'),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Flexible(
-                        child: Text(MockProfile.name,
-                            style: l10n.style(AppTextStyles.bodyStrong),
-                            overflow: TextOverflow.ellipsis),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Flexible(
+                          child: Text(
+                            MockProfile.name,
+                            style: l10n.style(AppTextStyles.bodyStrong
+                                .copyWith(color: c.textPrimary)),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(Icons.verified, size: 15, color: c.accentStrong),
+                      ]),
+                      const SizedBox(height: 2),
+                      Text(
+                        MockProfile.email,
+                        style: AppTextStyles.body
+                            .copyWith(fontSize: 11, color: c.textSecondary),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.verified, size: 15, color: AppColors.bronze),
-                    ]),
-                    const SizedBox(height: 2),
-                    Text(MockProfile.email,
-                        style: AppTextStyles.body.copyWith(fontSize: 11),
-                        overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                      decoration: BoxDecoration(color: AppColors.camelLight, borderRadius: BorderRadius.circular(12)),
-                      child: Text(l10n.tr('HAUTE VIP TIER', 'عضوية VIP الرفيعة'),
-                          style: l10n.caps.copyWith(fontSize: 9)),
-                    ),
-                  ]),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: c.chipBg,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          l10n.tr('HAUTE VIP TIER', 'عضوية VIP الرفيعة'),
+                          style: l10n.caps
+                              .copyWith(fontSize: 9, color: c.chipText),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Column(children: [
                   Container(
-                    width: 42, height: 42,
+                    width: 42,
+                    height: 42,
                     decoration: BoxDecoration(
-                      color: AppColors.cream, borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: c.border),
                     ),
-                    child: const Icon(Icons.qr_code_2, size: 22, color: AppColors.ink),
+                    child: Icon(Icons.qr_code_2, size: 22, color: c.textPrimary),
                   ),
                   const SizedBox(height: 4),
-                  Text(l10n.tr('Synchronized Vault', 'خزنة متزامنة'),
-                      style: l10n.caps.copyWith(fontSize: 7)),
+                  Text(
+                    l10n.tr('Synchronized Vault', 'خزنة متزامنة'),
+                    style: l10n.caps
+                        .copyWith(fontSize: 7, color: c.accentStrong),
+                  ),
                 ]),
               ]),
             ),
@@ -115,7 +137,8 @@ class MainSettingsScreen extends StatelessWidget {
               ('password', Icons.lock_outline, l10n.tr('Password & Security', 'كلمة المرور والأمان'), l10n.tr('Biometric FaceID, passcode & login activity', 'البصمة ورمز الدخول ونشاط الحساب')),
             ]),
             _Section(l10n.tr('APPEARANCE & PERSONALIZATION', 'المظهر والتخصيص'), [
-              ('themes', Icons.palette_outlined, l10n.tr('Themes', 'السمات'), activeThemeName),
+              ('appearance', Icons.contrast, l10n.tr('Appearance', 'المظهر'), themeName),
+              ('themes', Icons.palette_outlined, l10n.tr('Themes', 'السمات'), themeName),
               ('language', Icons.translate, l10n.tr('Language & Region', 'اللغة والمنطقة'), l10n.tr('English / العربية regional sizing & metrics', 'English / العربية والمقاسات الإقليمية')),
               ('style_prefs', Icons.auto_awesome, l10n.tr('Style Preferences', 'تفضيلات الأسلوب'), l10n.tr('Aesthetic DNA, excluded colors & silhouettes', 'البصمة الجمالية والألوان المستبعدة')),
             ]),
@@ -137,26 +160,48 @@ class MainSettingsScreen extends StatelessWidget {
               ('terms', Icons.description_outlined, l10n.tr('Terms & Privacy', 'الشروط والخصوصية'), l10n.tr('Legal agreements & biometric policy', 'الاتفاقيات القانونية وسياسة الخصوصية')),
             ]),
             const SizedBox(height: 6),
-            Text(l10n.tr('ACCOUNT ACTIONS', 'إجراءات الحساب'), style: l10n.caps),
+            Text(
+              l10n.tr('ACCOUNT ACTIONS', 'إجراءات الحساب'),
+              style: l10n.caps.copyWith(color: c.accentStrong),
+            ),
             const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: c.card,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: c.border),
               ),
               child: Column(children: [
-                _ActionRow(actionKey: 'logout', icon: Icons.logout, label: l10n.tr('Log Out', 'تسجيل الخروج'), color: AppColors.ink),
-                const Divider(height: 1, color: AppColors.border, indent: 56),
-                _ActionRow(actionKey: 'delete', icon: Icons.delete_outline, label: l10n.tr('Delete Account', 'حذف الحساب'), color: AppColors.error),
+                _ActionRow(
+                  actionKey: 'logout',
+                  icon: Icons.logout,
+                  label: l10n.tr('Log Out', 'تسجيل الخروج'),
+                  color: c.textPrimary,
+                ),
+                Divider(height: 1, color: c.border, indent: 56),
+                _ActionRow(
+                  actionKey: 'delete',
+                  icon: Icons.delete_outline,
+                  label: l10n.tr('Delete Account', 'حذف الحساب'),
+                  color: c.error,
+                ),
               ]),
             ),
             const SizedBox(height: 22),
-            Center(child: Text(l10n.tr('ENCRYPTED PERSONAL VAULT', 'خزنة شخصية مشفرة'), style: l10n.caps.copyWith(fontSize: 9))),
+            Center(
+              child: Text(
+                l10n.tr('ENCRYPTED PERSONAL VAULT', 'خزنة شخصية مشفرة'),
+                style: l10n.caps.copyWith(fontSize: 9, color: c.accentStrong),
+              ),
+            ),
             const SizedBox(height: 4),
             Center(
-              child: Text(l10n.tr('StyliQ Haute Couture AI • Release 2.4.0', 'StyliQ ذكاء الأزياء الرفيعة • الإصدار ٢.٤.٠'),
-                  style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11, color: AppColors.grayText))),
+              child: Text(
+                l10n.tr('StyliQ Haute Couture AI • Release 2.4.0',
+                    'StyliQ ذكاء الأزياء الرفيعة • الإصدار ٢.٤.٠'),
+                style: l10n.style(AppTextStyles.body
+                    .copyWith(fontSize: 11, color: c.textSecondary)),
+              ),
             ),
           ],
         ),
@@ -165,11 +210,13 @@ class MainSettingsScreen extends StatelessWidget {
   }
 }
 
-void _openSettingsRow(BuildContext context, String key, String displayLabel) {
+void _openSettingsRow(
+    BuildContext context, String key, String displayLabel) {
   final l10n = AppL10n.read(context);
   final Widget? dest = switch (key) {
     'personal_info' => const EditProfileScreen(),
     'edit_profile'  => const EditProfileScreen(),
+    'appearance'    => const AppearanceSettingsScreen(),
     'themes'        => const ThemeGalleryScreen(),
     'language'      => const LanguageSelectionScreen(),
     'style_prefs'   => const MyStyleProfileScreen(),
@@ -183,10 +230,12 @@ void _openSettingsRow(BuildContext context, String key, String displayLabel) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => dest));
   } else {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.tr(
-        '"$displayLabel" — coming in the next release.',
-        '«$displayLabel» — سيتوفر في الإصدار القادم.',
-      ))),
+      SnackBar(
+        content: Text(l10n.tr(
+          '"$displayLabel" — coming in the next release.',
+          '«$displayLabel» — سيتوفر في الإصدار القادم.',
+        )),
+      ),
     );
   }
 }
@@ -199,39 +248,59 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: l10n.caps),
+        Text(title, style: l10n.caps.copyWith(color: c.accentStrong)),
         const SizedBox(height: 10),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: c.card,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: c.border),
           ),
           child: Column(children: [
             for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) const Divider(height: 1, color: AppColors.border, indent: 56),
+              if (i > 0) Divider(height: 1, color: c.border, indent: 56),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => _openSettingsRow(context, rows[i].$1, rows[i].$3),
+                onTap: () =>
+                    _openSettingsRow(context, rows[i].$1, rows[i].$3),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 12),
                   child: Row(children: [
                     Container(
-                      width: 34, height: 34,
-                      decoration: const BoxDecoration(color: AppColors.cream, shape: BoxShape.circle),
-                      child: Icon(rows[i].$2, size: 16, color: AppColors.bronze),
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: c.surface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(rows[i].$2, size: 16, color: c.accentStrong),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(rows[i].$3, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13))),
-                        Text(rows[i].$4, style: l10n.style(AppTextStyles.body.copyWith(fontSize: 11)), overflow: TextOverflow.ellipsis),
-                      ]),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            rows[i].$3,
+                            style: l10n.style(AppTextStyles.bodyStrong
+                                .copyWith(fontSize: 13, color: c.textPrimary)),
+                          ),
+                          Text(
+                            rows[i].$4,
+                            style: l10n.style(AppTextStyles.body.copyWith(
+                                fontSize: 11, color: c.textSecondary)),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
-                    const Icon(Icons.arrow_forward_ios, size: 13, color: AppColors.grayText),
+                    Icon(Icons.arrow_forward_ios,
+                        size: 13, color: c.iconSecondary),
                   ]),
                 ),
               ),
@@ -244,7 +313,12 @@ class _Section extends StatelessWidget {
 }
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow({required this.actionKey, required this.icon, required this.label, required this.color});
+  const _ActionRow({
+    required this.actionKey,
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
   final String actionKey;
   final IconData icon;
   final String label;
@@ -253,11 +327,13 @@ class _ActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (actionKey == 'logout') {
-          Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+          Navigator.of(context)
+              .pushNamedAndRemoveUntil('/login', (route) => false);
         } else if (actionKey == 'delete') {
           showDialog(
             context: context,
@@ -275,9 +351,13 @@ class _ActionRow extends StatelessWidget {
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
-                    Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+                    Navigator.of(context)
+                        .pushNamedAndRemoveUntil('/login', (route) => false);
                   },
-                  child: Text(l10n.tr('Delete', 'حذف'), style: const TextStyle(color: Colors.red)),
+                  child: Text(
+                    l10n.tr('Delete', 'حذف'),
+                    style: TextStyle(color: c.error),
+                  ),
                 ),
               ],
             ),
@@ -289,7 +369,13 @@ class _ActionRow extends StatelessWidget {
         child: Row(children: [
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 12),
-          Expanded(child: Text(label, style: l10n.style(AppTextStyles.bodyStrong.copyWith(fontSize: 13, color: color)))),
+          Expanded(
+            child: Text(
+              label,
+              style: l10n.style(AppTextStyles.bodyStrong
+                  .copyWith(fontSize: 13, color: color)),
+            ),
+          ),
           Icon(Icons.arrow_forward_ios, size: 13, color: color),
         ]),
       ),

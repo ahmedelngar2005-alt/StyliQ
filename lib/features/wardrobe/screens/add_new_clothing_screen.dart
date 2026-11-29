@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import 'ai_clothing_analysis_screen.dart';
 
@@ -12,8 +13,10 @@ class AddNewClothingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: c.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -24,78 +27,107 @@ class AddNewClothingScreen extends StatelessWidget {
                 GestureDetector(
                   onTap: () => Navigator.of(context).maybePop(),
                   child: Container(
-                    width: 40, height: 40,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white,
-                      border: Border.all(color: AppColors.border),
+                      color: c.card,
+                      border: Border.all(color: c.border),
                     ),
-                    child: const Icon(Icons.arrow_back, size: 18),
+                    child: Icon(Icons.arrow_back,
+                        size: 18, color: c.textPrimary),
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text('Add Clothing',
-                    style: AppTextStyles.headlineSerif.copyWith(fontSize: 21)),
-                const Spacer(),
+                Expanded(
+                  child: Text(
+                    l10n.tr('Add Clothing', 'إضافة قطعة'),
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.style(AppTextStyles.headlineSerif
+                        .copyWith(fontSize: 21, color: c.textPrimary)),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 const LanguageToggle(),
               ],
             ),
             const SizedBox(height: 14),
             Row(
               children: [
-                const Icon(Icons.circle, size: 7, color: AppColors.bronze),
+                Icon(Icons.circle, size: 7, color: c.accentStrong),
                 const SizedBox(width: 5),
-                Text('DIGITAL WARDROBE INTAKE', style: AppTextStyles.caps),
+                Text(
+                  l10n.tr('DIGITAL WARDROBE INTAKE', 'إدخال الخزانة الرقمية'),
+                  style: l10n.caps.copyWith(color: c.accentStrong),
+                ),
               ],
             ),
             const SizedBox(height: 10),
-            Text('Capture or Upload Garment',
-                style: AppTextStyles.headlineSerif.copyWith(fontSize: 27, height: 1.15)),
+            Text(
+              l10n.tr('Capture or Upload Garment', 'التقط أو ارفع صورة القطعة'),
+              style: l10n.style(AppTextStyles.headlineSerif.copyWith(
+                  fontSize: 27, height: 1.15, color: c.textPrimary)),
+            ),
             const SizedBox(height: 8),
             Text(
-              'Photograph your piece against a clean, neutral background for optimal '
-              'AI fabric and color detection.',
-              style: AppTextStyles.body.copyWith(fontSize: 13.5, color: AppColors.body, height: 1.45),
+              l10n.tr(
+                'Photograph your piece against a clean, neutral background for optimal AI fabric and color detection.',
+                'صوّر القطعة أمام خلفية محايدة ونظيفة للحصول على أدق تحليل ذكي للقماش واللون.',
+              ),
+              style: l10n.style(AppTextStyles.body.copyWith(
+                  fontSize: 13.5, color: c.textSecondary, height: 1.45)),
             ),
             const SizedBox(height: 16),
-            Text('INTAKE CHANNELS', style: AppTextStyles.caps),
+            Text(
+              l10n.tr('INTAKE CHANNELS', 'طرق الإدخال'),
+              style: l10n.caps.copyWith(color: c.accentStrong),
+            ),
             const SizedBox(height: 10),
-            const _IntakeRow(
+            _IntakeRow(
               icon: Icons.photo_camera_outlined,
-              title: 'Take Photo',
-              chip: 'Instant',
-              subtitle: 'Instant shutter with AI auto-alignment...',
+              title: l10n.tr('Take Photo', 'التقاط صورة'),
+              chip: l10n.tr('Instant', 'فوري'),
+              subtitle: l10n.tr('Instant shutter with AI auto-alignment...',
+                  'التقاط فوري مع محاذاة تلقائية بالذكاء...'),
             ),
             const SizedBox(height: 10),
-            const _IntakeRow(
+            _IntakeRow(
               icon: Icons.photo_library_outlined,
-              title: 'Upload from Gallery',
-              subtitle: 'Select high-resolution photos from...',
+              title: l10n.tr('Upload from Gallery', 'الرفع من المعرض'),
+              subtitle: l10n.tr('Select high-resolution photos from...',
+                  'اختر صوراً عالية الدقة من معرضك...'),
             ),
             const SizedBox(height: 10),
-            const _IntakeRow(
+            _IntakeRow(
               icon: Icons.collections_outlined,
-              title: 'Batch Multi-Item Upload',
-              chip: 'Up to 10',
-              subtitle: 'Upload up to 10 garments at once for...',
+              title: l10n.tr('Batch Multi-Item Upload', 'رفع متعدد دفعة واحدة'),
+              chip: l10n.tr('Up to 10', 'حتى ١٠'),
+              subtitle: l10n.tr('Upload up to 10 garments at once for...',
+                  'ارفع حتى ١٠ قطع دفعة واحدة للتحليل...'),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                Text('STAGED DRAFT', style: AppTextStyles.caps),
+                Text(
+                  l10n.tr('STAGED DRAFT', 'المسودة الجاهزة'),
+                  style: l10n.caps.copyWith(color: c.accentStrong),
+                ),
                 const SizedBox(width: 5),
-                const Icon(Icons.circle, size: 6, color: AppColors.bronze),
+                Icon(Icons.circle, size: 6, color: c.accentStrong),
                 const Spacer(),
-                Text('1 item buffered',
-                    style: AppTextStyles.label.copyWith(fontSize: 11, color: AppColors.hint)),
+                Text(
+                  l10n.tr('1 item buffered', 'قطعة واحدة جاهزة'),
+                  style: l10n.style(AppTextStyles.label
+                      .copyWith(fontSize: 11, color: c.textSecondary)),
+                ),
               ],
             ),
             const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: c.card,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: c.border),
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -106,37 +138,47 @@ class AddNewClothingScreen extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset('assets/images/wardrobe_blouse.jpg', fit: BoxFit.cover),
+                        Image.asset('assets/images/wardrobe_blouse.jpg',
+                            fit: BoxFit.cover),
                         Align(
-                          alignment: Alignment.topLeft,
+                          alignment: AlignmentDirectional.topStart,
                           child: Container(
                             margin: const EdgeInsets.all(10),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: c.card.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.auto_awesome, size: 12, color: AppColors.bronze),
+                                Icon(Icons.auto_awesome,
+                                    size: 12, color: c.accentStrong),
                                 const SizedBox(width: 4),
-                                Text('Ready for AI Scan',
-                                    style: AppTextStyles.label.copyWith(fontSize: 11)),
+                                Text(
+                                  l10n.tr('Ready for AI Scan',
+                                      'جاهز للمسح الذكي'),
+                                  style: l10n.style(AppTextStyles.label
+                                      .copyWith(
+                                          fontSize: 11, color: c.textPrimary)),
+                                ),
                               ],
                             ),
                           ),
                         ),
                         Align(
-                          alignment: Alignment.topRight,
+                          alignment: AlignmentDirectional.topEnd,
                           child: Container(
                             margin: const EdgeInsets.all(10),
-                            width: 22, height: 22,
+                            width: 22,
+                            height: 22,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: c.card.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Icon(Icons.check_box_outline_blank, size: 14),
+                            child: Icon(Icons.check_box_outline_blank,
+                                size: 14, color: c.textPrimary),
                           ),
                         ),
                       ],
@@ -150,30 +192,47 @@ class AddNewClothingScreen extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: Text('Ivory Cotton Tee',
-                                  style: AppTextStyles.headlineSerif.copyWith(fontSize: 19)),
+                              child: Text(
+                                l10n.tr('Ivory Cotton Tee',
+                                    'تيشيرت قطني عاجي'),
+                                style: l10n.style(AppTextStyles.headlineSerif
+                                    .copyWith(
+                                        fontSize: 19, color: c.textPrimary)),
+                              ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: c.surface,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.border),
+                                border: Border.all(color: c.border),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.photo_camera_outlined, size: 13, color: AppColors.ink),
+                                  Icon(Icons.photo_camera_outlined,
+                                      size: 13, color: c.textPrimary),
                                   const SizedBox(width: 4),
-                                  Text('Retake', style: AppTextStyles.label.copyWith(fontSize: 11.5)),
+                                  Text(
+                                    l10n.tr('Retake', 'إعادة التقاط'),
+                                    style: l10n.style(AppTextStyles.label
+                                        .copyWith(
+                                            fontSize: 11.5,
+                                            color: c.textPrimary)),
+                                  ),
                                 ],
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 2),
-                        Text('Neutral backdrop confirmed (98% confidence)',
-                            style: AppTextStyles.body.copyWith(fontSize: 12, color: AppColors.hint)),
+                        Text(
+                          l10n.tr('Neutral backdrop confirmed (98% confidence)',
+                              'تم تأكيد الخلفية المحايدة (ثقة ٩٨٪)'),
+                          style: l10n.style(AppTextStyles.body.copyWith(
+                              fontSize: 12, color: c.textSecondary)),
+                        ),
                       ],
                     ),
                   ),
@@ -184,16 +243,17 @@ class AddNewClothingScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.camelLight,
+                color: c.chipBg,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 15,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.lightbulb_outline, size: 16, color: AppColors.bronze),
+                    backgroundColor: c.card,
+                    child: Icon(Icons.lightbulb_outline,
+                        size: 16, color: c.accentStrong),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -203,17 +263,28 @@ class AddNewClothingScreen extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: Text('Atelier Pro-Tip',
-                                  style: AppTextStyles.headlineSerif.copyWith(fontSize: 16)),
+                              child: Text(
+                                l10n.tr(
+                                    'Atelier Pro-Tip', 'نصيحة الأتيليه الذهبية'),
+                                style: l10n.style(AppTextStyles.headlineSerif
+                                    .copyWith(
+                                        fontSize: 16, color: c.chipText)),
+                              ),
                             ),
-                            const Icon(Icons.arrow_forward, size: 15, color: AppColors.bronze),
+                            Icon(Icons.arrow_forward,
+                                size: 15, color: c.accentStrong),
                           ],
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Lay garments flat or hang on a wooden hanger for precise '
-                          'silhouette detection and weave characterization.',
-                          style: AppTextStyles.body.copyWith(fontSize: 12.5, color: AppColors.body, height: 1.4),
+                          l10n.tr(
+                            'Lay garments flat or hang on a wooden hanger for precise silhouette detection and weave characterization.',
+                            'افرد القطع بشكل مسطح أو علّقها على شماعة خشبية لاكتشاف دقيق للقصّة ونسيج القماش.',
+                          ),
+                          style: l10n.style(AppTextStyles.body.copyWith(
+                              fontSize: 12.5,
+                              color: c.textPrimary,
+                              height: 1.4)),
                         ),
                       ],
                     ),
@@ -226,8 +297,10 @@ class AddNewClothingScreen extends StatelessWidget {
               height: 54,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.ink,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(27)),
+                  backgroundColor: c.accentStrong,
+                  foregroundColor: c.onAccent,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(27)),
                 ),
                 onPressed: () {
                   Navigator.of(context).push(
@@ -239,12 +312,16 @@ class AddNewClothingScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.auto_awesome, size: 16, color: AppColors.camelLight),
+                    Icon(Icons.auto_awesome, size: 16, color: c.onAccent),
                     const SizedBox(width: 8),
-                    Text('Analyze Garment with AI',
-                        style: AppTextStyles.button.copyWith(color: Colors.white)),
+                    Text(
+                      l10n.tr('Analyze Garment with AI',
+                          'تحليل القطعة بالذكاء الاصطناعي'),
+                      style: l10n.style(
+                          AppTextStyles.button.copyWith(color: c.onAccent)),
+                    ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward, size: 16, color: Colors.white),
+                    Icon(Icons.arrow_forward, size: 16, color: c.onAccent),
                   ],
                 ),
               ),
@@ -253,10 +330,15 @@ class AddNewClothingScreen extends StatelessWidget {
             Center(
               child: TextButton.icon(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AiClothingAnalysisScreen())),
-                icon: const Icon(Icons.playlist_add, size: 16, color: AppColors.ink),
-                label: Text('Enter Details Manually',
-                    style: AppTextStyles.label.copyWith(fontSize: 13, color: AppColors.ink)),
+                  MaterialPageRoute(
+                      builder: (_) => const AiClothingAnalysisScreen()),
+                ),
+                icon: Icon(Icons.playlist_add, size: 16, color: c.textPrimary),
+                label: Text(
+                  l10n.tr('Enter Details Manually', 'إدخال التفاصيل يدوياً'),
+                  style: l10n.style(AppTextStyles.label
+                      .copyWith(fontSize: 13, color: c.textPrimary)),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -268,7 +350,12 @@ class AddNewClothingScreen extends StatelessWidget {
 }
 
 class _IntakeRow extends StatelessWidget {
-  const _IntakeRow({required this.icon, required this.title, required this.subtitle, this.chip});
+  const _IntakeRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.chip,
+  });
   final IconData icon;
   final String title;
   final String subtitle;
@@ -276,65 +363,78 @@ class _IntakeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final c    = StyliQColors.of(context);
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const AiClothingAnalysisScreen())),
+        MaterialPageRoute(builder: (_) => const AiClothingAnalysisScreen()),
+      ),
       child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 2),
-          CircleAvatar(
-            radius: 21,
-            backgroundColor: AppColors.cream,
-            child: Icon(icon, size: 19, color: AppColors.ink),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(title,
-                          style: AppTextStyles.headlineSerif.copyWith(fontSize: 15.5),
-                          overflow: TextOverflow.ellipsis),
-                    ),
-                    if (chip != null) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppColors.camelLight,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(chip!,
-                            style: AppTextStyles.label.copyWith(fontSize: 9.5, color: AppColors.bronze)),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(subtitle,
-                    style: AppTextStyles.body.copyWith(fontSize: 12, color: AppColors.body),
-                    overflow: TextOverflow.ellipsis),
-              ],
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: c.card,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: c.border),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(width: 2),
+            CircleAvatar(
+              radius: 21,
+              backgroundColor: c.surface,
+              child: Icon(icon, size: 19, color: c.textPrimary),
             ),
-          ),
-          const SizedBox(width: 8),
-          const CircleAvatar(
-            radius: 14,
-            backgroundColor: AppColors.cream,
-            child: Icon(Icons.arrow_forward, size: 14, color: AppColors.ink),
-          ),
-        ],
-      ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: l10n.style(AppTextStyles.headlineSerif
+                              .copyWith(fontSize: 15.5, color: c.textPrimary)),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (chip != null) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: c.chipBg,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            chip!,
+                            style: l10n.style(AppTextStyles.label.copyWith(
+                                fontSize: 9.5, color: c.chipText)),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: l10n.style(AppTextStyles.body.copyWith(
+                        fontSize: 12, color: c.textSecondary)),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            CircleAvatar(
+              radius: 14,
+              backgroundColor: c.surface,
+              child: Icon(Icons.arrow_forward, size: 14, color: c.textPrimary),
+            ),
+          ],
+        ),
       ),
     );
   }
