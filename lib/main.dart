@@ -20,18 +20,12 @@ import 'features/entry/screens/splash_screen.dart';
 import 'features/entry/screens/welcome_screen.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/profile/screens/profile_screen.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-);
   final prefs = await SharedPreferences.getInstance();
   registerProfileScreenFactory(() => const ProfileScreen());
   runApp(StyliQApp(prefs: prefs));
-
 }
 
 class StyliQApp extends StatelessWidget {
