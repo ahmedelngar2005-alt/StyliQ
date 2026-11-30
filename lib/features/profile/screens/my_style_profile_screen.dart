@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/locale/app_strings.dart';
+import '../../../core/storage/local_image_storage.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
+import '../../../core/widgets/styliq_image.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import '../cubit/profile_cubit.dart';
 
 /// My Style Profile — Figma node 2-5555 (long scroll frame).
 /// Interactive mock preferences with EN / AR localization.
@@ -15,17 +19,60 @@ class MyStyleProfileScreen extends StatefulWidget {
 }
 
 class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
-  final Set<String> _styles = {'Casual', 'Minimal', 'Classic', 'Elegant'};
-  final Set<String> _fits = {
+  final Set<String> _fallbackStyles = {'Casual', 'Minimal', 'Classic', 'Elegant'};
+  final Set<String> _fallbackFits = {
     'Relaxed Tailored',
     'Oversized Knitwear',
     'High-Waisted Structured',
   };
 
+  Future<void> _uploadInspirationPhoto(AppL10n l10n) async {
+    try {
+      final bytes =
+          await LocalImageStorage.instance.pickImageBytes(ImageSource.gallery);
+      if (bytes == null || !mounted) return;
+      final cubit = maybeReadCubit<ProfileCubit>(context);
+      if (cubit != null) {
+        await cubit.addMoodboardImageBytes(bytes);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.tr(
+            'Inspiration photo saved to your atelier.',
+            'تم حفظ صورة الإلهام في ملفك.',
+          )),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.tr(
+            'Could not import photo: $e',
+            'تعذر استيراد الصورة: $e',
+          )),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
+    final profileCubit = maybeWatchCubit<ProfileCubit>(context);
+    final styleProfile = profileCubit?.state.styleProfile;
+    final styles = styleProfile?.preferredStyles.toSet() ?? _fallbackStyles;
+    final fits   = styleProfile?.preferredFits.toSet() ?? _fallbackFits;
+    final customMoodboard = styleProfile?.moodboardImagePaths ?? const <String>[];
+    final moodboardAssets = <String>[
+      ...customMoodboard.reversed,
+      'assets/images/wardrobe_coat.jpg',
+      'assets/images/wardrobe_blouse.jpg',
+      'assets/images/wardrobe_pants.jpg',
+      'assets/images/wardrobe_bag.jpg',
+    ].take(4).toList(growable: false);
     final styleItems = [
       ('Casual', l10n.tr('Casual', 'كاجوال')),
       ('Minimal', l10n.tr('Minimal', 'بسيط')),
@@ -120,8 +167,8 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
                   ),
                   child: Text(
                     l10n.tr(
-                        '${_styles.length} Selected',
-                        'تم اختيار ${_styles.length}'),
+                        '${styles.length} Selected',
+                        'تم اختيار ${styles.length}'),
                     style: l10n.style(AppTextStyles.label
                         .copyWith(fontSize: 10, color: c.chipText)),
                   ),
@@ -135,12 +182,18 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
               children: [
                 for (final (key, label) in styleItems)
                   GestureDetector(
-                    onTap: () => setState(() {
-                      _styles.contains(key)
-                          ? _styles.remove(key)
-                          : _styles.add(key);
-                    }),
-                    child: _StylePill(label, selected: _styles.contains(key)),
+                    onTap: () {
+                      if (profileCubit != null) {
+                        profileCubit.togglePreferredStyle(key);
+                      } else {
+                        setState(() {
+                          _fallbackStyles.contains(key)
+                              ? _fallbackStyles.remove(key)
+                              : _fallbackStyles.add(key);
+                        });
+                      }
+                    },
+                    child: _StylePill(label, selected: styles.contains(key)),
                   ),
               ],
             ),
@@ -293,12 +346,18 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
               children: [
                 for (final (key, label) in fitItems)
                   GestureDetector(
-                    onTap: () => setState(() {
-                      _fits.contains(key)
-                          ? _fits.remove(key)
-                          : _fits.add(key);
-                    }),
-                    child: _StylePill(label, selected: _fits.contains(key)),
+                    onTap: () {
+                      if (profileCubit != null) {
+                        profileCubit.togglePreferredFit(key);
+                      } else {
+                        setState(() {
+                          _fallbackFits.contains(key)
+                              ? _fallbackFits.remove(key)
+                              : _fallbackFits.add(key);
+                        });
+                      }
+                    },
+                    child: _StylePill(label, selected: fits.contains(key)),
                   ),
               ],
             ),
@@ -359,12 +418,12 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                  child: Image.asset(
-                                      'assets/images/wardrobe_coat.jpg',
+                                  child: StyliQImage(
+                                      path: moodboardAssets[0],
                                       fit: BoxFit.cover)),
                               Expanded(
-                                  child: Image.asset(
-                                      'assets/images/wardrobe_blouse.jpg',
+                                  child: StyliQImage(
+                                      path: moodboardAssets[1],
                                       fit: BoxFit.cover)),
                             ],
                           ),
@@ -373,12 +432,12 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                  child: Image.asset(
-                                      'assets/images/wardrobe_pants.jpg',
+                                  child: StyliQImage(
+                                      path: moodboardAssets[2],
                                       fit: BoxFit.cover)),
                               Expanded(
-                                  child: Image.asset(
-                                      'assets/images/wardrobe_bag.jpg',
+                                  child: StyliQImage(
+                                      path: moodboardAssets[3],
                                       fit: BoxFit.cover)),
                             ],
                           ),
@@ -460,20 +519,16 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
                 Icon(Icons.auto_awesome, size: 13, color: c.accentStrong),
                 const SizedBox(width: 5),
                 Text(
-                  l10n.tr('14 visual references', '١٤ مرجعاً بصرياً'),
+                  l10n.tr(
+                    '${14 + customMoodboard.length} visual references',
+                    '${14 + customMoodboard.length} مرجعاً بصرياً',
+                  ),
                   style: l10n.style(AppTextStyles.label
                       .copyWith(fontSize: 11, color: c.textSecondary)),
                 ),
                 const Spacer(),
                 GestureDetector(
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.tr(
-                        'Photo library — connect image_picker to enable.',
-                        'مكتبة الصور — اربط image_picker للتفعيل.',
-                      )),
-                    ),
-                  ),
+                  onTap: () => _uploadInspirationPhoto(l10n),
                   child: Text(
                     l10n.tr('+ Upload New Inspiration Photo',
                         '+ رفع صورة إلهام جديدة'),

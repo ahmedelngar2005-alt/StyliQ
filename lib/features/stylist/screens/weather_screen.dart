@@ -3,6 +3,7 @@ import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
+import 'package:styliq/features/profile/cubit/profile_cubit.dart';
 import 'package:styliq/features/stylist/screens/ai_stylist_screen.dart';
 
 class WeatherScreen extends StatefulWidget {
@@ -14,6 +15,18 @@ class WeatherScreen extends StatefulWidget {
 
 class _WeatherScreenState extends State<WeatherScreen> {
   bool _atmosphericFilter = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final saved = maybeReadCubit<ProfileCubit>(context)
+        ?.state
+        .styleProfile
+        .atmosphericFilterEnabled;
+    if (saved != null) {
+      _atmosphericFilter = saved;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +367,17 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 ),
                 Switch(
                   value: _atmosphericFilter,
-                  onChanged: (v) => setState(() => _atmosphericFilter = v),
+                  onChanged: (v) {
+                    setState(() => _atmosphericFilter = v);
+                    final cubit = maybeReadCubit<ProfileCubit>(context);
+                    if (cubit != null) {
+                      cubit.saveStyleProfile(
+                        cubit.state.styleProfile.copyWith(
+                          atmosphericFilterEnabled: v,
+                        ),
+                      );
+                    }
+                  },
                 ),
               ]),
             ),

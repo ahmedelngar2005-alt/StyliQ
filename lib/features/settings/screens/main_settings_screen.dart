@@ -5,13 +5,17 @@ import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/theme/theme_cubit.dart';
+import 'package:styliq/core/widgets/styliq_image.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
+import 'package:styliq/features/auth/cubit/auth_cubit.dart';
 import 'package:styliq/features/notifications/screens/notifications_screen.dart';
+import 'package:styliq/features/profile/cubit/profile_cubit.dart';
 import 'package:styliq/features/profile/screens/edit_profile_screen.dart';
 import 'package:styliq/features/profile/screens/language_selection_screen.dart';
 import 'package:styliq/features/profile/screens/my_style_profile_screen.dart';
 import 'package:styliq/features/settings/screens/appearance_settings_screen.dart';
 import 'package:styliq/features/settings/screens/theme_gallery_screen.dart';
+import 'package:styliq/features/wardrobe/cubit/wardrobe_cubit.dart';
 import 'package:styliq/features/wardrobe/screens/camera_permission_screen.dart';
 import 'package:styliq/features/wardrobe/screens/empty_favorites_screen.dart';
 import 'package:styliq/features/wardrobe/screens/my_wardrobe_screen.dart';
@@ -25,6 +29,13 @@ class MainSettingsScreen extends StatelessWidget {
     final l10n    = AppL10n.of(context);
     final c       = StyliQColors.of(context);
     final themeId = context.watch<ThemeCubit>().state;
+    final profile = maybeWatchCubit<ProfileCubit>(context)?.state.profile;
+    final wardrobeStats = maybeWatchCubit<WardrobeCubit>(context)?.state.stats;
+    final userName = profile?.name ?? MockProfile.name;
+    final userEmail = profile?.email ?? MockProfile.email;
+    final totalPieces = wardrobeStats?.totalItems ?? 4;
+    final savedCount = (wardrobeStats?.savedOutfitsCount ?? 0) +
+        (wardrobeStats?.favoriteItemsCount ?? 0);
     final themeName = switch (themeId) {
       StyliQThemeId.minimalBeige => l10n.tr('Minimal Beige', 'بيج هادئ'),
       StyliQThemeId.classicDark  => l10n.tr('Classic Dark', 'كلاسيكي داكن'),
@@ -64,10 +75,9 @@ class MainSettingsScreen extends StatelessWidget {
                 border: Border.all(color: c.border),
               ),
               child: Row(children: [
-                CircleAvatar(
+                StyliQAvatar(
+                  avatarPath: profile?.avatarPath,
                   radius: 28,
-                  backgroundColor: c.surface,
-                  backgroundImage: const AssetImage('assets/images/avatar.jpg'),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -77,7 +87,7 @@ class MainSettingsScreen extends StatelessWidget {
                       Row(children: [
                         Flexible(
                           child: Text(
-                            MockProfile.name,
+                            userName,
                             style: l10n.style(AppTextStyles.bodyStrong
                                 .copyWith(color: c.textPrimary)),
                             overflow: TextOverflow.ellipsis,
@@ -88,7 +98,7 @@ class MainSettingsScreen extends StatelessWidget {
                       ]),
                       const SizedBox(height: 2),
                       Text(
-                        MockProfile.email,
+                        userEmail,
                         style: AppTextStyles.body
                             .copyWith(fontSize: 11, color: c.textSecondary),
                         overflow: TextOverflow.ellipsis,
@@ -148,8 +158,8 @@ class MainSettingsScreen extends StatelessWidget {
               ('permissions', Icons.phonelink_lock_outlined, l10n.tr('Device Permissions', 'أذونات الجهاز'), l10n.tr('Camera, studio, photo library & microphone', 'الكاميرا والاستوديو ومكتبة الصور')),
             ]),
             _Section(l10n.tr('MY ACTIVITY', 'نشاطي'), [
-              ('wardrobe', Icons.checkroom, l10n.tr('My Wardrobe', 'خزانتي'), l10n.tr('148 archived luxury pieces', '١٤٨ قطعة مؤرشفة')),
-              ('favorites', Icons.favorite_border, l10n.tr('Favorite Outfits', 'الإطلالات المفضلة'), l10n.tr('38 saved combinations & capsules', '٣٨ تنسيقاً وكبسولة محفوظة')),
+              ('wardrobe', Icons.checkroom, l10n.tr('My Wardrobe', 'خزانتي'), l10n.tr('$totalPieces archived pieces', '$totalPieces قطعة مؤرشفة')),
+              ('favorites', Icons.favorite_border, l10n.tr('Favorite Outfits', 'الإطلالات المفضلة'), l10n.tr('$savedCount saved combinations & favorites', '$savedCount تنسيقاً ومفضلة محفوظة')),
               ('calendar', Icons.calendar_month_outlined, l10n.tr('Outfit Calendar', 'تقويم الإطلالات'), l10n.tr('Scheduled looks for upcoming occasions', 'إطلالات مجدولة للمناسبات القادمة')),
               ('recent', Icons.history, l10n.tr('Recently Viewed', 'شوهد مؤخراً'), l10n.tr('Recently viewed formulas & silhouettes', 'التنسيقات والقصّات المشاهدة مؤخراً')),
             ]),
@@ -332,6 +342,7 @@ class _ActionRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (actionKey == 'logout') {
+          maybeReadCubit<AuthCubit>(context)?.signOut();
           Navigator.of(context)
               .pushNamedAndRemoveUntil('/login', (route) => false);
         } else if (actionKey == 'delete') {
@@ -340,8 +351,8 @@ class _ActionRow extends StatelessWidget {
             builder: (_) => AlertDialog(
               title: Text(l10n.tr('Delete Account', 'حذف الحساب')),
               content: Text(l10n.tr(
-                'This action is irreversible and will remove all your wardrobe data. (Demo only)',
-                'هذا الإجراء نهائي وسيؤدي لحذف جميع بيانات خزانتك. (للعرض التجريبي فقط)',
+                'This action is irreversible and will reset your local profile details.',
+                'هذا الإجراء نهائي وسيؤدي لإعادة ضبط بيانات ملفك الشخصي.',
               )),
               actions: [
                 TextButton(
@@ -349,10 +360,11 @@ class _ActionRow extends StatelessWidget {
                   child: Text(l10n.tr('Cancel', 'إلغاء')),
                 ),
                 TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context)
-                        .pushNamedAndRemoveUntil('/login', (route) => false);
+                  onPressed: () async {
+                    final nav = Navigator.of(context);
+                    nav.pop();
+                    await maybeReadCubit<ProfileCubit>(context)?.resetAccount();
+                    nav.pushNamedAndRemoveUntil('/login', (route) => false);
                   },
                   child: Text(
                     l10n.tr('Delete', 'حذف'),

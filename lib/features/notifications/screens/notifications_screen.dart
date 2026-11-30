@@ -8,6 +8,7 @@ import '../../settings/screens/main_settings_screen.dart';
 import '../../stylist/screens/choose_occasion_screen.dart';
 import '../../wardrobe/screens/clothing_details_screen.dart';
 import '../../wardrobe/screens/my_wardrobe_screen.dart';
+import '../cubit/notifications_cubit.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -23,11 +24,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final ar   = l10n.isArabic;
     final c    = StyliQColors.of(context);
-    final unreadCount = _allRead ? 0 : 2;
-    final showOutfits = _filter == 'all' || _filter == 'outfits';
-    final showWeather = _filter == 'all' || _filter == 'weather';
-    final showWardrobe = _filter == 'all' || _filter == 'wardrobe';
+    final cubit = maybeWatchCubit<NotificationsCubit>(context);
+    final activeFilter = cubit?.state.filter ?? _filter;
+    final unreadCount = cubit != null ? cubit.state.unreadCount : (_allRead ? 0 : 2);
+    final items = cubit?.state.filteredItems;
+    final showOutfits = activeFilter == 'all' || activeFilter == 'outfits';
+    final showWeather = activeFilter == 'all' || activeFilter == 'weather';
+    final showWardrobe = activeFilter == 'all' || activeFilter == 'wardrobe';
 
     return Scaffold(
       backgroundColor: c.background,
@@ -85,7 +90,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     alignment: AlignmentDirectional.centerEnd,
                     child: GestureDetector(
                       onTap: () {
-                        setState(() => _allRead = true);
+                        if (cubit != null) {
+                          cubit.markAllAsRead();
+                        } else {
+                          setState(() => _allRead = true);
+                        }
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text(l10n.tr(
                             'All notifications marked as read.',
@@ -108,18 +117,64 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  _InboxPill(label: l10n.tr('All', 'الكل'), count: 4,
-                      active: _filter == 'all', onTap: () => setState(() => _filter = 'all')),
-                  _InboxPill(label: l10n.tr('Outfits', 'الإطلالات'),
-                      active: _filter == 'outfits', onTap: () => setState(() => _filter = 'outfits')),
-                  _InboxPill(label: l10n.tr('Weather', 'الطقس'),
-                      active: _filter == 'weather', onTap: () => setState(() => _filter = 'weather')),
-                  _InboxPill(label: l10n.tr('Wardrobe', 'الخزانة'),
-                      active: _filter == 'wardrobe', onTap: () => setState(() => _filter = 'wardrobe')),
+                  _InboxPill(
+                    label: l10n.tr('All', 'الكل'),
+                    count: cubit?.state.items.length ?? 4,
+                    active: activeFilter == 'all',
+                    onTap: () => cubit != null
+                        ? cubit.setFilter('all')
+                        : setState(() => _filter = 'all'),
+                  ),
+                  _InboxPill(
+                    label: l10n.tr('Outfits', 'الإطلالات'),
+                    active: activeFilter == 'outfits',
+                    onTap: () => cubit != null
+                        ? cubit.setFilter('outfits')
+                        : setState(() => _filter = 'outfits'),
+                  ),
+                  _InboxPill(
+                    label: l10n.tr('Weather', 'الطقس'),
+                    active: activeFilter == 'weather',
+                    onTap: () => cubit != null
+                        ? cubit.setFilter('weather')
+                        : setState(() => _filter = 'weather'),
+                  ),
+                  _InboxPill(
+                    label: l10n.tr('Wardrobe', 'الخزانة'),
+                    active: activeFilter == 'wardrobe',
+                    onTap: () => cubit != null
+                        ? cubit.setFilter('wardrobe')
+                        : setState(() => _filter = 'wardrobe'),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 14),
+            if (items != null && items.isNotEmpty) ...[
+              for (final n in items) ...[
+                _NotificationCard(
+                  icon: switch (n.category) {
+                    'weather' => Icons.cloudy_snowing,
+                    'wardrobe' => Icons.dry_cleaning,
+                    _ => n.id == 3
+                        ? Icons.calendar_month_outlined
+                        : Icons.auto_awesome,
+                  },
+                  tag: n.displayTag(isArabic: ar),
+                  time: n.displayTime(isArabic: ar),
+                  unread: !n.isRead,
+                  title: n.displayTitle(isArabic: ar),
+                  body: n.displayBody(isArabic: ar),
+                  inner: switch (n.id) {
+                    1 => const _LookPreview(),
+                    2 => const _WeatherStrip(),
+                    3 => const _WardrobeStrip(),
+                    _ => const _TaggedStrip(),
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+            ] else ...[
             if (showOutfits) ...[
               _NotificationCard(
                 icon: Icons.auto_awesome,
@@ -179,6 +234,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 inner: const _TaggedStrip(),
               ),
               const SizedBox(height: 12),
+            ],
             ],
             GestureDetector(
               behavior: HitTestBehavior.opaque,

@@ -5,6 +5,7 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/auth_cubit.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -115,6 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
             BlocConsumer<AuthCubit, AuthState>(
               listener: (context, state) {
                 if (state.status == AuthStatus.authenticated) {
+                  maybeReadCubit<ProfileCubit>(context)?.load(force: true);
                   Navigator.of(context).pushNamedAndRemoveUntil('/home', (r) => false);
                 }
               },

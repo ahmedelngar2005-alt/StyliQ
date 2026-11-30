@@ -2,18 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
+import 'package:styliq/core/widgets/styliq_image.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/home/screens/home_screen.dart';
 import 'package:styliq/features/stylist/screens/ai_stylist_screen.dart';
+import 'package:styliq/features/wardrobe/cubit/wardrobe_cubit.dart';
+import 'package:styliq/features/wardrobe/screens/clothing_details_screen.dart';
 import 'package:styliq/features/wardrobe/screens/my_wardrobe_screen.dart';
 
-class EmptyFavoritesScreen extends StatelessWidget {
+class EmptyFavoritesScreen extends StatefulWidget {
   const EmptyFavoritesScreen({super.key});
+
+  @override
+  State<EmptyFavoritesScreen> createState() => _EmptyFavoritesScreenState();
+}
+
+class _EmptyFavoritesScreenState extends State<EmptyFavoritesScreen> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final ar   = l10n.isArabic;
     final c    = StyliQColors.of(context);
+    final cubit = maybeWatchCubit<WardrobeCubit>(context);
+    final savedOutfits = cubit?.state.savedOutfits ?? const [];
+    final favItems = cubit?.state.favoriteItems ?? const [];
+    final q = _query.trim().toLowerCase();
+    final filteredOutfits = q.isEmpty
+        ? savedOutfits
+        : savedOutfits
+            .where((o) =>
+                o.title.toLowerCase().contains(q) ||
+                o.titleAr.toLowerCase().contains(q) ||
+                o.occasion.toLowerCase().contains(q))
+            .toList(growable: false);
+    final filteredFavs = q.isEmpty
+        ? favItems
+        : favItems
+            .where((i) =>
+                i.name.toLowerCase().contains(q) ||
+                i.nameAr.toLowerCase().contains(q) ||
+                i.colorName.toLowerCase().contains(q))
+            .toList(growable: false);
+    final hasSavedData = savedOutfits.isNotEmpty || favItems.isNotEmpty;
+
     return Scaffold(
       backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.saved),
@@ -43,7 +76,7 @@ class EmptyFavoritesScreen extends StatelessWidget {
               Expanded(
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   decoration: BoxDecoration(
                     color: c.card,
                     borderRadius: BorderRadius.circular(28),
@@ -53,12 +86,21 @@ class EmptyFavoritesScreen extends StatelessWidget {
                     Icon(Icons.search, size: 18, color: c.iconSecondary),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        l10n.tr('Search saved archives or silhouettes…',
-                            'ابحث في المحفوظات أو القصّات…'),
-                        style: l10n.style(AppTextStyles.body.copyWith(
-                            fontSize: 12, color: c.textSecondary)),
-                        overflow: TextOverflow.ellipsis,
+                      child: TextField(
+                        onChanged: (v) => setState(() => _query = v),
+                        style: l10n.style(AppTextStyles.body
+                            .copyWith(fontSize: 12, color: c.textPrimary)),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          hintText: l10n.tr('Search saved archives or silhouettes…',
+                              'ابحث في المحفوظات أو القصّات…'),
+                          hintStyle: l10n.style(AppTextStyles.body.copyWith(
+                              fontSize: 12, color: c.textSecondary)),
+                        ),
                       ),
                     ),
                   ]),
@@ -77,6 +119,153 @@ class EmptyFavoritesScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 24),
+            if (hasSavedData) ...[
+              if (filteredOutfits.isNotEmpty) ...[
+                Text(
+                  l10n.tr('SAVED OUTFITS', 'الإطلالات المحفوظة'),
+                  style: l10n.caps.copyWith(color: c.accentStrong),
+                ),
+                const SizedBox(height: 10),
+                for (final outfit in filteredOutfits) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: c.card,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: c.border),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: SizedBox(
+                            width: 60,
+                            height: 68,
+                            child: StyliQImage(
+                              path: outfit.coverImagePath,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                outfit.styleTag,
+                                style: l10n.caps.copyWith(
+                                    fontSize: 9, color: c.accentStrong),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                outfit.displayTitle(isArabic: ar),
+                                style: l10n.style(AppTextStyles.bodyStrong
+                                    .copyWith(color: c.textPrimary)),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                outfit.displaySubtitle(isArabic: ar),
+                                style: l10n.style(AppTextStyles.body.copyWith(
+                                    fontSize: 11, color: c.textSecondary)),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.bookmark,
+                              color: c.accentStrong, size: 20),
+                          onPressed: () {
+                            if (outfit.id != null) {
+                              cubit?.toggleOutfitSaved(outfit.id!);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                const SizedBox(height: 8),
+              ],
+              if (filteredFavs.isNotEmpty) ...[
+                Text(
+                  l10n.tr('FAVORITE GARMENTS', 'القطع المفضلة'),
+                  style: l10n.caps.copyWith(color: c.accentStrong),
+                ),
+                const SizedBox(height: 10),
+                for (final item in filteredFavs) ...[
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) =>
+                              ClothingDetailsScreen(itemId: item.id)),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: c.card,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: c.border),
+                      ),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: SizedBox(
+                              width: 56,
+                              height: 64,
+                              child: StyliQImage(
+                                path: item.imagePath,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.categorySlug.toUpperCase(),
+                                  style: l10n.caps.copyWith(
+                                      fontSize: 9, color: c.accentStrong),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.displayName(isArabic: ar),
+                                  style: l10n.style(AppTextStyles.bodyStrong
+                                      .copyWith(color: c.textPrimary)),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  '${item.displayColor(isArabic: ar)} • ${item.displayMaterial(isArabic: ar)}',
+                                  style: l10n.style(AppTextStyles.body.copyWith(
+                                      fontSize: 11, color: c.textSecondary)),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.favorite,
+                                color: c.error, size: 20),
+                            onPressed: () {
+                              if (item.id != null) {
+                                cubit?.toggleFavorite(item.id!);
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ],
+            ] else ...[
             const Align(
               alignment: AlignmentDirectional.centerEnd,
               child: BackCircle(dark: true),
@@ -192,6 +381,7 @@ class EmptyFavoritesScreen extends StatelessWidget {
                 tag: l10n.tr('Trending', 'رائج'),
               ),
             ),
+            ],
           ],
         ),
       ),

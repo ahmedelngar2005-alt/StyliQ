@@ -3,6 +3,7 @@ import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
+import 'package:styliq/features/profile/cubit/profile_cubit.dart';
 import 'package:styliq/features/stylist/screens/weather_screen.dart';
 
 class OutfitPreferencesScreen extends StatefulWidget {
@@ -14,11 +15,49 @@ class OutfitPreferencesScreen extends StatefulWidget {
 }
 
 class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
-  final Set<String> _archetypes = {'Minimal Classic', 'Parisian Chic'};
+  Set<String> _archetypes = {'Minimal Classic', 'Parisian Chic'};
   final Set<String> _tones = {'Camel', 'Ivory', 'Charcoal', 'Olive'};
   String _formality = 'Smart Casual';
   String _climate = 'Balanced';
   String _silhouette = 'Relaxed';
+  late final TextEditingController _directives;
+
+  @override
+  void initState() {
+    super.initState();
+    final sp = maybeReadCubit<ProfileCubit>(context)?.state.styleProfile;
+    if (sp != null) {
+      if (sp.preferredStyles.isNotEmpty) {
+        _archetypes = Set.of(sp.preferredStyles);
+      }
+      _formality = sp.formalityLevel;
+      _climate = sp.climateRigidity;
+      _silhouette = sp.silhouetteVolume;
+      _directives = TextEditingController(text: sp.stylistDirectives);
+    } else {
+      _directives = TextEditingController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _directives.dispose();
+    super.dispose();
+  }
+
+  Future<void> _persistPreferences() async {
+    final cubit = maybeReadCubit<ProfileCubit>(context);
+    if (cubit == null) return;
+    await cubit.saveStyleProfile(
+      cubit.state.styleProfile.copyWith(
+        preferredStyles: _archetypes.toList(growable: false),
+        formalityLevel: _formality,
+        climateRigidity: _climate,
+        silhouetteVolume: _silhouette,
+        stylistDirectives: _directives.text.trim(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -242,6 +281,7 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
             _Head(l10n.tr('Stylist AI Directives', 'توجيهات المنسّق الذكي')),
             const SizedBox(height: 10),
             TextField(
+              controller: _directives,
               maxLines: 4,
               style: l10n
                   .style(AppTextStyles.body.copyWith(color: c.textPrimary)),
@@ -285,8 +325,10 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
               label: l10n.tr(
                   'Continue to Weather & Items', 'المتابعة إلى الطقس والقطع'),
               showArrow: true,
-              onPressed: () {
-                Navigator.of(context).push(
+              onPressed: () async {
+                final nav = Navigator.of(context);
+                await _persistPreferences();
+                nav.push(
                   MaterialPageRoute(builder: (_) => const WeatherScreen()),
                 );
               },

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/data/mock_profile.dart';
 import '../../../core/locale/app_strings.dart';
+import '../../../core/storage/local_image_storage.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
+import '../../../core/widgets/styliq_image.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import '../cubit/profile_cubit.dart';
 
 /// Edit Profile — Figma node 2-6114 (390 x 984 scroll content).
 /// Static mock form; no live services.
@@ -16,15 +20,24 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  late final TextEditingController _name =
-      TextEditingController(text: MockProfile.name);
-  late final TextEditingController _handle =
-      TextEditingController(text: MockProfile.handle);
-  late final TextEditingController _email =
-      TextEditingController(text: MockProfile.email);
-  late final TextEditingController _phone =
-      TextEditingController(text: MockProfile.phone);
-  String _bias = MockProfile.bias;
+  late final TextEditingController _name;
+  late final TextEditingController _handle;
+  late final TextEditingController _email;
+  late final TextEditingController _phone;
+  late String _bias;
+  late String _city;
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = maybeReadCubit<ProfileCubit>(context)?.state.profile;
+    _name = TextEditingController(text: profile?.name ?? MockProfile.name);
+    _handle = TextEditingController(text: profile?.handle ?? MockProfile.handle);
+    _email = TextEditingController(text: profile?.email ?? MockProfile.email);
+    _phone = TextEditingController(text: profile?.phone ?? MockProfile.phone);
+    _bias = profile?.stylingBias ?? MockProfile.bias;
+    _city = profile?.city ?? MockProfile.city;
+  }
 
   @override
   void dispose() {
@@ -35,15 +48,109 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  /// Save writes the edits into the mock profile; Cancel discards them.
-  void _save(AppL10n l10n) {
-    MockProfile.name =
-        _name.text.trim().isEmpty ? MockProfile.name : _name.text.trim();
-    MockProfile.handle = _handle.text.trim();
-    MockProfile.email =
-        _email.text.trim().isEmpty ? MockProfile.email : _email.text.trim();
-    MockProfile.phone = _phone.text.trim();
-    MockProfile.bias = _bias;
+  Future<void> _pickAvatar(AppL10n l10n, ImageSource source) async {
+    try {
+      final bytes = await LocalImageStorage.instance.pickImageBytes(source);
+      if (bytes == null || !mounted) return;
+      final cubit = maybeReadCubit<ProfileCubit>(context);
+      if (cubit != null) {
+        await cubit.updateAvatarBytes(bytes);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.tr('Portrait updated.', 'تم تحديث الصورة الشخصية.')),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.tr('Unable to update image: $e', 'تعذر تحديث الصورة: $e')),
+        ),
+      );
+    }
+  }
+
+  Future<void> _showAvatarOptions(AppL10n l10n) async {
+    final c = StyliQColors.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: c.card,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.photo_camera_outlined, color: c.accentStrong),
+              title: Text(l10n.tr('Take Photo', 'التقاط صورة')),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _pickAvatar(l10n, ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.photo_library_outlined, color: c.accentStrong),
+              title: Text(l10n.tr('Choose from Gallery', 'اختيار من المعرض')),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _pickAvatar(l10n, ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editCity(AppL10n l10n) async {
+    final controller = TextEditingController(text: _city);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.tr('Update City', 'تحديث المدينة')),
+        content: TextField(controller: controller),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.tr('Cancel', 'إلغاء')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: Text(l10n.tr('Save', 'حفظ')),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (updated != null && updated.isNotEmpty && mounted) {
+      setState(() => _city = updated);
+    }
+  }
+
+  /// Save writes the edits into SQLite via [ProfileCubit]; Cancel discards them.
+  Future<void> _save(AppL10n l10n) async {
+    final cubit = maybeReadCubit<ProfileCubit>(context);
+    if (cubit != null) {
+      await cubit.updateProfile(
+        name: _name.text,
+        handle: _handle.text,
+        email: _email.text,
+        phone: _phone.text,
+        stylingBias: _bias,
+        city: _city,
+      );
+    } else {
+      MockProfile.name =
+          _name.text.trim().isEmpty ? MockProfile.name : _name.text.trim();
+      MockProfile.handle = _handle.text.trim();
+      MockProfile.email =
+          _email.text.trim().isEmpty ? MockProfile.email : _email.text.trim();
+      MockProfile.phone = _phone.text.trim();
+      MockProfile.bias = _bias;
+      MockProfile.city = _city;
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
           content:
@@ -102,44 +209,52 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 16),
             Center(
-              child: Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 44,
-                    backgroundColor: c.surface,
-                    backgroundImage: const AssetImage('assets/images/avatar.jpg'),
-                  ),
-                  PositionedDirectional(
-                    end: 0,
-                    bottom: 2,
-                    child: Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: c.accentStrong,
-                        border: Border.all(color: c.card, width: 2),
-                      ),
-                      child: Icon(Icons.photo_camera,
-                          size: 12, color: c.onAccent),
+              child: GestureDetector(
+                onTap: () => _showAvatarOptions(l10n),
+                child: Stack(
+                  children: [
+                    StyliQAvatar(
+                      avatarPath: maybeWatchCubit<ProfileCubit>(context)
+                          ?.state
+                          .profile
+                          .avatarPath,
+                      radius: 44,
                     ),
-                  ),
-                ],
+                    PositionedDirectional(
+                      end: 0,
+                      bottom: 2,
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: c.accentStrong,
+                          border: Border.all(color: c.card, width: 2),
+                        ),
+                        child: Icon(Icons.photo_camera,
+                            size: 12, color: c.onAccent),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 8),
             Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.auto_awesome, size: 12, color: c.accentStrong),
-                  const SizedBox(width: 5),
-                  Text(
-                    l10n.tr('Change Atelier Portrait', 'تغيير صورة الأتيليه'),
-                    style: l10n.style(AppTextStyles.label
-                        .copyWith(fontSize: 11.5, color: c.textPrimary)),
-                  ),
-                ],
+              child: GestureDetector(
+                onTap: () => _showAvatarOptions(l10n),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.auto_awesome, size: 12, color: c.accentStrong),
+                    const SizedBox(width: 5),
+                    Text(
+                      l10n.tr('Change Atelier Portrait', 'تغيير صورة الأتيليه'),
+                      style: l10n.style(AppTextStyles.label
+                          .copyWith(fontSize: 11.5, color: c.textPrimary)),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -232,42 +347,45 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               style: l10n.caps.copyWith(fontSize: 10, color: c.accentStrong),
             ),
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: c.border),
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 17,
-                    backgroundColor: c.surface,
-                    child: Icon(Icons.thermostat,
-                        size: 15, color: c.accentStrong),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          MockProfile.city,
-                          style: l10n.style(AppTextStyles.bodyStrong
-                              .copyWith(fontSize: 14.5, color: c.textPrimary)),
-                        ),
-                        Text(
-                          l10n.tr('CET • Mild Temperate (17°C)',
-                              'توقيت وسط أوروبا • معتدل (١٧°م)'),
-                          style: l10n.style(AppTextStyles.body
-                              .copyWith(fontSize: 11.5, color: c.textSecondary)),
-                        ),
-                      ],
+            GestureDetector(
+              onTap: () => _editCity(l10n),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: c.card,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: c.border),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: c.surface,
+                      child: Icon(Icons.thermostat,
+                          size: 15, color: c.accentStrong),
                     ),
-                  ),
-                  Icon(Icons.my_location, size: 17, color: c.iconSecondary),
-                ],
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _city,
+                            style: l10n.style(AppTextStyles.bodyStrong
+                                .copyWith(fontSize: 14.5, color: c.textPrimary)),
+                          ),
+                          Text(
+                            l10n.tr('CET • Mild Temperate (17°C)',
+                                'توقيت وسط أوروبا • معتدل (١٧°م)'),
+                            style: l10n.style(AppTextStyles.body
+                                .copyWith(fontSize: 11.5, color: c.textSecondary)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.my_location, size: 17, color: c.iconSecondary),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 16),

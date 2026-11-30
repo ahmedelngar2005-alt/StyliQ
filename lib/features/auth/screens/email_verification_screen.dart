@@ -7,6 +7,7 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/auth_cubit.dart';
 
 /// Email Verification (Figma: Email Verification Screen, node 30-610).
@@ -125,7 +126,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   children: [
                     Flexible(
                       child: Text(
-                        MockProfile.email,
+                        maybeWatchCubit<ProfileCubit>(context)
+                                ?.state
+                                .profile
+                                .email ??
+                            MockProfile.email,
                         style: AppTextStyles.bodyStrong
                             .copyWith(color: c.textPrimary),
                         overflow: TextOverflow.ellipsis,

@@ -4,6 +4,7 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/auth_cubit.dart';
 
 /// Guest Mode (Figma: Guest Mode Screen, node 30-714).
@@ -168,6 +169,7 @@ class GuestModeScreen extends StatelessWidget {
             BlocConsumer<AuthCubit, AuthState>(
               listener: (context, state) {
                 if (state.status == AuthStatus.guest) {
+                  maybeReadCubit<ProfileCubit>(context)?.load(force: true);
                   Navigator.of(context)
                       .pushNamedAndRemoveUntil('/home', (r) => false);
                 }

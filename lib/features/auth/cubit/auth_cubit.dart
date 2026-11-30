@@ -39,6 +39,8 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> continueAsGuest() => _run(_repo.continueAsGuest, AuthStatus.guest);
 
+  Future<void> signOut() => _run(_repo.signOut, AuthStatus.idle);
+
   Future<void> _run(Future<void> Function() action, AuthStatus done) async {
     emit(const AuthState(status: AuthStatus.submitting));
     try {

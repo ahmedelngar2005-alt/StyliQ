@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
+import '../../../core/widgets/styliq_image.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../home/screens/home_screen.dart' show StyliQBottomNav, StyliQTab;
 import '../../stylist/screens/choose_occasion_screen.dart';
+import '../cubit/wardrobe_cubit.dart';
 import 'camera_permission_screen.dart';
 import 'clothing_details_screen.dart';
 import 'wardrobe_filter_screen.dart';
@@ -26,7 +28,14 @@ class _OuterwearCategoryScreenState extends State<OuterwearCategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final ar   = l10n.isArabic;
     final c    = StyliQColors.of(context);
+    final cubit = maybeWatchCubit<WardrobeCubit>(context);
+    final outerwearItems = cubit?.state.items
+            .where((i) => i.categorySlug == 'outerwear')
+            .toList(growable: false) ??
+        const [];
+    final pieceCount = cubit != null ? outerwearItems.length : 16;
     return Scaffold(
       backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.wardrobe),
@@ -109,7 +118,7 @@ class _OuterwearCategoryScreenState extends State<OuterwearCategoryScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  l10n.tr('16 Pieces', '١٦ قطعة'),
+                  l10n.tr('$pieceCount Pieces', '$pieceCount قطعة'),
                   style: l10n.style(AppTextStyles.label
                       .copyWith(fontSize: 12, color: c.accentStrong)),
                 ),
@@ -175,7 +184,7 @@ class _OuterwearCategoryScreenState extends State<OuterwearCategoryScreen> {
                   _FilterPill(
                     label: l10n.tr('Outerwear', 'معاطف'),
                     active: true,
-                    count: 16,
+                    count: pieceCount,
                   ),
                   _FilterPill(label: l10n.tr('Shoes', 'أحذية')),
                   _FilterPill(label: l10n.tr('Accs', 'إكسسوارات')),
@@ -302,43 +311,65 @@ class _OuterwearCategoryScreenState extends State<OuterwearCategoryScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            _OuterwearCard(
-              asset: 'assets/images/wardrobe_coat.jpg',
-              colorLabel: l10n.tr('Olive Green', 'أخضر زيتي'),
-              curated: true,
-              season: l10n.tr('Fall / Winter', 'خريف / شتاء'),
-              edition: l10n.tr('ATELIER ARCHIVE', 'أرشيف الأتيليه'),
-              archived: l10n.tr('Archived #041', 'مؤرشف #٠٤١'),
-              name: l10n.tr('Olive Utility Jacket', 'جاكيت عملي زيتي'),
-              description: l10n.tr(
-                'Cotton twill field jacket with flap pockets. Structured shoulder, matte garment-dyed finish.',
-                'جاكيت قطن تويل بجيوب أمامية وأكتاف محددة بلون مطفي أنيق.',
+            if (cubit != null)
+              for (final item in outerwearItems) ...[
+                _OuterwearCard(
+                  asset: item.imagePath,
+                  colorLabel: item.displayColor(isArabic: ar),
+                  curated: item.isCurated,
+                  season: item.season,
+                  edition: item.edition,
+                  archived: l10n.tr('Archived #${item.id ?? 0}', 'مؤرشف #${item.id ?? 0}'),
+                  name: item.displayName(isArabic: ar),
+                  description: item.careNotes.isNotEmpty
+                      ? item.careNotes
+                      : '${item.material} • ${item.style}',
+                  outfits: item.wearCount,
+                  isFav: item.isFavorite,
+                  onToggleFav: () => cubit.toggleFavorite(item.id!),
+                  itemId: item.id,
+                ),
+                const SizedBox(height: 14),
+              ]
+            else ...[
+              _OuterwearCard(
+                asset: 'assets/images/wardrobe_coat.jpg',
+                colorLabel: l10n.tr('Olive Green', 'أخضر زيتي'),
+                curated: true,
+                season: l10n.tr('Fall / Winter', 'خريف / شتاء'),
+                edition: l10n.tr('ATELIER ARCHIVE', 'أرشيف الأتيليه'),
+                archived: l10n.tr('Archived #041', 'مؤرشف #٠٤١'),
+                name: l10n.tr('Olive Utility Jacket', 'جاكيت عملي زيتي'),
+                description: l10n.tr(
+                  'Cotton twill field jacket with flap pockets. Structured shoulder, matte garment-dyed finish.',
+                  'جاكيت قطن تويل بجيوب أمامية وأكتاف محددة بلون مطفي أنيق.',
+                ),
+                outfits: 3,
+                isFav: _favs.contains(0),
+                onToggleFav: () => setState(() {
+                  _favs.contains(0) ? _favs.remove(0) : _favs.add(0);
+                }),
               ),
-              outfits: 3,
-              isFav: _favs.contains(0),
-              onToggleFav: () => setState(() {
-                _favs.contains(0) ? _favs.remove(0) : _favs.add(0);
-              }),
-            ),
-            const SizedBox(height: 14),
-            _OuterwearCard(
-              asset: 'assets/images/wardrobe_pants.jpg',
-              colorLabel: l10n.tr('Navy Blue', 'أزرق كحلي'),
-              curated: false,
-              season: l10n.tr('Fall / Spring', 'خريف / ربيع'),
-              edition: l10n.tr('STUDIO LINE', 'خط الاستوديو'),
-              archived: l10n.tr('Archived #089', 'مؤرشف #٠٨٩'),
-              name: l10n.tr('Navy Tailored Blazer', 'بليزر كحلي مفصل'),
-              description: l10n.tr(
-                'Structured two-button blazer with notch lapel. Half-canvas build, naturally breathable weave.',
-                'بليزر رسمي بزرين وياقة كلاسيكية، بنسيج مسامي مريح.',
+              const SizedBox(height: 14),
+              _OuterwearCard(
+                asset: 'assets/images/wardrobe_pants.jpg',
+                colorLabel: l10n.tr('Navy Blue', 'أزرق كحلي'),
+                curated: false,
+                season: l10n.tr('Fall / Spring', 'خريف / ربيع'),
+                edition: l10n.tr('STUDIO LINE', 'خط الاستوديو'),
+                archived: l10n.tr('Archived #089', 'مؤرشف #٠٨٩'),
+                name: l10n.tr('Navy Tailored Blazer', 'بليزر كحلي مفصل'),
+                description: l10n.tr(
+                  'Structured two-button blazer with notch lapel. Half-canvas build, naturally breathable weave.',
+                  'بليزر رسمي بزرين وياقة كلاسيكية، بنسيج مسامي مريح.',
+                ),
+                outfits: 5,
+                isFav: _favs.contains(1),
+                onToggleFav: () => setState(() {
+                  _favs.contains(1) ? _favs.remove(1) : _favs.add(1);
+                }),
               ),
-              outfits: 5,
-              isFav: _favs.contains(1),
-              onToggleFav: () => setState(() {
-                _favs.contains(1) ? _favs.remove(1) : _favs.add(1);
-              }),
-            ),
+            ],
             const SizedBox(height: 90),
           ],
         ),
@@ -422,6 +453,7 @@ class _OuterwearCard extends StatelessWidget {
     required this.outfits,
     required this.isFav,
     required this.onToggleFav,
+    this.itemId,
   });
 
   final String asset;
@@ -435,6 +467,7 @@ class _OuterwearCard extends StatelessWidget {
   final int outfits;
   final bool isFav;
   final VoidCallback onToggleFav;
+  final int? itemId;
 
   @override
   Widget build(BuildContext context) {
@@ -455,7 +488,7 @@ class _OuterwearCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(asset, fit: BoxFit.cover),
+                StyliQImage(path: asset, fit: BoxFit.cover),
                 Align(
                   alignment: AlignmentDirectional.topStart,
                   child: Padding(
@@ -584,7 +617,8 @@ class _OuterwearCard extends StatelessWidget {
                     TextButton(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
-                            builder: (_) => const ClothingDetailsScreen()),
+                            builder: (_) =>
+                                ClothingDetailsScreen(itemId: itemId)),
                       ),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(

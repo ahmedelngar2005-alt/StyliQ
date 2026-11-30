@@ -1,15 +1,55 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/locale/app_strings.dart';
+import '../../../core/storage/local_image_storage.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import 'ai_clothing_analysis_screen.dart';
 
 /// Add New Clothing — Figma node 2-7058.
-/// Static mock data; intake channels are inert demo controls, no live services.
-class AddNewClothingScreen extends StatelessWidget {
+/// Supports picking/capturing an image locally and passing it to analysis/save.
+class AddNewClothingScreen extends StatefulWidget {
   const AddNewClothingScreen({super.key});
+
+  @override
+  State<AddNewClothingScreen> createState() => _AddNewClothingScreenState();
+}
+
+class _AddNewClothingScreenState extends State<AddNewClothingScreen> {
+  Uint8List? _stagedImageBytes;
+
+  Future<void> _pickImage(AppL10n l10n, ImageSource source) async {
+    try {
+      final bytes = await LocalImageStorage.instance.pickImageBytes(source);
+      if (bytes == null || !mounted) return;
+      setState(() => _stagedImageBytes = bytes);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.tr(
+            'Unable to select image: $e',
+            'تعذر اختيار الصورة: $e',
+          )),
+        ),
+      );
+    }
+  }
+
+  void _openAnalysis({bool manualEntry = false}) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AiClothingAnalysisScreen(
+          stagedImageBytes: _stagedImageBytes,
+          manualEntry: manualEntry,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +129,7 @@ class AddNewClothingScreen extends StatelessWidget {
               chip: l10n.tr('Instant', 'فوري'),
               subtitle: l10n.tr('Instant shutter with AI auto-alignment...',
                   'التقاط فوري مع محاذاة تلقائية بالذكاء...'),
+              onTap: () => _pickImage(l10n, ImageSource.camera),
             ),
             const SizedBox(height: 10),
             _IntakeRow(
@@ -96,6 +137,7 @@ class AddNewClothingScreen extends StatelessWidget {
               title: l10n.tr('Upload from Gallery', 'الرفع من المعرض'),
               subtitle: l10n.tr('Select high-resolution photos from...',
                   'اختر صوراً عالية الدقة من معرضك...'),
+              onTap: () => _pickImage(l10n, ImageSource.gallery),
             ),
             const SizedBox(height: 10),
             _IntakeRow(
@@ -104,6 +146,7 @@ class AddNewClothingScreen extends StatelessWidget {
               chip: l10n.tr('Up to 10', 'حتى ١٠'),
               subtitle: l10n.tr('Upload up to 10 garments at once for...',
                   'ارفع حتى ١٠ قطع دفعة واحدة للتحليل...'),
+              onTap: () => _pickImage(l10n, ImageSource.gallery),
             ),
             const SizedBox(height: 16),
             Row(
@@ -138,8 +181,11 @@ class AddNewClothingScreen extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset('assets/images/wardrobe_blouse.jpg',
-                            fit: BoxFit.cover),
+                        if (_stagedImageBytes != null)
+                          Image.memory(_stagedImageBytes!, fit: BoxFit.cover)
+                        else
+                          Image.asset('assets/images/wardrobe_blouse.jpg',
+                              fit: BoxFit.cover),
                         Align(
                           alignment: AlignmentDirectional.topStart,
                           child: Container(
@@ -200,28 +246,31 @@ class AddNewClothingScreen extends StatelessWidget {
                                         fontSize: 19, color: c.textPrimary)),
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: c.surface,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: c.border),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.photo_camera_outlined,
-                                      size: 13, color: c.textPrimary),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    l10n.tr('Retake', 'إعادة التقاط'),
-                                    style: l10n.style(AppTextStyles.label
-                                        .copyWith(
-                                            fontSize: 11.5,
-                                            color: c.textPrimary)),
-                                  ),
-                                ],
+                            GestureDetector(
+                              onTap: () => _pickImage(l10n, ImageSource.gallery),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: c.surface,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: c.border),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.photo_camera_outlined,
+                                        size: 13, color: c.textPrimary),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      l10n.tr('Retake', 'إعادة التقاط'),
+                                      style: l10n.style(AppTextStyles.label
+                                          .copyWith(
+                                              fontSize: 11.5,
+                                              color: c.textPrimary)),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -302,13 +351,7 @@ class AddNewClothingScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(27)),
                 ),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AiClothingAnalysisScreen(),
-                    ),
-                  );
-                },
+                onPressed: () => _openAnalysis(),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -329,10 +372,7 @@ class AddNewClothingScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Center(
               child: TextButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                      builder: (_) => const AiClothingAnalysisScreen()),
-                ),
+                onPressed: () => _openAnalysis(manualEntry: true),
                 icon: Icon(Icons.playlist_add, size: 16, color: c.textPrimary),
                 label: Text(
                   l10n.tr('Enter Details Manually', 'إدخال التفاصيل يدوياً'),
@@ -355,20 +395,24 @@ class _IntakeRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.chip,
+    this.onTap,
   });
   final IconData icon;
   final String title;
   final String subtitle;
   final String? chip;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
     return GestureDetector(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const AiClothingAnalysisScreen()),
-      ),
+      onTap: onTap ??
+          () => Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => const AiClothingAnalysisScreen()),
+              ),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(

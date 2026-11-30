@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
+import '../../../core/widgets/styliq_image.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../notifications/screens/notifications_screen.dart';
+import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../stylist/screens/ai_stylist_screen.dart';
 import '../../stylist/screens/choose_occasion_screen.dart';
+import '../../wardrobe/cubit/wardrobe_cubit.dart';
+import '../../wardrobe/models/outfit_model.dart';
 import '../../wardrobe/screens/add_new_clothing_screen.dart';
 import '../../wardrobe/screens/clothing_details_screen.dart';
 import '../../wardrobe/screens/empty_favorites_screen.dart';
@@ -27,6 +31,37 @@ class HomeScreen extends StatelessWidget {
     final ar = l10n.isArabic;
     final data = repository;
     final c    = StyliQColors.of(context);
+    final profileState = maybeWatchCubit<ProfileCubit>(context)?.state;
+    final wardrobeState = maybeWatchCubit<WardrobeCubit>(context)?.state;
+    final firstName = profileState?.profile.firstName ?? (ar ? 'أليكس' : 'Alex');
+    final greetingText = ar ? 'صباح الخير، $firstName' : 'Good Morning, $firstName';
+    final totalGarments = wardrobeState?.stats.totalItems;
+    final studioTiles = data.studioTiles(isArabic: ar);
+    final resolvedTiles = totalGarments == null
+        ? studioTiles
+        : [
+            StudioTile(
+              studioTiles[0].title,
+              ar ? '$totalGarments قطعة مفهرسة' : '$totalGarments garments indexed',
+            ),
+            ...studioTiles.skip(1),
+          ];
+    final todaysPick = wardrobeState?.todaysPick;
+    final dbCurated = wardrobeState?.outfits
+            .where((o) => !o.isTodaysPick)
+            .toList(growable: false) ??
+        const <Outfit>[];
+    final curatedLooks = dbCurated.isNotEmpty
+        ? dbCurated
+            .map((o) => CuratedLook(
+                  o.coverImagePath,
+                  o.matchPct,
+                  o.styleTag,
+                  o.displayTitle(isArabic: ar),
+                  o.displaySubtitle(isArabic: ar),
+                ))
+            .toList(growable: false)
+        : data.curated(isArabic: ar);
     return Scaffold(
       backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.home),
@@ -50,7 +85,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        data.greeting(isArabic: ar),
+                        greetingText,
                         style: l10n.style(AppTextStyles.headlineSerif.copyWith(
                             fontSize: 27, color: c.textPrimary)),
                       ),
@@ -77,7 +112,7 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            _HeroCard(data: data),
+            _HeroCard(data: data, todaysPick: todaysPick),
             const SizedBox(height: 22),
             _SectionHeader(
               title: l10n.tr('Wardrobe Studio', 'استوديو الخزانة'),
@@ -87,7 +122,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            _StudioGrid(tiles: data.studioTiles(isArabic: ar)),
+            _StudioGrid(tiles: resolvedTiles),
             const SizedBox(height: 22),
             _SectionHeader(
               title: l10n.tr('Curated For You', 'مختارات لك'),
@@ -103,7 +138,7 @@ class HomeScreen extends StatelessWidget {
                   .copyWith(fontSize: 12, color: c.textSecondary)),
             ),
             const SizedBox(height: 12),
-            _CuratedRow(looks: data.curated(isArabic: ar)),
+            _CuratedRow(looks: curatedLooks),
             const SizedBox(height: 22),
             _SectionHeader(
               title: l10n.tr('Scheduled Ensembles', 'إطلالات مجدولة'),
@@ -194,15 +229,16 @@ class _BellButton extends StatelessWidget {
 }
 
 class _HeroCard extends StatefulWidget {
-  const _HeroCard({required this.data});
+  const _HeroCard({required this.data, this.todaysPick});
   final MockHomeRepository data;
+  final Outfit? todaysPick;
 
   @override
   State<_HeroCard> createState() => _HeroCardState();
 }
 
 class _HeroCardState extends State<_HeroCard> {
-  bool _saved = false;
+  bool _savedFallback = false;
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +246,8 @@ class _HeroCardState extends State<_HeroCard> {
     final ar = l10n.isArabic;
     final c  = StyliQColors.of(context);
     final data = widget.data;
+    final pick = widget.todaysPick;
+    final saved = pick?.isSaved ?? _savedFallback;
     return Container(
       decoration: BoxDecoration(
         color: c.card,
@@ -265,11 +303,19 @@ class _HeroCardState extends State<_HeroCard> {
                     top: 12,
                     end: 12,
                     child: GestureDetector(
-                      onTap: () {
-                        setState(() => _saved = !_saved);
+                      onTap: () async {
+                        final cubit = maybeReadCubit<WardrobeCubit>(context);
+                        bool nextSaved;
+                        if (cubit != null && pick?.id != null) {
+                          nextSaved = await cubit.toggleOutfitSaved(pick!.id!);
+                        } else {
+                          setState(() => _savedFallback = !_savedFallback);
+                          nextSaved = _savedFallback;
+                        }
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(_saved
+                            content: Text(nextSaved
                                 ? l10n.tr('Look saved to your favorites.', 'تم حفظ الإطلالة في المفضلة.')
                                 : l10n.tr('Removed from favorites.', 'تمت الإزالة من المفضلة.')),
                           ),
@@ -277,11 +323,11 @@ class _HeroCardState extends State<_HeroCard> {
                       },
                       child: CircleAvatar(
                         radius: 16,
-                        backgroundColor: _saved ? c.accentStrong : c.card,
+                        backgroundColor: saved ? c.accentStrong : c.card,
                         child: Icon(
-                          _saved ? Icons.bookmark : Icons.bookmark_border,
+                          saved ? Icons.bookmark : Icons.bookmark_border,
                           size: 16,
-                          color: _saved ? c.onAccent : c.iconPrimary,
+                          color: saved ? c.onAccent : c.iconPrimary,
                         ),
                       ),
                     ),
@@ -601,7 +647,7 @@ class _CuratedRow extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.asset(look.image, fit: BoxFit.cover),
+                          StyliQImage(path: look.image, fit: BoxFit.cover),
                           PositionedDirectional(
                             top: 8,
                             start: 8,

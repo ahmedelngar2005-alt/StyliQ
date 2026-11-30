@@ -1,15 +1,141 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import '../cubit/wardrobe_cubit.dart';
 
 /// AI Clothing Analysis — Figma node 2-7452.
-/// Static mock of the analysis state; values describe the displayed replacement
-/// photo (white cotton tee). Clearly labeled demo simulation, no live AI.
-class AiClothingAnalysisScreen extends StatelessWidget {
-  const AiClothingAnalysisScreen({super.key});
+/// Displays scanned/selected photo, editable garment properties, and persists
+/// the new piece directly into SQLite + local image storage.
+class AiClothingAnalysisScreen extends StatefulWidget {
+  const AiClothingAnalysisScreen({
+    super.key,
+    this.stagedImageBytes,
+    this.manualEntry = false,
+  });
+
+  final Uint8List? stagedImageBytes;
+  final bool manualEntry;
+
+  @override
+  State<AiClothingAnalysisScreen> createState() =>
+      _AiClothingAnalysisScreenState();
+}
+
+class _AiClothingAnalysisScreenState extends State<AiClothingAnalysisScreen> {
+  String _name = 'Ivory Cotton Tee';
+  String _categorySlug = 'tops';
+  final String _itemType = 'Cotton Tee';
+  String _colorName = 'Ivory White';
+  String _secondaryColor = 'Neutral Studio Backdrop';
+  String _pattern = 'Solid Knit';
+  String _material = '100% Organic Cotton';
+  final String _brand = 'Atelier Line';
+  String _size = 'M';
+  String _style = 'Clean Minimalist / Casual';
+  String _season = 'All-Season';
+  String _occasion = 'Weekend Casual, Everyday';
+  bool _saving = false;
+
+  Future<void> _editField({
+    required AppL10n l10n,
+    required String title,
+    required String currentValue,
+    required ValueChanged<String> onChanged,
+  }) async {
+    final controller = TextEditingController(text: currentValue);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: TextField(controller: controller, autofocus: true),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.tr('Cancel', 'إلغاء')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: Text(l10n.tr('Save', 'حفظ')),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result != null && result.isNotEmpty && mounted) {
+      setState(() => onChanged(result));
+    }
+  }
+
+  Future<void> _pickCategory(AppL10n l10n) async {
+    final options = [
+      ('tops', l10n.tr('Tops', 'علوي')),
+      ('outerwear', l10n.tr('Outerwear', 'معاطف')),
+      ('bottoms', l10n.tr('Bottoms', 'سفلي')),
+      ('dresses', l10n.tr('Dresses', 'فساتين')),
+      ('shoes', l10n.tr('Shoes', 'أحذية')),
+      ('bags', l10n.tr('Bags', 'حقائب')),
+      ('accessories', l10n.tr('Accessories', 'إكسسوار')),
+    ];
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(l10n.tr('Select Category', 'اختر الفئة')),
+        children: [
+          for (final (slug, label) in options)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(ctx).pop(slug),
+              child: Text(label),
+            ),
+        ],
+      ),
+    );
+    if (selected != null && mounted) {
+      setState(() => _categorySlug = selected);
+    }
+  }
+
+  Future<void> _saveToWardrobe(AppL10n l10n) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final cubit = maybeReadCubit<WardrobeCubit>(context);
+      if (cubit != null) {
+        await cubit.addItem(
+          name: _name,
+          categorySlug: _categorySlug,
+          itemType: _itemType,
+          colorName: _colorName,
+          brand: _brand,
+          size: _size,
+          material: _material,
+          pattern: _pattern,
+          season: _season,
+          style: _style,
+          occasion: _occasion,
+          imagePath: 'assets/images/wardrobe_blouse.jpg',
+          isAssetImage: widget.stagedImageBytes == null,
+          imageBytes: widget.stagedImageBytes,
+        );
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.tr(
+            'Garment saved to your wardrobe.',
+            'تم حفظ القطعة في خزانتك.',
+          )),
+        ),
+      );
+      Navigator.of(context).maybePop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,8 +211,11 @@ class AiClothingAnalysisScreen extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset('assets/images/wardrobe_blouse.jpg',
-                        fit: BoxFit.cover),
+                    if (widget.stagedImageBytes != null)
+                      Image.memory(widget.stagedImageBytes!, fit: BoxFit.cover)
+                    else
+                      Image.asset('assets/images/wardrobe_blouse.jpg',
+                          fit: BoxFit.cover),
                     // scan crosshair
                     Center(
                       child: Container(
@@ -269,55 +398,130 @@ class AiClothingAnalysisScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _PropertyRow(
+              icon: Icons.label_outline,
+              label: l10n.tr('Garment Name', 'اسم القطعة'),
+              value: _name,
+              confirmed: true,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Garment Name', 'اسم القطعة'),
+                currentValue: _name,
+                onChanged: (v) => _name = v,
+              ),
+            ),
+            _PropertyRow(
               icon: Icons.checkroom,
               label: l10n.tr('Category', 'الفئة'),
-              value: l10n.tr('Tops → Cotton Tee', 'علوي ← تيشيرت قطني'),
+              value: '$_categorySlug → $_itemType',
               confirmed: true,
+              onTap: () => _pickCategory(l10n),
             ),
             _PropertyRow(
               icon: Icons.circle,
               label: l10n.tr('Main Color', 'اللون الرئيسي'),
-              value: l10n.tr('Ivory White (#F7F4EB)', 'أبيض عاجي (#F7F4EB)'),
+              value: _colorName,
               confirmed: true,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Main Color', 'اللون الرئيسي'),
+                currentValue: _colorName,
+                onChanged: (v) => _colorName = v,
+              ),
             ),
             _PropertyRow(
               icon: Icons.brush_outlined,
               label: l10n.tr('Secondary Color', 'اللون الثانوي'),
-              value: l10n.tr('Neutral Studio Backdrop', 'خلفية استوديو محايدة'),
+              value: _secondaryColor,
               confirmed: true,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Secondary Color', 'اللون الثانوي'),
+                currentValue: _secondaryColor,
+                onChanged: (v) => _secondaryColor = v,
+              ),
             ),
             _PropertyRow(
               icon: Icons.texture,
               label: l10n.tr('Pattern', 'النقشة'),
-              value: l10n.tr('Solid Knit', 'حياكة سادة'),
+              value: _pattern,
               confirmed: true,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Pattern', 'النقشة'),
+                currentValue: _pattern,
+                onChanged: (v) => _pattern = v,
+              ),
             ),
             _PropertyRow(
               icon: Icons.settings_suggest_outlined,
               label: l10n.tr('Material', 'الخامة'),
-              value: l10n.tr('100% Organic Cotton', 'قطن عضوي ١٠٠٪'),
+              value: _material,
               confirmed: false,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Material', 'الخامة'),
+                currentValue: _material,
+                onChanged: (v) => _material = v,
+              ),
+            ),
+            _PropertyRow(
+              icon: Icons.straighten,
+              label: l10n.tr('Brand & Size', 'الماركة والمقاس'),
+              value: '$_brand • $_size',
+              confirmed: false,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Size', 'المقاس'),
+                currentValue: _size,
+                onChanged: (v) => _size = v,
+              ),
             ),
             _PropertyRow(
               icon: Icons.home_outlined,
               label: l10n.tr('Style Vibe', 'الطابع الأسلوبي'),
-              value: l10n.tr('Clean Minimalist / Casual', 'بسيط نظيف / كاجوال'),
+              value: _style,
               confirmed: false,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Style Vibe', 'الطابع الأسلوبي'),
+                currentValue: _style,
+                onChanged: (v) => _style = v,
+              ),
             ),
             _PropertyRow(
               icon: Icons.wb_sunny_outlined,
               label: l10n.tr('Seasonality', 'الموسمية'),
-              value: l10n.tr('All-Season Essential', 'أساسي لكل المواسم'),
+              value: _season,
               confirmed: false,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Seasonality', 'الموسمية'),
+                currentValue: _season,
+                onChanged: (v) => _season = v,
+              ),
             ),
             _PropertyRow(
               icon: Icons.calendar_month_outlined,
               label: l10n.tr('Occasions', 'المناسبات'),
-              value: l10n.tr('Weekend Casual, Everyday', 'كاجوال يومي، نهاية الأسبوع'),
+              value: _occasion,
               confirmed: false,
               showDivider: false,
+              onTap: () => _editField(
+                l10n: l10n,
+                title: l10n.tr('Occasions', 'المناسبات'),
+                currentValue: _occasion,
+                onChanged: (v) => _occasion = v,
+              ),
             ),
             const SizedBox(height: 16),
+            PillButton(
+              label: _saving
+                  ? l10n.tr('Saving…', 'جارٍ الحفظ…')
+                  : l10n.tr('Save to Wardrobe', 'حفظ في الخزانة'),
+              showArrow: true,
+              onPressed: _saving ? null : () => _saveToWardrobe(l10n),
+            ),
+            const SizedBox(height: 10),
             SizedBox(
               height: 50,
               child: OutlinedButton.icon(
@@ -392,6 +596,7 @@ class _PropertyRow extends StatelessWidget {
     required this.value,
     required this.confirmed,
     this.showDivider = true,
+    this.onTap,
   });
 
   final IconData icon;
@@ -399,6 +604,7 @@ class _PropertyRow extends StatelessWidget {
   final String value;
   final bool confirmed;
   final bool showDivider;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -406,9 +612,11 @@ class _PropertyRow extends StatelessWidget {
     final c    = StyliQColors.of(context);
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Row(
             children: [
               CircleAvatar(
                 radius: 16,
@@ -464,6 +672,7 @@ class _PropertyRow extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
         if (showDivider) Divider(height: 1, color: c.border),
       ],

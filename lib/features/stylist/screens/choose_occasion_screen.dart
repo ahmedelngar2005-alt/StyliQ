@@ -3,6 +3,7 @@ import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
+import 'package:styliq/features/profile/cubit/profile_cubit.dart';
 import 'package:styliq/features/stylist/screens/ai_stylist_screen.dart';
 import 'package:styliq/features/stylist/screens/outfit_preferences_screen.dart';
 
@@ -14,7 +15,32 @@ class ChooseOccasionScreen extends StatefulWidget {
 }
 
 class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
+  static const _occasionKeys = [
+    'Work & Executive',
+    'University & Campus',
+    'Job Interview',
+    'Casual Outing',
+    'Romantic Date',
+    'Party & Soirée',
+    'Travel & Transit',
+    'Athletic & Club',
+    'Special Cultural Event',
+    'Black Tie Gala',
+    'Intimate Soirée',
+  ];
+
   int _selected = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final saved =
+        maybeReadCubit<ProfileCubit>(context)?.state.styleProfile.selectedOccasion;
+    if (saved != null) {
+      final idx = _occasionKeys.indexOf(saved);
+      if (idx >= 0) _selected = idx;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +198,17 @@ class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
               children: [
                 for (var i = 0; i < cards.length; i++)
                   GestureDetector(
-                    onTap: () => setState(() => _selected = i),
+                    onTap: () {
+                      setState(() => _selected = i);
+                      final cubit = maybeReadCubit<ProfileCubit>(context);
+                      if (cubit != null) {
+                        cubit.saveStyleProfile(
+                          cubit.state.styleProfile.copyWith(
+                            selectedOccasion: _occasionKeys[i],
+                          ),
+                        );
+                      }
+                    },
                     child: _OccasionCard(
                       icon: cards[i].$1,
                       title: cards[i].$2,

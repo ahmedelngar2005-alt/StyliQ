@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
+import '../../../core/widgets/styliq_image.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../home/screens/home_screen.dart' show StyliQBottomNav, StyliQTab;
 import '../../stylist/screens/choose_occasion_screen.dart';
+import '../cubit/wardrobe_cubit.dart';
 import '../data/mock_wardrobe_data.dart';
+import '../models/clothing_item.dart';
 import 'camera_permission_screen.dart';
 import 'clothing_details_screen.dart';
 import 'outerwear_category_screen.dart';
@@ -25,10 +28,10 @@ class MyWardrobeScreen extends StatefulWidget {
 }
 
 class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
-  String _activeFilter = 'all';
-  final Set<String> _favorites = {};
+  String _fallbackFilter = 'all';
+  final Set<String> _fallbackFavorites = {};
   bool _showSearch = false;
-  String _query = '';
+  String _fallbackQuery = '';
 
   @override
   Widget build(BuildContext context) {
@@ -36,22 +39,69 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
     final c         = StyliQColors.of(context);
     final ar        = l10n.isArabic;
     final data      = widget.repository;
-    final filters   = data.filters(isArabic: ar);
-    final allPieces = data.pieces(isArabic: ar);
-    final filteredPieces = allPieces.where((p) {
-      final matchesCategory = switch (_activeFilter) {
-        'outerwear' => p.category == 'OUTERWEAR',
-        'tops'      => p.category == 'TOPS',
-        'bags'      => p.category == 'BAGS',
-        _           => true,
-      };
-      final q = _query.trim().toLowerCase();
-      final matchesQuery = q.isEmpty ||
-          p.name.toLowerCase().contains(q) ||
-          p.colorLabel.toLowerCase().contains(q) ||
-          p.trait.toLowerCase().contains(q);
-      return matchesCategory && matchesQuery;
-    }).toList();
+    final cubit     = maybeWatchCubit<WardrobeCubit>(context);
+    final useCubit  = cubit != null;
+
+    final activeFilter = useCubit ? cubit.state.activeCategorySlug : _fallbackFilter;
+    final query        = useCubit ? cubit.state.searchQuery : _fallbackQuery;
+
+    final List<(String key, String label, int count)> filters;
+    final int archivedCount;
+    final Map<String, int> inventoryStats;
+    final List<_WardrobeCardEntry> entries;
+
+    if (useCubit) {
+      final st = cubit.state;
+      archivedCount = st.stats.totalItems;
+      inventoryStats = ar
+          ? {
+              'علوي': st.stats.countFor('tops'),
+              'سفلي': st.stats.countFor('bottoms'),
+              'أحذية': st.stats.countFor('shoes'),
+              'إكسسوار': st.stats.countFor('accessories') + st.stats.countFor('bags'),
+            }
+          : {
+              'Tops': st.stats.countFor('tops'),
+              'Bottoms': st.stats.countFor('bottoms'),
+              'Shoes': st.stats.countFor('shoes'),
+              'Accs': st.stats.countFor('accessories') + st.stats.countFor('bags'),
+            };
+      filters = [
+        ('all', l10n.tr('All', 'الكل'), st.stats.totalItems),
+        ('outerwear', l10n.tr('Outerwear', 'معاطف'), st.stats.countFor('outerwear')),
+        ('tops', l10n.tr('Tops', 'علوي'), st.stats.countFor('tops')),
+        ('bottoms', l10n.tr('Bottoms', 'سفلي'), st.stats.countFor('bottoms')),
+        ('bags', l10n.tr('Bags', 'حقائب'), st.stats.countFor('bags')),
+      ];
+      entries = st.filteredItems
+          .map((item) => _WardrobeCardEntry.fromItem(item, isArabic: ar))
+          .toList(growable: false);
+    } else {
+      filters = data.filters(isArabic: ar);
+      archivedCount = data.archived;
+      inventoryStats = data.stats(isArabic: ar);
+      final allPieces = data.pieces(isArabic: ar);
+      entries = allPieces
+          .where((p) {
+            final matchesCategory = switch (_fallbackFilter) {
+              'outerwear' => p.category == 'OUTERWEAR',
+              'tops'      => p.category == 'TOPS',
+              'bags'      => p.category == 'BAGS',
+              _           => true,
+            };
+            final q = query.trim().toLowerCase();
+            final matchesQuery = q.isEmpty ||
+                p.name.toLowerCase().contains(q) ||
+                p.colorLabel.toLowerCase().contains(q) ||
+                p.trait.toLowerCase().contains(q);
+            return matchesCategory && matchesQuery;
+          })
+          .map((p) => _WardrobeCardEntry.fromMock(
+                p,
+                isFav: _fallbackFavorites.contains(p.image),
+              ))
+          .toList(growable: false);
+    }
 
     return Scaffold(
       backgroundColor: c.background,
@@ -73,10 +123,17 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                 ),
                 _IconBtn(
                   icon: _showSearch ? Icons.close : Icons.search,
-                  onTap: () => setState(() {
-                    _showSearch = !_showSearch;
-                    if (!_showSearch) _query = '';
-                  }),
+                  onTap: () {
+                    setState(() {
+                      _showSearch = !_showSearch;
+                      if (!_showSearch) {
+                        _fallbackQuery = '';
+                      }
+                    });
+                    if (!_showSearch && useCubit) {
+                      cubit.setSearchQuery('');
+                    }
+                  },
                 ),
                 const SizedBox(width: 8),
                 _IconBtn(
@@ -105,7 +162,13 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
             if (_showSearch) ...[
               const SizedBox(height: 10),
               TextField(
-                onChanged: (v) => setState(() => _query = v),
+                onChanged: (v) {
+                  if (useCubit) {
+                    cubit.setSearchQuery(v);
+                  } else {
+                    setState(() => _fallbackQuery = v);
+                  }
+                },
                 style: l10n.style(
                     AppTextStyles.bodyStrong.copyWith(color: c.textPrimary)),
                 decoration: InputDecoration(
@@ -154,7 +217,7 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
             ),
             const SizedBox(height: 14),
             _InventoryCard(
-                archived: data.archived, stats: data.stats(isArabic: ar)),
+                archived: archivedCount, stats: inventoryStats),
             const SizedBox(height: 14),
             SizedBox(
               height: 34,
@@ -164,10 +227,14 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, i) {
                   final (key, label, count) = filters[i];
-                  final active = _activeFilter == key;
+                  final active = activeFilter == key;
                   return GestureDetector(
                     onTap: () {
-                      setState(() => _activeFilter = key);
+                      if (useCubit) {
+                        cubit.setCategoryFilter(key);
+                      } else {
+                        setState(() => _fallbackFilter = key);
+                      }
                       if (key == 'outerwear') {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -225,7 +292,7 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            if (filteredPieces.isEmpty)
+            if (entries.isEmpty)
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -256,20 +323,27 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                 crossAxisSpacing: 12,
                 childAspectRatio: 0.62,
                 children: [
-                  for (final p in filteredPieces)
+                  for (final entry in entries)
                     GestureDetector(
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
-                            builder: (_) => const ClothingDetailsScreen()),
+                            builder: (_) =>
+                                ClothingDetailsScreen(itemId: entry.itemId)),
                       ),
                       child: _PieceCard(
-                        piece: p,
-                        isFav: _favorites.contains(p.image),
-                        onToggleFav: () => setState(() {
-                          _favorites.contains(p.image)
-                              ? _favorites.remove(p.image)
-                              : _favorites.add(p.image);
-                        }),
+                        piece: entry.piece,
+                        isFav: entry.isFav,
+                        onToggleFav: () {
+                          if (useCubit && entry.itemId != null) {
+                            cubit.toggleFavorite(entry.itemId!);
+                          } else {
+                            setState(() {
+                              _fallbackFavorites.contains(entry.piece.image)
+                                  ? _fallbackFavorites.remove(entry.piece.image)
+                                  : _fallbackFavorites.add(entry.piece.image);
+                            });
+                          }
+                        },
                       ),
                     ),
                 ],
@@ -335,6 +409,49 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _WardrobeCardEntry {
+  const _WardrobeCardEntry({
+    required this.itemId,
+    required this.piece,
+    required this.isFav,
+  });
+
+  final int? itemId;
+  final WardrobePiece piece;
+  final bool isFav;
+
+  factory _WardrobeCardEntry.fromItem(
+    ClothingItem item, {
+    required bool isArabic,
+  }) {
+    return _WardrobeCardEntry(
+      itemId: item.id,
+      isFav: item.isFavorite,
+      piece: WardrobePiece(
+        image: item.imagePath,
+        colorLabel: item.displayColor(isArabic: isArabic),
+        category: item.categorySlug.toUpperCase(),
+        name: item.displayName(isArabic: isArabic),
+        trait: item.displayMaterial(isArabic: isArabic).isEmpty
+            ? item.style
+            : item.displayMaterial(isArabic: isArabic),
+        outfits: item.wearCount,
+      ),
+    );
+  }
+
+  factory _WardrobeCardEntry.fromMock(
+    WardrobePiece piece, {
+    required bool isFav,
+  }) {
+    return _WardrobeCardEntry(
+      itemId: null,
+      piece: piece,
+      isFav: isFav,
     );
   }
 }
@@ -485,7 +602,7 @@ class _PieceCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(piece.image, fit: BoxFit.cover),
+                  StyliQImage(path: piece.image, fit: BoxFit.cover),
                   PositionedDirectional(
                     top: 8,
                     end: 8,

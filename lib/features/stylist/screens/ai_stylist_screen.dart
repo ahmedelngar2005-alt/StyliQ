@@ -4,7 +4,9 @@ import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/home/screens/home_screen.dart';
+import 'package:styliq/features/profile/cubit/profile_cubit.dart';
 import 'package:styliq/features/stylist/screens/choose_occasion_screen.dart';
+import 'package:styliq/features/wardrobe/cubit/wardrobe_cubit.dart';
 import 'package:styliq/features/wardrobe/screens/clothing_details_screen.dart';
 
 class AiStylistScreen extends StatelessWidget {
@@ -14,6 +16,14 @@ class AiStylistScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
+    final profile = maybeWatchCubit<ProfileCubit>(context)?.state.profile;
+    final styleProfile =
+        maybeWatchCubit<ProfileCubit>(context)?.state.styleProfile;
+    final wardrobeState = maybeWatchCubit<WardrobeCubit>(context)?.state;
+    final firstName =
+        profile?.firstName ?? l10n.tr('Alex', 'أليكس');
+    final totalItems = wardrobeState?.stats.totalItems ?? 148;
+    final occasion = styleProfile?.selectedOccasion ?? 'Casual Elegance';
     return Scaffold(
       backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.stylist),
@@ -53,7 +63,7 @@ class AiStylistScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              l10n.tr('Good morning, Alex', 'صباح الخير، أليكس'),
+              l10n.tr('Good morning, $firstName', 'صباح الخير، $firstName'),
               style: l10n.style(
                   AppTextStyles.displayMedium.copyWith(color: c.textPrimary)),
             ),
@@ -67,7 +77,7 @@ class AiStylistScreen extends StatelessWidget {
                       text: l10n.tr('Your curated wardrobe has ',
                           'تضم خزانتك المختارة ')),
                   TextSpan(
-                    text: l10n.tr('148 items', '١٤٨ قطعة'),
+                    text: l10n.tr('$totalItems items', '$totalItems قطعة'),
                     style: l10n.style(AppTextStyles.bodyStrong
                         .copyWith(color: c.textPrimary)),
                   ),
@@ -393,10 +403,36 @@ class AiStylistScreen extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               GestureDetector(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                      builder: (_) => const ChooseOccasionScreen()),
-                ),
+                onTap: () async {
+                  final cubit = maybeReadCubit<WardrobeCubit>(context);
+                  if (cubit != null) {
+                    await cubit.createAndSaveOutfit(
+                      title: 'Cashmere Overcoat & Silk Edit',
+                      titleAr: 'معطف كشمير وتنسيق حريري',
+                      subtitle: occasion,
+                      subtitleAr: occasion,
+                      occasion: occasion,
+                      styleTag: occasion.toUpperCase(),
+                      palette: const ['Camel', 'Ivory', 'Charcoal'],
+                      matchPct: 98,
+                      coverImagePath: 'assets/images/wardrobe_coat.jpg',
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.tr(
+                          'Outfit saved to your lookbook.',
+                          'تم حفظ الإطلالة في المحفوظات.',
+                        )),
+                      ),
+                    );
+                  } else {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const ChooseOccasionScreen()),
+                    );
+                  }
+                },
                 child: Container(
                   height: 50,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -406,10 +442,11 @@ class AiStylistScreen extends StatelessWidget {
                     border: Border.all(color: c.border),
                   ),
                   child: Row(children: [
-                    Icon(Icons.swap_horiz, size: 16, color: c.textPrimary),
+                    Icon(Icons.bookmark_add_outlined,
+                        size: 16, color: c.textPrimary),
                     const SizedBox(width: 6),
                     Text(
-                      l10n.tr('Swap Item', 'تبديل قطعة'),
+                      l10n.tr('Save Look', 'حفظ الإطلالة'),
                       style: l10n.style(AppTextStyles.label
                           .copyWith(fontSize: 12, color: c.textPrimary)),
                     ),

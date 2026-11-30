@@ -3,6 +3,7 @@ import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
+import 'package:styliq/features/wardrobe/cubit/wardrobe_cubit.dart';
 
 class WardrobeFilterScreen extends StatefulWidget {
   const WardrobeFilterScreen({super.key});
@@ -25,6 +26,35 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
   Set<String> _fabrics = {'Virgin Wool'};
   String _archetype = 'Quiet Luxury';
   String _sort = 'Newest Archived';
+
+  @override
+  void initState() {
+    super.initState();
+    final criteria = maybeReadCubit<WardrobeCubit>(context)?.state.filterCriteria;
+    if (criteria != null) {
+      _category = criteria.categorySlug == 'all'
+          ? 'All'
+          : criteria.categorySlug[0].toUpperCase() +
+              criteria.categorySlug.substring(1);
+      if (criteria.colors.isNotEmpty) {
+        _colors = Set.of(criteria.colors);
+      }
+      if (criteria.season.isNotEmpty) {
+        _season = criteria.season;
+      }
+      if (criteria.materials.isNotEmpty) {
+        _fabrics = Set.of(criteria.materials);
+      }
+      if (criteria.styleArchetype.isNotEmpty) {
+        _archetype = criteria.styleArchetype;
+      }
+      _sort = switch (criteria.sortBy) {
+        'most_worn' => 'Most Styled Outfits',
+        'least_worn' => 'Least Worn (Circulation)',
+        _ => 'Newest Archived',
+      };
+    }
+  }
 
   void _resetAll() => setState(() {
         _params = List.of(_defaults);
@@ -364,9 +394,29 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
               ),
             const SizedBox(height: 20),
             PillButton(
-              label: l10n.tr('Show 14 Filtered Pieces', 'عرض ١٤ قطعة مطابقة'),
+              label: l10n.tr('Show Filtered Pieces', 'عرض القطع المطابقة'),
               showArrow: true,
-              onPressed: () => Navigator.of(context).maybePop(_params),
+              onPressed: () async {
+                final nav = Navigator.of(context);
+                final cubit = maybeReadCubit<WardrobeCubit>(context);
+                if (cubit != null) {
+                  await cubit.applyFilterCriteria(
+                    WardrobeFilterCriteria(
+                      categorySlug: _category.toLowerCase(),
+                      colors: _colors,
+                      season: _season,
+                      materials: _fabrics,
+                      styleArchetype: _archetype,
+                      sortBy: switch (_sort) {
+                        'Most Styled Outfits' => 'most_worn',
+                        'Least Worn (Circulation)' => 'least_worn',
+                        _ => 'recent',
+                      },
+                    ),
+                  );
+                }
+                nav.maybePop(_params);
+              },
             ),
             const SizedBox(height: 14),
             Center(

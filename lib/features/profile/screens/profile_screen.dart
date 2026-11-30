@@ -6,13 +6,16 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/theme/theme_cubit.dart';
+import '../../../core/widgets/styliq_image.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../home/screens/home_screen.dart' show StyliQBottomNav, StyliQTab;
 import '../../notifications/screens/notifications_screen.dart';
 import '../../settings/screens/appearance_settings_screen.dart';
 import '../../settings/screens/main_settings_screen.dart';
+import '../../wardrobe/cubit/wardrobe_cubit.dart';
 import '../../wardrobe/screens/empty_favorites_screen.dart';
 import '../../wardrobe/screens/my_wardrobe_screen.dart';
+import '../cubit/profile_cubit.dart';
 import 'edit_profile_screen.dart';
 import 'language_selection_screen.dart';
 import 'my_style_profile_screen.dart';
@@ -35,9 +38,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n    = AppL10n.of(context);
-    final c       = StyliQColors.of(context);
-    final themeId = context.watch<ThemeCubit>().state;
+    final l10n         = AppL10n.of(context);
+    final c            = StyliQColors.of(context);
+    final themeId      = context.watch<ThemeCubit>().state;
+    final profileState = maybeWatchCubit<ProfileCubit>(context)?.state;
+    final wardrobeState = maybeWatchCubit<WardrobeCubit>(context)?.state;
+    final profile      = profileState?.profile;
+    final styleProfile = profileState?.styleProfile;
+    final userName     = profile?.name ?? MockProfile.name;
+    final userEmail    = profile?.email ?? MockProfile.email;
+    final avatarPath   = profile?.avatarPath;
+    final totalPieces  = wardrobeState?.stats.totalItems ?? 4;
+    final savedCount   = (wardrobeState?.stats.savedOutfitsCount ?? 0) +
+        (wardrobeState?.stats.favoriteItemsCount ?? 0);
+    final wearRatio    = totalPieces > 0
+        ? '${((wardrobeState?.items.where((i) => i.wearCount > 0).length ?? totalPieces) * 100 / totalPieces).round()}%'
+        : '0%';
+    final preferredStyles = styleProfile?.preferredStyles ??
+        const ['Minimal Classic', 'Parisian Chic', 'Warm Tailoring'];
     final themeChip = switch (themeId) {
       StyliQThemeId.minimalBeige => l10n.tr('Minimal Beige', 'بيج هادئ'),
       StyliQThemeId.classicDark  => l10n.tr('Classic Dark', 'كلاسيكي داكن'),
@@ -83,10 +101,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Stack(
                     children: [
-                      CircleAvatar(
+                      StyliQAvatar(
+                        avatarPath: avatarPath,
                         radius: 42,
-                        backgroundColor: c.surface,
-                        backgroundImage: const AssetImage('assets/images/avatar.jpg'),
                       ),
                       PositionedDirectional(
                         end: 0,
@@ -114,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          MockProfile.name,
+                          userName,
                           style: l10n.style(AppTextStyles.headlineSerif
                               .copyWith(fontSize: 21, color: c.textPrimary)),
                           overflow: TextOverflow.ellipsis,
@@ -126,7 +143,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    MockProfile.email,
+                    userEmail,
                     style: AppTextStyles.body
                         .copyWith(fontSize: 12, color: c.textSecondary),
                   ),
@@ -182,25 +199,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Expanded(
                   child: _StatCard(
-                    value: '142',
+                    value: '$totalPieces',
                     label: l10n.tr('Wardrobe Pieces', 'قطع الخزانة'),
                     dest: 'wardrobe',
-                    sub: l10n.tr('+8 this season', '+٨ هذا الموسم'),
+                    sub: l10n.tr('Local SQLite Vault', 'محفوظة محلياً'),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _StatCard(
-                    value: '38',
+                    value: '$savedCount',
                     label: l10n.tr('Saved Outfits', 'إطلالات محفوظة'),
                     dest: 'saved',
-                    sub: l10n.tr('4 capsules', '٤ كبسولات'),
+                    sub: l10n.tr('Saved looks & favs', 'إطلالات ومفضلات'),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _StatCard(
-                    value: '96%',
+                    value: wearRatio,
                     label: l10n.tr('Wear Ratio', 'معدل الارتداء'),
                     dest: '',
                     sub: l10n.tr('Optimal rotation', 'تدوير مثالي'),
@@ -256,9 +273,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _DnaChip(l10n.tr('Minimal Classic', 'كلاسيكي بسيط')),
-                      _DnaChip(l10n.tr('Parisian Chic', 'أناقة باريسية')),
-                      _DnaChip(l10n.tr('Warm Tailoring', 'تفصيل دافئ')),
+                      for (final style in preferredStyles)
+                        _DnaChip(_localizeStyleLabel(l10n, style)),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -428,6 +444,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
+
+String _localizeStyleLabel(AppL10n l10n, String key) => switch (key) {
+      'Casual' => l10n.tr('Casual', 'كاجوال'),
+      'Minimal' => l10n.tr('Minimal', 'بسيط'),
+      'Classic' => l10n.tr('Classic', 'كلاسيكي'),
+      'Elegant' => l10n.tr('Elegant', 'أنيق'),
+      'Formal' => l10n.tr('Formal', 'رسمي'),
+      'Sporty' => l10n.tr('Sporty', 'رياضي'),
+      'Streetwear' => l10n.tr('Streetwear', 'ستريت وير'),
+      'Avant-Garde' => l10n.tr('Avant-Garde', 'طليعي'),
+      _ => key,
+    };
 
 class _StatCard extends StatelessWidget {
   const _StatCard({

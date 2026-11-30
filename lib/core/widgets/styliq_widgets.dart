@@ -1,9 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../features/profile/cubit/profile_cubit.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/styliq_colors.dart';
 import '../locale/app_strings.dart';
 import '../locale/locale_cubit.dart';
+import 'styliq_image.dart';
+
+/// Safely watches [T] if provided in the widget tree, returning null otherwise.
+T? maybeWatchCubit<T extends StateStreamableSource<Object?>>(
+    BuildContext context) {
+  try {
+    return context.watch<T>();
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Safely reads [T] if provided in the widget tree, returning null otherwise.
+T? maybeReadCubit<T extends StateStreamableSource<Object?>>(
+    BuildContext context) {
+  try {
+    return context.read<T>();
+  } catch (_) {
+    return null;
+  }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // All shared widgets read colours from [StyliQColors.of(context)] so they
@@ -434,13 +456,9 @@ class _ArchImageContent extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          asset,
+        StyliQImage(
+          path: asset,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, _) => Container(
-            color: c.surface,
-            child: Center(child: Icon(Icons.checkroom, color: c.accent, size: 30)),
-          ),
         ),
         if (label != null)
           Align(
@@ -477,13 +495,13 @@ class AvatarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = StyliQColors.of(context);
+    final avatarPath =
+        maybeWatchCubit<ProfileCubit>(context)?.state.profile.avatarPath;
     return GestureDetector(
       onTap: () => _goToProfile(context),
-      child: CircleAvatar(
+      child: StyliQAvatar(
+        avatarPath: avatarPath,
         radius: radius,
-        backgroundColor: c.surface,
-        backgroundImage: const AssetImage('assets/images/avatar.jpg'),
       ),
     );
   }

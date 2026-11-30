@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/preferences_repository.dart';
+
 // ── Storage keys ────────────────────────────────────────────────────────────
 const _kThemeId  = 'styliq_theme_id';
 const _kDarkMode = 'styliq_dark_mode';
@@ -18,11 +20,13 @@ enum StyliQThemeId {
 }
 
 /// Manages the active theme selection across the 3 approved themes
-/// and persists it via [SharedPreferences].
+/// and persists it via [SharedPreferences] and optional [PreferencesRepository] (SQLite).
 class ThemeCubit extends Cubit<StyliQThemeId> {
-  ThemeCubit(this._prefs) : super(_load(_prefs));
+  ThemeCubit(this._prefs, {this._prefsRepo, StyliQThemeId? initialTheme})
+      : super(initialTheme ?? _load(_prefs));
 
   final SharedPreferences _prefs;
+  final PreferencesRepository? _prefsRepo;
 
   // ── Mutations ───────────────────────────────────────────────────────────
   void setThemeId(StyliQThemeId id) {
@@ -46,6 +50,12 @@ class ThemeCubit extends Cubit<StyliQThemeId> {
       };
 
   // ── Persistence ─────────────────────────────────────────────────────────
+  static StyliQThemeId parseThemeId(String? idStr) {
+    if (idStr == 'classicDark') return StyliQThemeId.classicDark;
+    if (idStr == 'cutePink')    return StyliQThemeId.cutePink;
+    return StyliQThemeId.minimalBeige;
+  }
+
   static StyliQThemeId _load(SharedPreferences p) {
     final idStr = p.getString(_kThemeId);
     if (idStr == 'classicDark') return StyliQThemeId.classicDark;
@@ -62,5 +72,6 @@ class ThemeCubit extends Cubit<StyliQThemeId> {
     _prefs.setString(_kThemeId, id.name);
     _prefs.remove(_kDarkMode);
     _prefs.remove('styliq_system_mode');
+    _prefsRepo?.setString(PreferencesRepository.keyThemeId, id.name);
   }
 }
