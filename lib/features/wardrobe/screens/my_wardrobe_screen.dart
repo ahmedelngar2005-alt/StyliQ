@@ -206,12 +206,24 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(Icons.explore_outlined, size: 14, color: c.accentStrong),
-                const SizedBox(width: 4),
-                Text(
-                  data.cataloged(isArabic: ar),
-                  style: l10n.style(AppTextStyles.label
-                      .copyWith(fontSize: 11, color: c.textPrimary)),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.explore_outlined,
+                          size: 14, color: c.accentStrong),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          data.cataloged(isArabic: ar),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: l10n.style(AppTextStyles.label
+                              .copyWith(fontSize: 11, color: c.textPrimary)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -321,7 +333,8 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 0.62,
+                childAspectRatio:
+                    MediaQuery.sizeOf(context).width < 360 ? 0.56 : 0.62,
                 children: [
                   for (final entry in entries)
                     GestureDetector(
@@ -502,11 +515,15 @@ class _InventoryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                l10n.tr('COLLECTION INVENTORY', 'جرد المجموعة'),
-                style: l10n.caps.copyWith(color: c.accentStrong),
+              Expanded(
+                child: Text(
+                  l10n.tr('COLLECTION INVENTORY', 'جرد المجموعة'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.caps.copyWith(color: c.accentStrong),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Icon(Icons.inventory_2_outlined,
                   size: 16, color: c.accentStrong),
             ],
@@ -621,25 +638,33 @@ class _PieceCard extends StatelessWidget {
                   ),
                   PositionedDirectional(
                     start: 8,
+                    end: 8,
                     bottom: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: c.card.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.circle, size: 6, color: c.accentStrong),
-                          const SizedBox(width: 4),
-                          Text(
-                            piece.colorLabel,
-                            style: l10n.style(AppTextStyles.label
-                                .copyWith(fontSize: 9, color: c.textPrimary)),
-                          ),
-                        ],
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: c.card.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.circle, size: 6, color: c.accentStrong),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                piece.colorLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: l10n.style(AppTextStyles.label
+                                    .copyWith(fontSize: 9, color: c.textPrimary)),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

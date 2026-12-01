@@ -118,25 +118,34 @@ class GuestModeScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ArchImage(
-                  asset: 'assets/images/guest_beige.jpg',
-                  width: 96,
-                  height: 128,
-                  label: l10n.tr('Marigold Tracksuit', 'طقم ماريجولد'),
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 96 / 128,
+                    child: ArchImage(
+                      asset: 'assets/images/guest_beige.jpg',
+                      label: l10n.tr('Marigold Tracksuit', 'طقم ماريجولد'),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 10),
-                ArchImage(
-                  asset: 'assets/images/guest_drapes.jpg',
-                  width: 96,
-                  height: 128,
-                  label: l10n.tr('Pink Wool Coat', 'معطف صوف وردي'),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 96 / 128,
+                    child: ArchImage(
+                      asset: 'assets/images/guest_drapes.jpg',
+                      label: l10n.tr('Pink Wool Coat', 'معطف صوف وردي'),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 10),
-                ArchImage(
-                  asset: 'assets/images/guest_noir.jpg',
-                  width: 96,
-                  height: 128,
-                  label: l10n.tr('Red Tee & Jacket', 'جاكيت أسود وقميص'),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 96 / 128,
+                    child: ArchImage(
+                      asset: 'assets/images/guest_noir.jpg',
+                      label: l10n.tr('Red Tee & Jacket', 'جاكيت أسود وقميص'),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -194,8 +203,9 @@ class GuestModeScreen extends StatelessWidget {
                   Navigator.of(context).pushNamed('/create-account'),
             ),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   l10n.tr('Log In to Sync Data ', 'سجّل الدخول لمزامنة بياناتك '),

@@ -40,7 +40,11 @@ class LanguageSelectionScreen extends StatelessWidget {
                         size: 18, color: c.textPrimary),
                   ),
                 ),
-                const Expanded(child: Center(child: StyliQLogo(size: 20))),
+                const Expanded(
+                    child: Center(
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: StyliQLogo(size: 20)))),
                 GestureDetector(
                   onTap: () => Navigator.of(context).maybePop(),
                   child: Container(
@@ -72,9 +76,13 @@ class LanguageSelectionScreen extends StatelessWidget {
                       Icon(Icons.auto_awesome,
                           size: 13, color: c.accentStrong),
                       const SizedBox(width: 6),
-                      Text(
-                        l10n.tr('LOCALE PREFERENCES', 'تفضيلات اللغة'),
-                        style: l10n.caps.copyWith(color: c.chipText),
+                      Flexible(
+                        child: Text(
+                          l10n.tr('LOCALE PREFERENCES', 'تفضيلات اللغة'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: l10n.caps.copyWith(color: c.chipText),
+                        ),
                       ),
                     ],
                   ),
@@ -180,10 +188,14 @@ class LanguageSelectionScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      l10n.tr('Save & Continue', 'حفظ ومتابعة'),
-                      style: l10n.style(
-                          AppTextStyles.button.copyWith(color: c.onAccent)),
+                    Flexible(
+                      child: Text(
+                        l10n.tr('Save & Continue', 'حفظ ومتابعة'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(
+                            AppTextStyles.button.copyWith(color: c.onAccent)),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Icon(Icons.arrow_forward, size: 16, color: c.onAccent),

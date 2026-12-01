@@ -196,9 +196,13 @@ class _AiClothingAnalysisScreenState extends State<AiClothingAnalysisScreen> {
               children: [
                 Icon(Icons.circle, size: 7, color: c.accentStrong),
                 const SizedBox(width: 5),
-                Text(
-                  l10n.tr('AI VISION ATELIER', 'رؤية أتيليه الذكاء'),
-                  style: l10n.caps.copyWith(color: c.accentStrong),
+                Flexible(
+                  child: Text(
+                    l10n.tr('AI VISION ATELIER', 'رؤية أتيليه الذكاء'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.caps.copyWith(color: c.accentStrong),
+                  ),
                 ),
               ],
             ),
@@ -207,7 +211,8 @@ class _AiClothingAnalysisScreenState extends State<AiClothingAnalysisScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: SizedBox(
-                height: 300,
+                height: (MediaQuery.sizeOf(context).width * 0.72)
+                    .clamp(220.0, 310.0),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -233,65 +238,73 @@ class _AiClothingAnalysisScreenState extends State<AiClothingAnalysisScreen> {
                             size: 20, color: c.white),
                       ),
                     ),
-                    Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _ScanTag(lines: [
-                              l10n.tr('FABRIC_DETECT:', 'كشف_القماش:'),
-                              '99.2%',
-                            ]),
-                            const SizedBox(width: 8),
-                            _ScanTag(lines: [
-                              l10n.tr('COLOR_CHROMA:', 'درجة_اللون:'),
-                              l10n.tr('EXACT', 'دقيق'),
-                            ]),
-                          ],
-                        ),
+                    PositionedDirectional(
+                      top: 12,
+                      start: 12,
+                      end: 12,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          _ScanTag(lines: [
+                            l10n.tr('FABRIC_DETECT:', 'كشف_القماش:'),
+                            '99.2%',
+                          ]),
+                          _ScanTag(lines: [
+                            l10n.tr('COLOR_CHROMA:', 'درجة_اللون:'),
+                            l10n.tr('EXACT', 'دقيق'),
+                          ]),
+                        ],
                       ),
                     ),
-                    Align(
-                      alignment: AlignmentDirectional.bottomStart,
-                      child: Container(
-                        margin: const EdgeInsets.all(12),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: c.accentStrong,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.circle, size: 6, color: c.onAccent),
-                            const SizedBox(width: 5),
-                            Text(
-                              'WEAVE_SCAN // ISO-940',
-                              style: AppTextStyles.caps
-                                  .copyWith(fontSize: 9.5, color: c.onAccent),
+                    PositionedDirectional(
+                      bottom: 12,
+                      start: 12,
+                      end: 12,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: c.accentStrong,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.circle, size: 6, color: c.onAccent),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      'WEAVE_SCAN // ISO-940',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.caps.copyWith(
+                                          fontSize: 9.5, color: c.onAccent),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.bottomEnd,
-                      child: Container(
-                        margin: const EdgeInsets.all(12),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: c.card.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          '3000 DPI',
-                          style: AppTextStyles.label
-                              .copyWith(fontSize: 11, color: c.textPrimary),
-                        ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: c.card.withValues(alpha: 0.92),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              '3000 DPI',
+                              style: AppTextStyles.label.copyWith(
+                                  fontSize: 11, color: c.textPrimary),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -643,6 +656,7 @@ class _PropertyRow extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 9, vertical: 4),

@@ -34,22 +34,31 @@ class AiStylistScreen extends StatelessWidget {
             Row(children: [
               const _LogoMark(),
               const SizedBox(width: 10),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  'StyliQ',
-                  style: AppTextStyles.bodyStrong.copyWith(color: c.textPrimary),
-                ),
-                Text(
-                  l10n.tr('ATELIER DIGITAL', 'الأتيليه الرقمي'),
-                  style: l10n.style(TextStyle(
-                    fontFamily: AppTextStyles.sans,
-                    fontSize: 8,
-                    letterSpacing: 2,
-                    color: c.textSecondary,
-                  )),
-                ),
-              ]),
-              const Spacer(),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'StyliQ',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodyStrong
+                            .copyWith(color: c.textPrimary),
+                      ),
+                      Text(
+                        l10n.tr('ATELIER DIGITAL', 'الأتيليه الرقمي'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(TextStyle(
+                          fontFamily: AppTextStyles.sans,
+                          fontSize: 8,
+                          letterSpacing: 2,
+                          color: c.textSecondary,
+                        )),
+                      ),
+                    ]),
+              ),
+              const SizedBox(width: 8),
               const LanguageToggle(compact: true),
               const SizedBox(width: 8),
               const AvatarButton(radius: 16),
@@ -197,10 +206,14 @@ class AiStylistScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      l10n.tr('Formula Engine v3.4', 'محرك التنسيق v3.4'),
-                      style: l10n.style(AppTextStyles.body
-                          .copyWith(fontSize: 10, color: c.textSecondary)),
+                    Flexible(
+                      child: Text(
+                        l10n.tr('Formula Engine v3.4', 'محرك التنسيق v3.4'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(AppTextStyles.body
+                            .copyWith(fontSize: 10, color: c.textSecondary)),
+                      ),
                     ),
                   ]),
                   const SizedBox(height: 12),
@@ -239,11 +252,15 @@ class AiStylistScreen extends StatelessWidget {
                                 Icon(Icons.auto_awesome,
                                     size: 16, color: c.onAccent),
                                 const SizedBox(width: 8),
-                                Text(
-                                  l10n.tr('Start Styling →', 'ابدأ التنسيق ←'),
-                                  style: l10n.style(AppTextStyles.button
-                                      .copyWith(
-                                          color: c.onAccent, fontSize: 14)),
+                                Flexible(
+                                  child: Text(
+                                    l10n.tr('Start Styling →', 'ابدأ التنسيق ←'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: l10n.style(AppTextStyles.button
+                                        .copyWith(
+                                            color: c.onAccent, fontSize: 14)),
+                                  ),
                                 ),
                               ],
                             ),
@@ -282,10 +299,14 @@ class AiStylistScreen extends StatelessWidget {
                       Icon(Icons.auto_awesome,
                           size: 11, color: c.accentStrong),
                       const SizedBox(width: 4),
-                      Text(
-                        l10n.tr('ATELIER MASTERPIECE', 'تحفة الأتيليه'),
-                        style: l10n.caps
-                            .copyWith(fontSize: 9, color: c.accentStrong),
+                      Flexible(
+                        child: Text(
+                          l10n.tr('ATELIER MASTERPIECE', 'تحفة الأتيليه'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: l10n.caps
+                              .copyWith(fontSize: 9, color: c.accentStrong),
+                        ),
                       ),
                     ]),
                     const SizedBox(height: 4),
@@ -313,14 +334,22 @@ class AiStylistScreen extends StatelessWidget {
                   PositionedDirectional(
                     top: 10,
                     start: 10,
-                    child: _PhotoPill(
-                        l10n.tr('98% Wardrobe Harmony', 'توافق ٩٨٪ مع الخزانة')),
+                    end: 10,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _PhotoPill(
+                          l10n.tr('98% Wardrobe Harmony', 'توافق ٩٨٪ مع الخزانة')),
+                    ),
                   ),
                   PositionedDirectional(
                     bottom: 10,
                     start: 10,
-                    child:
-                        _PhotoPill(l10n.tr('Cashmere Overcoat', 'معطف كشمير')),
+                    end: 10,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child:
+                          _PhotoPill(l10n.tr('Cashmere Overcoat', 'معطف كشمير')),
+                    ),
                   ),
                 ]),
               ),
@@ -435,20 +464,22 @@ class AiStylistScreen extends StatelessWidget {
                 },
                 child: Container(
                   height: 50,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: c.card,
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(color: c.border),
                   ),
-                  child: Row(children: [
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.bookmark_add_outlined,
                         size: 16, color: c.textPrimary),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     Text(
                       l10n.tr('Save Look', 'حفظ الإطلالة'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: l10n.style(AppTextStyles.label
-                          .copyWith(fontSize: 12, color: c.textPrimary)),
+                          .copyWith(fontSize: 11.5, color: c.textPrimary)),
                     ),
                   ]),
                 ),
@@ -456,12 +487,16 @@ class AiStylistScreen extends StatelessWidget {
             ]),
             const SizedBox(height: 20),
             Row(children: [
-              Text(
-                l10n.tr('Styling Occasion', 'مناسبة التنسيق'),
-                style: l10n.style(
-                    AppTextStyles.headlineSerif.copyWith(color: c.textPrimary)),
+              Expanded(
+                child: Text(
+                  l10n.tr('Styling Occasion', 'مناسبة التنسيق'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.style(
+                      AppTextStyles.headlineSerif.copyWith(color: c.textPrimary)),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 l10n.tr('5 Presets', '٥ قوالب'),
                 style:
@@ -519,24 +554,32 @@ class AiStylistScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Row(children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  l10n.tr('Recently Generated', 'المُنشأة مؤخراً'),
-                  style: l10n.style(AppTextStyles.headlineSerif
-                      .copyWith(color: c.textPrimary)),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.tr('Archived algorithmic combinations',
-                      'تنسيقات ذكية مؤرشفة'),
-                  style: l10n.style(TextStyle(
-                    fontFamily: AppTextStyles.sans,
-                    fontSize: 11,
-                    color: c.textSecondary,
-                  )),
-                ),
-              ]),
-              const Spacer(),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.tr('Recently Generated', 'المُنشأة مؤخراً'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(AppTextStyles.headlineSerif
+                            .copyWith(color: c.textPrimary)),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.tr('Archived algorithmic combinations',
+                            'تنسيقات ذكية مؤرشفة'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(TextStyle(
+                          fontFamily: AppTextStyles.sans,
+                          fontSize: 11,
+                          color: c.textSecondary,
+                        )),
+                      ),
+                    ]),
+              ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
@@ -654,6 +697,8 @@ class _PhotoPill extends StatelessWidget {
       ),
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: l10n.caps.copyWith(fontSize: 8, color: c.textPrimary),
       ),
     );
@@ -783,16 +828,27 @@ class _GeneratedCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Row(children: [
-                  Text(
-                    meta,
-                    style: l10n.style(AppTextStyles.body
-                        .copyWith(fontSize: 11, color: c.textSecondary)),
+                  Flexible(
+                    child: Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.style(AppTextStyles.body
+                          .copyWith(fontSize: 11, color: c.textSecondary)),
+                    ),
                   ),
-                  const Spacer(),
-                  Text(
-                    fit,
-                    style: l10n.style(AppTextStyles.label
-                        .copyWith(fontSize: 11, color: c.accentStrong)),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        fit,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(AppTextStyles.label
+                            .copyWith(fontSize: 11, color: c.accentStrong)),
+                      ),
+                    ),
                   ),
                 ]),
               ],

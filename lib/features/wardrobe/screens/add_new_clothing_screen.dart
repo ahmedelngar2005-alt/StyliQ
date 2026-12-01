@@ -96,9 +96,13 @@ class _AddNewClothingScreenState extends State<AddNewClothingScreen> {
               children: [
                 Icon(Icons.circle, size: 7, color: c.accentStrong),
                 const SizedBox(width: 5),
-                Text(
-                  l10n.tr('DIGITAL WARDROBE INTAKE', 'إدخال الخزانة الرقمية'),
-                  style: l10n.caps.copyWith(color: c.accentStrong),
+                Flexible(
+                  child: Text(
+                    l10n.tr('DIGITAL WARDROBE INTAKE', 'إدخال الخزانة الرقمية'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.caps.copyWith(color: c.accentStrong),
+                  ),
                 ),
               ],
             ),
@@ -151,13 +155,18 @@ class _AddNewClothingScreenState extends State<AddNewClothingScreen> {
             const SizedBox(height: 16),
             Row(
               children: [
-                Text(
-                  l10n.tr('STAGED DRAFT', 'المسودة الجاهزة'),
-                  style: l10n.caps.copyWith(color: c.accentStrong),
+                Flexible(
+                  child: Text(
+                    l10n.tr('STAGED DRAFT', 'المسودة الجاهزة'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.caps.copyWith(color: c.accentStrong),
+                  ),
                 ),
                 const SizedBox(width: 5),
                 Icon(Icons.circle, size: 6, color: c.accentStrong),
                 const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   l10n.tr('1 item buffered', 'قطعة واحدة جاهزة'),
                   style: l10n.style(AppTextStyles.label
@@ -177,7 +186,8 @@ class _AddNewClothingScreenState extends State<AddNewClothingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    height: 210,
+                    height: (MediaQuery.sizeOf(context).width * 0.54)
+                        .clamp(180.0, 240.0),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -357,11 +367,15 @@ class _AddNewClothingScreenState extends State<AddNewClothingScreen> {
                   children: [
                     Icon(Icons.auto_awesome, size: 16, color: c.onAccent),
                     const SizedBox(width: 8),
-                    Text(
-                      l10n.tr('Analyze Garment with AI',
-                          'تحليل القطعة بالذكاء الاصطناعي'),
-                      style: l10n.style(
-                          AppTextStyles.button.copyWith(color: c.onAccent)),
+                    Flexible(
+                      child: Text(
+                        l10n.tr('Analyze Garment with AI',
+                            'تحليل القطعة بالذكاء الاصطناعي'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(
+                            AppTextStyles.button.copyWith(color: c.onAccent)),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Icon(Icons.arrow_forward, size: 16, color: c.onAccent),

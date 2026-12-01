@@ -459,7 +459,8 @@ class _ClothingDetailsScreenState extends State<ClothingDetailsScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: SizedBox(
-                height: 340,
+                height: (MediaQuery.sizeOf(context).height * 0.38)
+                    .clamp(240.0, 340.0),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -487,11 +488,15 @@ class _ClothingDetailsScreenState extends State<ClothingDetailsScreen> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Text(
-                  categoryLabel,
-                  style: l10n.caps.copyWith(color: c.accentStrong),
+                Expanded(
+                  child: Text(
+                    categoryLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.caps.copyWith(color: c.accentStrong),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -686,9 +691,14 @@ class _ClothingDetailsScreenState extends State<ClothingDetailsScreen> {
                       Icon(Icons.dry_cleaning,
                           size: 16, color: c.accentStrong),
                       const SizedBox(width: 6),
-                      Text(
-                        l10n.tr('GARMENT CARE & NOTES', 'العناية بالقطعة والملاحظات'),
-                        style: l10n.caps.copyWith(color: c.accentStrong),
+                      Expanded(
+                        child: Text(
+                          l10n.tr('GARMENT CARE & NOTES',
+                              'العناية بالقطعة والملاحظات'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: l10n.caps.copyWith(color: c.accentStrong),
+                        ),
                       ),
                     ],
                   ),
@@ -706,12 +716,16 @@ class _ClothingDetailsScreenState extends State<ClothingDetailsScreen> {
               children: [
                 Icon(Icons.dry_cleaning, size: 16, color: c.textPrimary),
                 const SizedBox(width: 6),
-                Text(
-                  l10n.tr('Styling Synergy', 'تناغم التنسيق'),
-                  style: l10n.style(AppTextStyles.headlineSerif
-                      .copyWith(fontSize: 19, color: c.textPrimary)),
+                Expanded(
+                  child: Text(
+                    l10n.tr('Styling Synergy', 'تناغم التنسيق'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.style(AppTextStyles.headlineSerif
+                        .copyWith(fontSize: 19, color: c.textPrimary)),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -761,6 +775,8 @@ class _ClothingDetailsScreenState extends State<ClothingDetailsScreen> {
                 icon: Icon(Icons.edit_note, color: c.onAccent),
                 label: Text(
                   l10n.tr('Edit Garment Details', 'تعديل تفاصيل القطعة'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: l10n.style(
                       AppTextStyles.button.copyWith(color: c.onAccent)),
                 ),

@@ -73,6 +73,8 @@ class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
                   child: Center(
                     child: Text(
                       l10n.tr('Choose Occasion', 'اختر المناسبة'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: l10n.style(AppTextStyles.bodyStrong
                           .copyWith(color: c.textPrimary)),
                     ),
@@ -146,10 +148,14 @@ class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
                         Icon(Icons.auto_awesome,
                             size: 11, color: c.accentStrong),
                         const SizedBox(width: 4),
-                        Text(
-                          l10n.tr('ATELIER MOODBOARD', 'لوحة إلهام الأتيليه'),
-                          style: l10n.caps
-                              .copyWith(fontSize: 9, color: c.accentStrong),
+                        Flexible(
+                          child: Text(
+                            l10n.tr('ATELIER MOODBOARD', 'لوحة إلهام الأتيليه'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: l10n.caps
+                                .copyWith(fontSize: 9, color: c.accentStrong),
+                          ),
                         ),
                       ]),
                       const SizedBox(height: 3),
@@ -194,7 +200,8 @@ class _ChooseOccasionScreenState extends State<ChooseOccasionScreen> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 0.94,
+              childAspectRatio:
+                  MediaQuery.sizeOf(context).width < 360 ? 0.80 : 0.94,
               children: [
                 for (var i = 0; i < cards.length; i++)
                   GestureDetector(

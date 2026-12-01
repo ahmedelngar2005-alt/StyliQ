@@ -69,9 +69,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 children: [
                   Icon(Icons.lock_outline, size: 12, color: c.accentStrong),
                   const SizedBox(width: 6),
-                  Text(
-                    l10n.tr('STYLIQ VAULT ACCESS', 'دخول خزنة StyliQ'),
-                    style: l10n.caps.copyWith(color: c.accentStrong),
+                  Flexible(
+                    child: Text(
+                      l10n.tr('STYLIQ VAULT ACCESS', 'دخول خزنة StyliQ'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.caps.copyWith(color: c.accentStrong),
+                    ),
                   ),
                 ],
               ),
@@ -214,8 +218,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   l10n.tr('Remember your password? ', 'تذكّرت كلمة المرور؟ '),

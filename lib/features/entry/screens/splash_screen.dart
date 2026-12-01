@@ -61,7 +61,7 @@ class SplashScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Flexible(
+                Expanded(
                   child: _SplashCard(
                     asset: 'assets/images/splash_cashmere.jpg',
                     tag: l10n.tr('CAPSULE AI', 'كبسولة ذكية'),
@@ -70,7 +70,7 @@ class SplashScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 16),
-                Flexible(
+                Expanded(
                   child: _SplashCard(
                     asset: 'assets/images/splash_silk.jpg',
                     tag: l10n.tr('CHROMA MOOD', 'تناغم الألوان'),
@@ -139,19 +139,36 @@ class _SplashCard extends StatelessWidget {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
     return Column(children: [
-      Stack(children: [
-        ArchImage(asset: asset, width: 132, height: 150),
-        PositionedDirectional(
-          start: 8, bottom: 8,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-                color: c.accentStrong, borderRadius: BorderRadius.circular(12)),
-            child: Text(tag,
-                style: l10n.caps.copyWith(color: c.onAccent, fontSize: 8)),
-          ),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 168),
+        child: AspectRatio(
+          aspectRatio: 132 / 150,
+          child: Stack(children: [
+            ArchImage(asset: asset),
+            PositionedDirectional(
+              start: 8,
+              bottom: 8,
+              end: 8,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                      color: c.accentStrong,
+                      borderRadius: BorderRadius.circular(12)),
+                  child: Text(
+                    tag,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.caps.copyWith(color: c.onAccent, fontSize: 8),
+                  ),
+                ),
+              ),
+            ),
+          ]),
         ),
-      ]),
+      ),
       const SizedBox(height: 8),
       Text(title,
           maxLines: 1,

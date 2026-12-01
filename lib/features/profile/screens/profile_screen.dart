@@ -161,10 +161,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Icon(Icons.diamond_outlined,
                             size: 13, color: c.chipText),
                         const SizedBox(width: 5),
-                        Text(
-                          l10n.tr('ATELIER SALON MEMBER', 'عضو صالون الأتيليه'),
-                          style: l10n.caps
-                              .copyWith(fontSize: 9.5, color: c.chipText),
+                        Flexible(
+                          child: Text(
+                            l10n.tr(
+                                'ATELIER SALON MEMBER', 'عضو صالون الأتيليه'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: l10n.caps
+                                .copyWith(fontSize: 9.5, color: c.chipText),
+                          ),
                         ),
                       ],
                     ),
@@ -342,12 +347,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Text(
-                  l10n.tr('ATELIER PREFERENCES', 'تفضيلات الأتيليه'),
-                  style: l10n.caps
-                      .copyWith(fontSize: 9.5, color: c.accentStrong),
+                Expanded(
+                  child: Text(
+                    l10n.tr('ATELIER PREFERENCES', 'تفضيلات الأتيليه'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.caps
+                        .copyWith(fontSize: 9.5, color: c.accentStrong),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   l10n.tr('v2.4 Editorial', 'الإصدار ٢.٤'),
                   style: l10n.style(AppTextStyles.label
@@ -645,17 +654,23 @@ class _PrefRow extends StatelessWidget {
                   ),
                 ),
                 if (trailingChip != null) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: c.chipBg,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      trailingChip!,
-                      style: l10n.style(AppTextStyles.label
-                          .copyWith(fontSize: 9.5, color: c.chipText)),
+                  Flexible(
+                    flex: 0,
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 110),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: c.chipBg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        trailingChip!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(AppTextStyles.label
+                            .copyWith(fontSize: 9.5, color: c.chipText)),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),

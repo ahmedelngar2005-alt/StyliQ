@@ -166,14 +166,16 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
             ),
             const SizedBox(height: 16),
             Row(children: [
-              ChipPill(
-                label: l10n.tr('CURATION ENGINE', 'محرك الانتقاء'),
-                icon: Icons.tune,
+              Flexible(
+                child: ChipPill(
+                  label: l10n.tr('CURATION ENGINE', 'محرك الانتقاء'),
+                  icon: Icons.tune,
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: _resetAll,
-                child: Row(children: [
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.restart_alt, size: 14, color: c.accentStrong),
                   const SizedBox(width: 4),
                   Text(
@@ -201,11 +203,15 @@ class _WardrobeFilterScreenState extends State<WardrobeFilterScreen> {
             ),
             const SizedBox(height: 16),
             Row(children: [
-              Text(
-                l10n.tr('ACTIVE PARAMETERS', 'المعايير النشطة'),
-                style: l10n.caps.copyWith(color: c.accentStrong),
+              Expanded(
+                child: Text(
+                  l10n.tr('ACTIVE PARAMETERS', 'المعايير النشطة'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.caps.copyWith(color: c.accentStrong),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -448,17 +454,26 @@ class _SectionHead extends StatelessWidget {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
     return Row(children: [
-      Text(
-        title,
-        style: l10n.style(AppTextStyles.bodyStrong
-            .copyWith(fontSize: 16, color: c.textPrimary)),
-      ),
-      const Spacer(),
-      if (trailing != null)
-        Text(
-          trailing!,
-          style: l10n.caps.copyWith(fontSize: 9, color: c.textSecondary),
+      Expanded(
+        child: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: l10n.style(AppTextStyles.bodyStrong
+              .copyWith(fontSize: 16, color: c.textPrimary)),
         ),
+      ),
+      if (trailing != null) ...[
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            trailing!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: l10n.caps.copyWith(fontSize: 9, color: c.textSecondary),
+          ),
+        ),
+      ],
     ]);
   }
 }
@@ -507,7 +522,7 @@ class _SelectChip extends StatelessWidget {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: selected ? c.accentStrong : c.card,
         borderRadius: BorderRadius.circular(18),
@@ -516,8 +531,10 @@ class _SelectChip extends StatelessWidget {
       child: Text(
         label,
         textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
         style: l10n.style(AppTextStyles.label.copyWith(
-          fontSize: 12,
+          fontSize: 11.5,
           color: selected ? c.onAccent : c.textPrimary,
         )),
       ),

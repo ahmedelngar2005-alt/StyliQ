@@ -248,10 +248,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   children: [
                     Icon(Icons.auto_awesome, size: 12, color: c.accentStrong),
                     const SizedBox(width: 5),
-                    Text(
-                      l10n.tr('Change Atelier Portrait', 'تغيير صورة الأتيليه'),
-                      style: l10n.style(AppTextStyles.label
-                          .copyWith(fontSize: 11.5, color: c.textPrimary)),
+                    Flexible(
+                      child: Text(
+                        l10n.tr('Change Atelier Portrait', 'تغيير صورة الأتيليه'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(AppTextStyles.label
+                            .copyWith(fontSize: 11.5, color: c.textPrimary)),
+                      ),
                     ),
                   ],
                 ),
@@ -286,12 +290,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Text(
-                  l10n.tr('STYLING & TAILORING BIAS', 'تفضيل التنسيق والقصّة'),
-                  style:
-                      l10n.caps.copyWith(fontSize: 10, color: c.accentStrong),
+                Expanded(
+                  child: Text(
+                    l10n.tr('STYLING & TAILORING BIAS', 'تفضيل التنسيق والقصّة'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        l10n.caps.copyWith(fontSize: 10, color: c.accentStrong),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Icon(Icons.auto_awesome, size: 13, color: c.accentStrong),
               ],
             ),
@@ -462,10 +470,14 @@ class _FieldBlock extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(label,
-                style: l10n.caps
-                    .copyWith(fontSize: 10, color: c.accentStrong)),
-            const Spacer(),
+            Expanded(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.caps
+                      .copyWith(fontSize: 10, color: c.accentStrong)),
+            ),
+            const SizedBox(width: 8),
             if (verified)
               Row(
                 mainAxisSize: MainAxisSize.min,

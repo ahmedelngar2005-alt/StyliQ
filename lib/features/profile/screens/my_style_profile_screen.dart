@@ -134,9 +134,13 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
               children: [
                 Icon(Icons.auto_awesome, size: 13, color: c.accentStrong),
                 const SizedBox(width: 5),
-                Text(
-                  l10n.tr('ATELIER PERSONALIZATION', 'تخصيص الأتيليه'),
-                  style: l10n.caps.copyWith(color: c.accentStrong),
+                Flexible(
+                  child: Text(
+                    l10n.tr('ATELIER PERSONALIZATION', 'تخصيص الأتيليه'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.caps.copyWith(color: c.accentStrong),
+                  ),
                 ),
               ],
             ),
@@ -152,12 +156,16 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
             const SizedBox(height: 16),
             Row(
               children: [
-                Text(
-                  l10n.tr('Preferred Styles', 'الأنماط المفضلة'),
-                  style: l10n.style(AppTextStyles.bodyStrong
-                      .copyWith(fontSize: 15, color: c.textPrimary)),
+                Expanded(
+                  child: Text(
+                    l10n.tr('Preferred Styles', 'الأنماط المفضلة'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: l10n.style(AppTextStyles.bodyStrong
+                        .copyWith(fontSize: 15, color: c.textPrimary)),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -408,7 +416,8 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
               child: SizedBox(
-                height: 300,
+                height: (MediaQuery.sizeOf(context).width * 0.78)
+                    .clamp(220.0, 320.0),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -471,11 +480,15 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
                           children: [
                             Icon(Icons.circle, size: 6, color: c.onAccent),
                             const SizedBox(width: 5),
-                            Text(
-                              l10n.tr('MOODBOARD REFERENCE',
-                                  'مرجع لوحة الإلهام'),
-                              style: l10n.caps.copyWith(
-                                  fontSize: 9, color: c.onAccent),
+                            Flexible(
+                              child: Text(
+                                l10n.tr('MOODBOARD REFERENCE',
+                                    'مرجع لوحة الإلهام'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: l10n.caps.copyWith(
+                                    fontSize: 9, color: c.onAccent),
+                              ),
                             ),
                           ],
                         ),
@@ -518,22 +531,33 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
               children: [
                 Icon(Icons.auto_awesome, size: 13, color: c.accentStrong),
                 const SizedBox(width: 5),
-                Text(
-                  l10n.tr(
-                    '${14 + customMoodboard.length} visual references',
-                    '${14 + customMoodboard.length} مرجعاً بصرياً',
-                  ),
-                  style: l10n.style(AppTextStyles.label
-                      .copyWith(fontSize: 11, color: c.textSecondary)),
-                ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () => _uploadInspirationPhoto(l10n),
+                Flexible(
                   child: Text(
-                    l10n.tr('+ Upload New Inspiration Photo',
-                        '+ رفع صورة إلهام جديدة'),
+                    l10n.tr(
+                      '${14 + customMoodboard.length} visual references',
+                      '${14 + customMoodboard.length} مرجعاً بصرياً',
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: l10n.style(AppTextStyles.label
-                        .copyWith(fontSize: 11.5, color: c.accentStrong)),
+                        .copyWith(fontSize: 11, color: c.textSecondary)),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: GestureDetector(
+                      onTap: () => _uploadInspirationPhoto(l10n),
+                      child: Text(
+                        l10n.tr('+ Upload New Inspiration Photo',
+                            '+ رفع صورة إلهام جديدة'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.style(AppTextStyles.label
+                            .copyWith(fontSize: 11.5, color: c.accentStrong)),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -568,12 +592,16 @@ class _StylePill extends StatelessWidget {
             Icon(Icons.check, size: 13, color: c.onAccent),
             const SizedBox(width: 5),
           ],
-          Text(
-            label,
-            style: l10n.style(AppTextStyles.label.copyWith(
-              fontSize: 12,
-              color: selected ? c.onAccent : c.textPrimary,
-            )),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: l10n.style(AppTextStyles.label.copyWith(
+                fontSize: 12,
+                color: selected ? c.onAccent : c.textPrimary,
+              )),
+            ),
           ),
         ],
       ),
@@ -671,10 +699,14 @@ class _CategoryChip extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: c.accentStrong),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: l10n.style(AppTextStyles.label
-                .copyWith(fontSize: 11.5, color: c.textPrimary)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: l10n.style(AppTextStyles.label
+                  .copyWith(fontSize: 11.5, color: c.textPrimary)),
+            ),
           ),
         ],
       ),

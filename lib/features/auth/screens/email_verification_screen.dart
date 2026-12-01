@@ -156,42 +156,51 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(6, (i) {
                   final filled = _digits[i].text.isNotEmpty;
-                  return Container(
-                    width: 48,
-                    height: 58,
-                    margin: EdgeInsets.only(right: i < 5 ? 8 : 0),
-                    decoration: BoxDecoration(
-                      color: filled ? c.surface : c.card,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: filled ? c.accentStrong : c.border,
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: i < 5 ? 6 : 0),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 48),
+                        child: AspectRatio(
+                          aspectRatio: 48 / 58,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: filled ? c.surface : c.card,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: filled ? c.accentStrong : c.border,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: TextField(
+                              controller: _digits[i],
+                              focusNode: _focus[i],
+                              textAlign: TextAlign.center,
+                              maxLength: 1,
+                              keyboardType: TextInputType.number,
+                              style: AppTextStyles.headlineSerif
+                                  .copyWith(color: c.textPrimary),
+                              decoration: const InputDecoration(
+                                counterText: '',
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                              onChanged: (v) {
+                                setState(() {});
+                                if (v.isNotEmpty && i < 5) {
+                                  _focus[i + 1].requestFocus();
+                                }
+                                if (v.isEmpty && i > 0) {
+                                  _focus[i - 1].requestFocus();
+                                }
+                              },
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: TextField(
-                      controller: _digits[i],
-                      focusNode: _focus[i],
-                      textAlign: TextAlign.center,
-                      maxLength: 1,
-                      keyboardType: TextInputType.number,
-                      style: AppTextStyles.headlineSerif
-                          .copyWith(color: c.textPrimary),
-                      decoration: const InputDecoration(
-                        counterText: '',
-                        filled: false,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                      onChanged: (v) {
-                        setState(() {});
-                        if (v.isNotEmpty && i < 5) {
-                          _focus[i + 1].requestFocus();
-                        }
-                        if (v.isEmpty && i > 0) {
-                          _focus[i - 1].requestFocus();
-                        }
-                      },
                     ),
                   );
                 }),
@@ -217,8 +226,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               ],
             ),
             const SizedBox(height: 18),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Icon(Icons.schedule, size: 14, color: c.iconSecondary),
                 const SizedBox(width: 6),
@@ -268,22 +278,20 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   l10n.tr('Need assistance? ', 'هل تحتاج مساعدة؟ '),
                   style: l10n.style(
                       AppTextStyles.body.copyWith(color: c.textSecondary)),
                 ),
-                Flexible(
-                  child: Text(
-                    l10n.tr('Contact StyliQ Concierge',
-                        'تواصل مع كونسيرج StyliQ'),
-                    style: l10n.style(
-                        AppTextStyles.label.copyWith(color: c.accentStrong)),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                Text(
+                  l10n.tr('Contact StyliQ Concierge',
+                      'تواصل مع كونسيرج StyliQ'),
+                  style: l10n.style(
+                      AppTextStyles.label.copyWith(color: c.accentStrong)),
                 ),
                 const SizedBox(width: 4),
                 Icon(Icons.headset_mic_outlined,
@@ -295,6 +303,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               child: Text(
                 l10n.tr('HAUTE COUTURE AI  •  MAISON DE STYLISME',
                     'أزياء ذكية رفيعة • دار تنسيق StyliQ'),
+                textAlign: TextAlign.center,
                 style: l10n.style(TextStyle(
                   fontFamily: AppTextStyles.sans,
                   fontSize: 10,

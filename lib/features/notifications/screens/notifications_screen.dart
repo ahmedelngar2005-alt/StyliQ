@@ -342,12 +342,18 @@ class _NotificationCard extends StatelessWidget {
             child: Icon(icon, size: 16, color: c.accentStrong),
           ),
           const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(color: c.chipBg, borderRadius: BorderRadius.circular(10)),
-            child: Text(tag, style: l10n.style(AppTextStyles.label.copyWith(
-                fontSize: 10, color: c.chipText))),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(color: c.chipBg, borderRadius: BorderRadius.circular(10)),
+              child: Text(tag,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.style(AppTextStyles.label.copyWith(
+                      fontSize: 10, color: c.chipText))),
+            ),
           ),
+          const SizedBox(width: 8),
           const Spacer(),
           if (unread) ...[
             Icon(Icons.circle, size: 7, color: c.accentStrong),
@@ -397,12 +403,12 @@ class _LookPreview extends StatelessWidget {
           onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ClothingDetailsScreen())),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(color: c.accentStrong, borderRadius: BorderRadius.circular(16)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(l10n.tr('View Look', 'عرض الإطلالة'),
                   style: l10n.style(AppTextStyles.label.copyWith(
-                      fontSize: 11, color: c.onAccent))),
+                      fontSize: 10.5, color: c.onAccent))),
               const SizedBox(width: 4),
               Icon(Icons.arrow_forward, size: 11, color: c.onAccent),
             ]),
@@ -427,8 +433,11 @@ class _WeatherStrip extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(child: Text(
             l10n.tr('14°C · Rain shower at 4 PM', '١٤°م · زخات مطر الساعة ٤ عصراً'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: l10n.style(AppTextStyles.label.copyWith(
                 fontSize: 11.5, color: c.textPrimary)))),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ChooseOccasionScreen())),
@@ -458,13 +467,19 @@ class _WardrobeStrip extends StatelessWidget {
         ClipRRect(borderRadius: BorderRadius.circular(8),
             child: Image.asset('assets/images/wardrobe_pants.jpg',
                 width: 30, height: 30, fit: BoxFit.cover)),
-        const Spacer(),
-        GestureDetector(
-          onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const MyWardrobeScreen())),
-          child: Text(l10n.tr('Check Wardrobe', 'فحص الخزانة'),
-              style: l10n.style(AppTextStyles.label.copyWith(
-                  fontSize: 11.5, color: c.textPrimary))),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MyWardrobeScreen())),
+              child: Text(l10n.tr('Check Wardrobe', 'فحص الخزانة'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.style(AppTextStyles.label.copyWith(
+                      fontSize: 11.5, color: c.textPrimary))),
+            ),
+          ),
         ),
       ]),
     );
@@ -485,8 +500,11 @@ class _TaggedStrip extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(child: Text(
             l10n.tr('Synced to Capsule Fall', 'متزامن مع كبسولة الخريف'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: l10n.style(AppTextStyles.label.copyWith(
                 fontSize: 11.5, color: c.textPrimary)))),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const MyWardrobeScreen())),

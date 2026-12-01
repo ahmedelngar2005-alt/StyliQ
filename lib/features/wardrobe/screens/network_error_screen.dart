@@ -250,11 +250,15 @@ class _NetworkErrorScreenState extends State<NetworkErrorScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    l10n.tr('Paris Atelier Neural Node',
-                        'عقدة أتيليه باريس الذكية'),
-                    style: l10n.caps
-                        .copyWith(fontSize: 9, color: c.accentStrong),
+                  Flexible(
+                    child: Text(
+                      l10n.tr('Paris Atelier Neural Node',
+                          'عقدة أتيليه باريس الذكية'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.caps
+                          .copyWith(fontSize: 9, color: c.accentStrong),
+                    ),
                   ),
                 ]),
                 const SizedBox(height: 4),

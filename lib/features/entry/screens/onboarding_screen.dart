@@ -63,127 +63,154 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       backgroundColor: c.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            children: [
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 48,
-                child: Stack(
-                  alignment: Alignment.center,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final pageHeight =
+                (constraints.maxHeight * 0.43).clamp(270.0, 400.0);
+            return SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: StyliQLogo(),
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const LanguageToggle(compact: true),
-                          const SizedBox(width: 10),
-                          GestureDetector(
-                            onTap: () => Navigator.of(context)
-                                .pushReplacementNamed('/auth-welcome'),
-                            child: Text(
-                              l10n.tr('Skip', 'تخطي'),
-                              style: l10n.style(AppTextStyles.link
-                                  .copyWith(color: c.textPrimary)),
-                            ),
+                    Column(
+                      children: [
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 48,
+                          child: Row(
+                            children: [
+                              const Flexible(child: StyliQLogo()),
+                              const SizedBox(width: 8),
+                              const LanguageToggle(compact: true),
+                              const SizedBox(width: 10),
+                              GestureDetector(
+                                onTap: () => Navigator.of(context)
+                                    .pushReplacementNamed('/auth-welcome'),
+                                child: Text(
+                                  l10n.tr('Skip', 'تخطي'),
+                                  style: l10n.style(AppTextStyles.link
+                                      .copyWith(color: c.textPrimary)),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  ...List.generate(
-                    3,
-                    (i) => Expanded(
-                      child: Container(
-                        height: 4,
-                        margin: EdgeInsetsDirectional.only(end: i < 2 ? 6 : 0),
-                        decoration: BoxDecoration(
-                          color: i <= _page ? c.accentStrong : c.border,
-                          borderRadius: BorderRadius.circular(2),
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: Row(
+                                children: List.generate(
+                                  3,
+                                  (i) => Expanded(
+                                    child: Container(
+                                      height: 4,
+                                      margin: EdgeInsetsDirectional.only(
+                                          end: i < 2 ? 6 : 0),
+                                      decoration: BoxDecoration(
+                                        color: i <= _page
+                                            ? c.accentStrong
+                                            : c.border,
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              flex: 4,
+                              child: Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: Text(
+                                  step.stepLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: l10n.caps.copyWith(
+                                      color: c.textSecondary, fontSize: 10),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          height: pageHeight,
+                          child: PageView(
+                            controller: _controller,
+                            onPageChanged: (i) => setState(() => _page = i),
+                            children: const [
+                              _WardrobeCollage(),
+                              _StylistCollage(),
+                              _LookbookCollage(),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Text(
-                    step.stepLabel,
-                    style: l10n.caps
-                        .copyWith(color: c.textSecondary, fontSize: 10),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: PageView(
-                  controller: _controller,
-                  onPageChanged: (i) => setState(() => _page = i),
-                  children: const [
-                    _WardrobeCollage(),
-                    _StylistCollage(),
-                    _LookbookCollage(),
+                    Column(
+                      children: [
+                        const SizedBox(height: 14),
+                        Center(child: ChipPill(label: step.chip)),
+                        const SizedBox(height: 12),
+                        Text(
+                          step.heading,
+                          textAlign: TextAlign.center,
+                          style: l10n.style(AppTextStyles.displayMedium
+                              .copyWith(color: c.textPrimary)),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          step.body,
+                          textAlign: TextAlign.center,
+                          style: l10n.style(AppTextStyles.body
+                              .copyWith(color: c.textSecondary)),
+                        ),
+                        const SizedBox(height: 16),
+                        PillButton(
+                          label: step.cta,
+                          showArrow: true,
+                          onPressed: () {
+                            if (_page < 2) {
+                              _controller.nextPage(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeOut,
+                              );
+                            } else {
+                              Navigator.of(context)
+                                  .pushReplacementNamed('/auth-welcome');
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context)
+                              .pushReplacementNamed('/auth-welcome'),
+                          child: Text(
+                            _page == 0
+                                ? l10n.tr('Skip Setup for Now',
+                                    'تخطي الإعداد الآن')
+                                : (_page == 2
+                                    ? l10n.tr('Browse Curated Aesthetics ↗',
+                                        'تصفح الإطلالات المختارة ↖')
+                                    : l10n.tr('Skip', 'تخطي')),
+                            textAlign: TextAlign.center,
+                            style: l10n.style(AppTextStyles.body
+                                .copyWith(color: c.textSecondary)),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
-              Center(child: ChipPill(label: step.chip)),
-              const SizedBox(height: 14),
-              Text(
-                step.heading,
-                textAlign: TextAlign.center,
-                style: l10n.style(AppTextStyles.displayMedium
-                    .copyWith(color: c.textPrimary)),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                step.body,
-                textAlign: TextAlign.center,
-                style: l10n.style(
-                    AppTextStyles.body.copyWith(color: c.textSecondary)),
-              ),
-              const SizedBox(height: 18),
-              PillButton(
-                label: step.cta,
-                showArrow: true,
-                onPressed: () {
-                  if (_page < 2) {
-                    _controller.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOut,
-                    );
-                  } else {
-                    Navigator.of(context).pushReplacementNamed('/auth-welcome');
-                  }
-                },
-              ),
-              const SizedBox(height: 14),
-              GestureDetector(
-                onTap: () => Navigator.of(context)
-                    .pushReplacementNamed('/auth-welcome'),
-                child: Text(
-                  _page == 0
-                      ? l10n.tr('Skip Setup for Now', 'تخطي الإعداد الآن')
-                      : (_page == 2
-                          ? l10n.tr('Browse Curated Aesthetics ↗',
-                              'تصفح الإطلالات المختارة ↖')
-                          : l10n.tr('Skip', 'تخطي')),
-                  style: l10n.style(
-                      AppTextStyles.body.copyWith(color: c.textSecondary)),
-                ),
-              ),
-              const SizedBox(height: 18),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -229,20 +256,28 @@ class _FloatChip extends StatelessWidget {
         children: [
           Icon(Icons.auto_awesome, size: 11, color: iconColor),
           const SizedBox(width: 5),
-          Text(
-            text,
-            style: l10n.style(AppTextStyles.label.copyWith(
-              fontSize: 10,
-              color: fg,
-            )),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: l10n.style(AppTextStyles.label.copyWith(
+                fontSize: 10,
+                color: fg,
+              )),
+            ),
           ),
           if (sub != null) ...[
             const SizedBox(width: 5),
-            Text(
-              sub!,
-              style: l10n.caps.copyWith(
-                fontSize: 9,
-                color: dark ? c.onAccent : c.accentStrong,
+            Flexible(
+              child: Text(
+                sub!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: l10n.caps.copyWith(
+                  fontSize: 9,
+                  color: dark ? c.onAccent : c.accentStrong,
+                ),
               ),
             ),
           ],
@@ -274,41 +309,61 @@ class _WardrobeCollage extends StatelessWidget {
                       Container(color: c.deepSurface),
                 ),
                 PositionedDirectional(
-                  top: 12,
-                  start: 12,
-                  child: _FloatChip(
-                      text: l10n.tr('AI VISION AUTO-TAG', 'وسم تلقائي بالرؤية الذكية')),
+                  top: 10,
+                  start: 10,
+                  end: 10,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _FloatChip(
+                        text: l10n.tr('AI VISION AUTO-TAG', 'وسم تلقائي بالرؤية الذكية')),
+                  ),
                 ),
                 PositionedDirectional(
                   top: 44,
-                  end: 12,
-                  child: _FloatChip(
-                    text: l10n.tr('Tailored Blazer', 'بليزر مفصل'),
-                    sub: l10n.tr('99% Match', 'تطابق ٩٩٪'),
+                  start: 10,
+                  end: 10,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _FloatChip(
+                      text: l10n.tr('Tailored Blazer', 'بليزر مفصل'),
+                      sub: l10n.tr('99% Match', 'تطابق ٩٩٪'),
+                    ),
                   ),
                 ),
                 PositionedDirectional(
-                  top: 108,
-                  start: 14,
-                  child: _FloatChip(
-                    text: l10n.tr('Silk Blouse', 'بلوزة حرير'),
-                    sub: l10n.tr('Pure Mulberry', 'حرير طبيعي'),
+                  top: 84,
+                  start: 10,
+                  end: 10,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _FloatChip(
+                      text: l10n.tr('Silk Blouse', 'بلوزة حرير'),
+                      sub: l10n.tr('Pure Mulberry', 'حرير طبيعي'),
+                    ),
                   ),
                 ),
                 PositionedDirectional(
-                  bottom: 44,
-                  start: 12,
-                  child: _FloatChip(
-                    text: l10n.tr('Minimal Loafers', 'لوفرز بسيط'),
-                    sub: l10n.tr('Tuscan Leather', 'جلد توسكان'),
+                  bottom: 46,
+                  start: 10,
+                  end: 10,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _FloatChip(
+                      text: l10n.tr('Minimal Loafers', 'لوفرز بسيط'),
+                      sub: l10n.tr('Tuscan Leather', 'جلد توسكان'),
+                    ),
                   ),
                 ),
                 PositionedDirectional(
-                  bottom: 14,
-                  end: 12,
-                  child: _FloatChip(
-                    text: l10n.tr('42 Items Parsed', 'تم تحليل ٤٢ قطعة'),
-                    dark: true,
+                  bottom: 10,
+                  start: 10,
+                  end: 10,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _FloatChip(
+                      text: l10n.tr('42 Items Parsed', 'تم تحليل ٤٢ قطعة'),
+                      dark: true,
+                    ),
                   ),
                 ),
               ],
@@ -335,12 +390,16 @@ class _WardrobeCollage extends StatelessWidget {
                   children: [
                     Text(
                       l10n.tr('Smart Background Cleansing', 'عزل ذكي للخلفية'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: l10n.style(AppTextStyles.bodyStrong
                           .copyWith(color: c.textPrimary)),
                     ),
                     Text(
                       l10n.tr('Instant isolation of wardrobe essentials',
                           'فصل فوري لقطع الخزانة الأساسية'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: l10n.style(
                           AppTextStyles.body.copyWith(color: c.textSecondary)),
                     ),
@@ -364,16 +423,15 @@ class _StylistCollage extends StatelessWidget {
     final c    = StyliQColors.of(context);
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
           children: [
-            Flexible(
-              child: _FloatChip(
-                text: l10n.tr('Dinner Gala & Gallery Opening',
-                    'عشاء رسمي وافتتاح معرض'),
-              ),
+            _FloatChip(
+              text: l10n.tr('Dinner Gala & Gallery Opening',
+                  'عشاء رسمي وافتتاح معرض'),
             ),
-            const SizedBox(width: 8),
             _FloatChip(text: l10n.tr('98% Match', 'تطابق ٩٨٪'), dark: true),
           ],
         ),
@@ -431,12 +489,16 @@ class _StylistCollage extends StatelessWidget {
                   children: [
                     Text(
                       l10n.tr('Calendar & Climate', 'التقويم والطقس'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: l10n.style(AppTextStyles.bodyStrong
                           .copyWith(color: c.textPrimary)),
                     ),
                     Text(
                       l10n.tr('21°C • Mild Breezy Evening',
                           '٢١°م • مساء لطيف بنسيم خفيف'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: l10n.style(
                           AppTextStyles.body.copyWith(color: c.textSecondary)),
                     ),
@@ -483,40 +545,46 @@ class _LookbookCollage extends StatelessWidget {
                 child: Column(
                   children: [
                     Expanded(
-                      flex: 5,
+                      flex: 4,
                       child: ArchImage(
                         asset: 'assets/images/onboarding_monochrome.jpg',
                         label: l10n.tr('MONOCHROME', 'أحادي اللون'),
                         circular: true,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: c.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             l10n.tr('98% WARDROBE FIT', 'توافق ٩٨٪ مع خزانتك'),
-                            style: l10n.caps.copyWith(color: c.accentStrong),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: l10n.caps
+                                .copyWith(fontSize: 8.5, color: c.accentStrong),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
-                            l10n.tr('Styled with your existing cashmere cardigan.',
-                                'منسّق مع كارديجان الكشمير لديك.'),
-                            style: l10n.style(AppTextStyles.body
-                                .copyWith(fontSize: 11, color: c.textSecondary)),
+                            l10n.tr('Styled with your cashmere knit.',
+                                'منسّق مع كارديجان الكشمير.'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: l10n.style(AppTextStyles.body.copyWith(
+                                fontSize: 10, color: c.textSecondary)),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Expanded(
-                      flex: 4,
+                      flex: 3,
                       child: ArchImage(
                         asset: 'assets/images/onboarding_loafers.jpg',
                         circular: true,
@@ -537,24 +605,29 @@ class _LookbookCollage extends StatelessWidget {
             border: Border.all(color: c.border),
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.tr('Warm Tonal Capsule', 'كبسولة الألوان الدافئة'),
-                    style: l10n.style(
-                        AppTextStyles.body.copyWith(color: c.textSecondary)),
-                  ),
-                  Text(
-                    l10n.tr('Fall / Winter', 'خريف / شتاء'),
-                    style: l10n.style(AppTextStyles.bodyStrong
-                        .copyWith(color: c.textPrimary)),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.tr('Warm Tonal Capsule', 'كبسولة الألوان الدافئة'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.style(
+                          AppTextStyles.body.copyWith(color: c.textSecondary)),
+                    ),
+                    Text(
+                      l10n.tr('Fall / Winter', 'خريف / شتاء'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.style(AppTextStyles.bodyStrong
+                          .copyWith(color: c.textPrimary)),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               ...[
                 c.accent,
                 c.accentStrong,

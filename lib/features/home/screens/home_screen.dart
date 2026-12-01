@@ -260,7 +260,8 @@ class _HeroCardState extends State<_HeroCard> {
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
             child: SizedBox(
-              height: 300,
+              height: (MediaQuery.sizeOf(context).height * 0.34)
+                  .clamp(220.0, 320.0),
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
@@ -528,6 +529,8 @@ class _SectionHeader extends StatelessWidget {
         GestureDetector(
           onTap: onActionTap,
           child: Text(action,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: actionIsCaps
                 ? l10n.caps.copyWith(color: c.accentStrong)
                 : l10n.style(AppTextStyles.body
@@ -560,7 +563,7 @@ class _StudioGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 12,
       crossAxisSpacing: 12,
-      childAspectRatio: 1.15,
+      childAspectRatio: MediaQuery.sizeOf(context).width < 360 ? 0.92 : 1.12,
       children: [
         for (var i = 0; i < tiles.length; i++)
           GestureDetector(
@@ -582,10 +585,13 @@ class _StudioGrid extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(tiles[i].title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: l10n.style(AppTextStyles.bodyStrong.copyWith(
                           fontSize: 15, color: c.textPrimary))),
                   const SizedBox(height: 2),
                   Text(tiles[i].subtitle,
+                      maxLines: 1,
                       style: l10n.style(AppTextStyles.body
                           .copyWith(fontSize: 11, color: c.textSecondary)),
                       overflow: TextOverflow.ellipsis),
@@ -795,8 +801,15 @@ class _ProTipCard extends StatelessWidget {
             children: [
               Icon(Icons.lightbulb_outline, size: 17, color: c.chipText),
               const SizedBox(width: 6),
-              Text(title, style: l10n.style(AppTextStyles.bodyStrong.copyWith(
-                  fontSize: 14, color: c.chipText))),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.style(AppTextStyles.bodyStrong.copyWith(
+                      fontSize: 14, color: c.chipText)),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),

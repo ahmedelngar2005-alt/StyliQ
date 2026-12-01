@@ -484,32 +484,31 @@ class _OuterwearCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 230,
+            height: (MediaQuery.sizeOf(context).width * 0.56)
+                .clamp(190.0, 240.0),
             child: Stack(
               fit: StackFit.expand,
               children: [
                 StyliQImage(path: asset, fit: BoxFit.cover),
-                Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
+                PositionedDirectional(
+                  top: 10,
+                  start: 10,
+                  end: 52,
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      _ImgTag(
+                        icon: Icons.circle,
+                        iconColor: c.accentStrong,
+                        text: colorLabel,
+                      ),
+                      if (curated)
                         _ImgTag(
-                          icon: Icons.circle,
-                          iconColor: c.accentStrong,
-                          text: colorLabel,
+                          text: l10n.tr('Atelier Curated', 'اختيار الأتيليه'),
+                          filled: true,
                         ),
-                        if (curated) ...[
-                          const SizedBox(width: 6),
-                          _ImgTag(
-                            text: l10n.tr('Atelier Curated', 'اختيار الأتيليه'),
-                            filled: true,
-                          ),
-                        ],
-                      ],
-                    ),
+                    ],
                   ),
                 ),
                 Align(
@@ -559,12 +558,16 @@ class _OuterwearCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      edition,
-                      style: l10n.caps
-                          .copyWith(fontSize: 10, color: c.accentStrong),
+                    Expanded(
+                      child: Text(
+                        edition,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.caps
+                            .copyWith(fontSize: 10, color: c.accentStrong),
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     Text(
                       archived,
                       style: l10n.style(AppTextStyles.label
@@ -600,67 +603,84 @@ class _OuterwearCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Icon(Icons.checkroom, size: 14, color: c.accentStrong),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        l10n.tr('$outfits Registered Outfits',
-                            '$outfits إطلالات مسجلة'),
-                        overflow: TextOverflow.ellipsis,
-                        style: l10n.style(AppTextStyles.label
-                            .copyWith(fontSize: 11.5, color: c.textPrimary)),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                ClothingDetailsScreen(itemId: itemId)),
-                      ),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        l10n.tr('Details', 'التفاصيل'),
-                        style: l10n.style(AppTextStyles.label
-                            .copyWith(fontSize: 12, color: c.textPrimary)),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) => const ChooseOccasionScreen()),
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: c.accentStrong,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.auto_awesome,
-                                size: 12, color: c.onAccent),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.tr('Style It', 'نسّقها'),
-                              style: l10n.style(AppTextStyles.label.copyWith(
-                                  fontSize: 12, color: c.onAccent)),
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.checkroom, size: 14, color: c.accentStrong),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              l10n.tr('$outfits Registered Outfits',
+                                  '$outfits إطلالات مسجلة'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: l10n.style(AppTextStyles.label
+                                  .copyWith(fontSize: 11.5, color: c.textPrimary)),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                  builder: (_) =>
+                                      ClothingDetailsScreen(itemId: itemId)),
+                            ),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Text(
+                              l10n.tr('Details', 'التفاصيل'),
+                              style: l10n.style(AppTextStyles.label
+                                  .copyWith(fontSize: 12, color: c.textPrimary)),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                  builder: (_) => const ChooseOccasionScreen()),
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: c.accentStrong,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.auto_awesome,
+                                      size: 12, color: c.onAccent),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l10n.tr('Style It', 'نسّقها'),
+                                    style: l10n.style(AppTextStyles.label.copyWith(
+                                        fontSize: 12, color: c.onAccent)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -700,12 +720,16 @@ class _ImgTag extends StatelessWidget {
             Icon(icon, size: 7, color: iconColor ?? c.accentStrong),
             const SizedBox(width: 4),
           ],
-          Text(
-            text,
-            style: l10n.style(AppTextStyles.label.copyWith(
-              fontSize: 10.5,
-              color: filled ? c.chipText : c.textPrimary,
-            )),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: l10n.style(AppTextStyles.label.copyWith(
+                fontSize: 10.5,
+                color: filled ? c.chipText : c.textPrimary,
+              )),
+            ),
           ),
         ],
       ),

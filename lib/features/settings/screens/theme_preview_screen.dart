@@ -36,6 +36,8 @@ class ThemePreviewScreen extends StatelessWidget {
                 child: Center(
                   child: Text(
                     l10n.tr('Theme Preview', 'معاينة السمة'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: l10n.style(AppTextStyles.bodyStrong
                         .copyWith(color: c.textPrimary)),
                   ),
@@ -143,12 +145,16 @@ class ThemePreviewScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    Text(
-                      l10n.tr('ATELIER DAILY', 'الأتيليه اليومي'),
-                      style: l10n.caps
-                          .copyWith(fontSize: 9, color: c.accentStrong),
+                    Expanded(
+                      child: Text(
+                        l10n.tr('ATELIER DAILY', 'الأتيليه اليومي'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: l10n.caps
+                            .copyWith(fontSize: 9, color: c.accentStrong),
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 9, vertical: 4),
@@ -235,10 +241,15 @@ class ThemePreviewScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(26),
                     ),
                     child: Center(
-                      child: Text(
-                        l10n.tr('Generate Ensemble →', 'أنشئ الإطلالة ←'),
-                        style: l10n.style(AppTextStyles.button
-                            .copyWith(color: c.onAccent, fontSize: 14)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          l10n.tr('Generate Ensemble →', 'أنشئ الإطلالة ←'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: l10n.style(AppTextStyles.button
+                              .copyWith(color: c.onAccent, fontSize: 14)),
+                        ),
                       ),
                     ),
                   ),

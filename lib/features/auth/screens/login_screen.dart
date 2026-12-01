@@ -139,10 +139,18 @@ class _LoginScreenState extends State<LoginScreen> {
             Row(
               children: [
                 Expanded(child: Divider(color: c.border)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(l10n.tr('OR CONTINUE WITH', 'أو المتابعة عبر'),
-                      style: l10n.caps.copyWith(color: c.accentStrong)),
+                Flexible(
+                  flex: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      l10n.tr('OR CONTINUE WITH', 'أو المتابعة عبر'),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.caps.copyWith(color: c.accentStrong),
+                    ),
+                  ),
                 ),
                 Expanded(child: Divider(color: c.border)),
               ],
@@ -180,8 +188,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         Row(children: [
                           Icon(Icons.checkroom, size: 12, color: c.accentStrong),
                           const SizedBox(width: 5),
-                          Text(l10n.tr('AUTUMN CAPSULE #04', 'كبسولة الخريف #٠٤'),
-                              style: l10n.caps.copyWith(color: c.accentStrong)),
+                          Flexible(
+                            child: Text(
+                              l10n.tr('AUTUMN CAPSULE #04',
+                                  'كبسولة الخريف #٠٤'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: l10n.caps.copyWith(color: c.accentStrong),
+                            ),
+                          ),
                         ]),
                         const SizedBox(height: 4),
                         Text(

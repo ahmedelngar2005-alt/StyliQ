@@ -26,7 +26,8 @@ class WelcomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               SizedBox(
-                height: 340,
+                height: (MediaQuery.sizeOf(context).height * 0.38)
+                    .clamp(220.0, 340.0),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
                   child: Stack(

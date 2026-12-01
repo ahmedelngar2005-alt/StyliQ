@@ -45,6 +45,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   child: Center(
                     child: Text(
                       l10n.tr('Weather', 'الطقس'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: l10n.style(AppTextStyles.bodyStrong
                           .copyWith(color: c.textPrimary)),
                     ),
@@ -312,12 +314,16 @@ class _WeatherScreenState extends State<WeatherScreen> {
             ),
             const SizedBox(height: 16),
             Row(children: [
-              Text(
-                l10n.tr('Curation Requirements', 'متطلبات التنسيق'),
-                style: l10n.style(AppTextStyles.bodyStrong
-                    .copyWith(fontSize: 16, color: c.textPrimary)),
+              Expanded(
+                child: Text(
+                  l10n.tr('Curation Requirements', 'متطلبات التنسيق'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.style(AppTextStyles.bodyStrong
+                      .copyWith(fontSize: 16, color: c.textPrimary)),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 l10n.tr('3 Adaptive Layers', '٣ طبقات متكيفة'),
                 style:
@@ -468,9 +474,13 @@ class _WeatherScreenState extends State<WeatherScreen> {
             Row(children: [
               Icon(icon, size: 13, color: c.accentStrong),
               const SizedBox(width: 5),
-              Text(
-                label,
-                style: l10n.caps.copyWith(fontSize: 8, color: c.accentStrong),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: l10n.caps.copyWith(fontSize: 8, color: c.accentStrong),
+                ),
               ),
             ]),
             const SizedBox(height: 5),
@@ -528,16 +538,20 @@ class _ReqRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: c.chipBg,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Text(
-                    badge,
-                    style: l10n.caps.copyWith(fontSize: 8, color: c.chipText),
+                Flexible(
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: c.chipBg,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Text(
+                      badge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: l10n.caps.copyWith(fontSize: 8, color: c.chipText),
+                    ),
                   ),
                 ),
               ]),

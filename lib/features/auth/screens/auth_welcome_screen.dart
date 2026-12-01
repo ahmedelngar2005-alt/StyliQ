@@ -59,25 +59,34 @@ class AuthWelcomeScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  ArchImage(
-                    asset: 'assets/images/auth_tailored.jpg',
-                    width: 88,
-                    height: 116,
-                    label: l10n.tr('TAILORED', 'مفصّل'),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 88 / 116,
+                      child: ArchImage(
+                        asset: 'assets/images/auth_tailored.jpg',
+                        label: l10n.tr('TAILORED', 'مفصّل'),
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  ArchImage(
-                    asset: 'assets/images/auth_curation.jpg',
-                    width: 88,
-                    height: 116,
-                    label: l10n.tr('CURATION', 'انتقاء'),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 88 / 116,
+                      child: ArchImage(
+                        asset: 'assets/images/auth_curation.jpg',
+                        label: l10n.tr('CURATION', 'انتقاء'),
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  ArchImage(
-                    asset: 'assets/images/auth_fit.jpg',
-                    width: 88,
-                    height: 116,
-                    label: l10n.tr('FIT', 'تناسق'),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 88 / 116,
+                      child: ArchImage(
+                        asset: 'assets/images/auth_fit.jpg',
+                        label: l10n.tr('FIT', 'تناسق'),
+                      ),
+                    ),
                   ),
                 ],
               ),

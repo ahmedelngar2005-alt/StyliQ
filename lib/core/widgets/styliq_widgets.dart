@@ -110,10 +110,12 @@ class LanguageToggle extends StatelessWidget {
     final l10n = AppL10n.of(context);
     final c = StyliQColors.of(context);
     final isArabic = l10n.isArabic;
+    final useCompact = compact || MediaQuery.sizeOf(context).width < 380;
     return GestureDetector(
       onTap: () => context.read<LocaleCubit>().toggle(),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: EdgeInsets.symmetric(
+            horizontal: useCompact ? 10 : 12, vertical: 8),
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: BorderRadius.circular(24),
@@ -123,9 +125,9 @@ class LanguageToggle extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.language, size: 16, color: c.iconPrimary),
-            const SizedBox(width: 6),
+            const SizedBox(width: 5),
             Text(
-              compact
+              useCompact
                   ? (isArabic ? 'EN' : 'عر')
                   : (isArabic ? 'EN' : 'العربية'),
               style: l10n.style(AppTextStyles.label
@@ -178,20 +180,23 @@ class StyliQTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 48,
-      child: Stack(
-        alignment: Alignment.center,
+      child: Row(
         children: [
           if (showBack)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: BackCircle(
-                  onTap: () => Navigator.of(context).maybePop()),
+            BackCircle(onTap: () => Navigator.of(context).maybePop())
+          else
+            const SizedBox(width: 42),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: StyliQLogo(),
+              ),
             ),
-          const Center(child: StyliQLogo()),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: trailing ?? const LanguageToggle(),
           ),
+          const SizedBox(width: 8),
+          trailing ?? const LanguageToggle(),
         ],
       ),
     );
