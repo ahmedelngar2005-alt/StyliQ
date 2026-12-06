@@ -461,25 +461,35 @@ class WardrobeRepository {
     }
   }
 
-  Future<List<Outfit>> getOutfits({bool savedOnly = false}) async {
+  Future<List<Outfit>> getOutfits({
+    bool savedOnly = false,
+    List<ClothingItem>? preloadedItems,
+  }) async {
     await _db.init();
-    final outfitRows = await _db.db.query(
+    final outfitFuture = _db.db.query(
       DbSchema.outfits,
       where: savedOnly ? 'is_saved = 1' : null,
       orderBy: 'is_todays_pick DESC, created_at DESC, id DESC',
     );
+    final itemsFuture = preloadedItems != null
+        ? Future.value(preloadedItems)
+        : getClothingItems();
+    final slotsFuture = _db.db.query(
+      DbSchema.outfitItems,
+      orderBy: 'sort_order ASC, id ASC',
+    );
+
+    final results = await Future.wait([outfitFuture, itemsFuture, slotsFuture]);
+    final outfitRows = results[0] as List<Map<String, Object?>>;
     if (outfitRows.isEmpty) return const [];
 
-    final allItems = await getClothingItems();
+    final allItems = results[1] as List<ClothingItem>;
     final itemsById = {
       for (final item in allItems)
         if (item.id != null) item.id!: item,
     };
 
-    final slotRows = await _db.db.query(
-      DbSchema.outfitItems,
-      orderBy: 'sort_order ASC, id ASC',
-    );
+    final slotRows = results[2] as List<Map<String, Object?>>;
     final slotsByOutfit = <int, List<OutfitItemSlot>>{};
     for (final row in slotRows) {
       final outfitId = row['outfit_id'] as int;
@@ -632,30 +642,27 @@ class WardrobeRepository {
 
   Future<WardrobeStats> getStats() async {
     await _db.init();
-    final totalItems = Sqflite.firstIntValue(
-          await _db.db.rawQuery('SELECT COUNT(*) FROM ${DbSchema.clothingItems}'),
-        ) ??
-        0;
-    final favItems = Sqflite.firstIntValue(
-          await _db.db.rawQuery(
-            'SELECT COUNT(*) FROM ${DbSchema.clothingItems} WHERE is_favorite = 1',
-          ),
-        ) ??
-        0;
-    final savedOutfits = Sqflite.firstIntValue(
-          await _db.db.rawQuery(
-            'SELECT COUNT(*) FROM ${DbSchema.outfits} WHERE is_saved = 1',
-          ),
-        ) ??
-        0;
+    final results = await Future.wait([
+      _db.db.rawQuery('SELECT COUNT(*) FROM ${DbSchema.clothingItems}'),
+      _db.db.rawQuery(
+        'SELECT COUNT(*) FROM ${DbSchema.clothingItems} WHERE is_favorite = 1',
+      ),
+      _db.db.rawQuery(
+        'SELECT COUNT(*) FROM ${DbSchema.outfits} WHERE is_saved = 1',
+      ),
+      _db.db.rawQuery('''
+        SELECT c.slug, COUNT(i.id) AS total
+        FROM ${DbSchema.clothingCategories} c
+        LEFT JOIN ${DbSchema.clothingItems} i ON i.category_id = c.id
+        WHERE c.parent_id IS NULL
+        GROUP BY c.id, c.slug
+      '''),
+    ]);
 
-    final catRows = await _db.db.rawQuery('''
-      SELECT c.slug, COUNT(i.id) AS total
-      FROM ${DbSchema.clothingCategories} c
-      LEFT JOIN ${DbSchema.clothingItems} i ON i.category_id = c.id
-      WHERE c.parent_id IS NULL
-      GROUP BY c.id, c.slug
-    ''');
+    final totalItems = Sqflite.firstIntValue(results[0]) ?? 0;
+    final favItems = Sqflite.firstIntValue(results[1]) ?? 0;
+    final savedOutfits = Sqflite.firstIntValue(results[2]) ?? 0;
+    final catRows = results[3];
 
     final counts = <String, int>{};
     for (final row in catRows) {

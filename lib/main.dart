@@ -1,5 +1,6 @@
-import 'dart:convert';
+import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -13,7 +14,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
 import 'core/widgets/styliq_widgets.dart';
 import 'features/auth/cubit/auth_cubit.dart';
-import 'features/auth/data/local_auth_repository.dart';
+import 'features/auth/data/firebase_auth_repository.dart';
 import 'features/auth/screens/auth_welcome_screen.dart';
 import 'features/auth/screens/create_account_screen.dart';
 import 'features/auth/screens/email_verification_screen.dart';
@@ -31,86 +32,19 @@ import 'features/profile/data/profile_repository.dart';
 import 'features/profile/screens/profile_screen.dart';
 import 'features/wardrobe/cubit/wardrobe_cubit.dart';
 import 'features/wardrobe/data/wardrobe_repository.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  // Only read SharedPreferences before the first frame so Theme & Locale are
+  // ready synchronously, while SQLite & media storage initialize asynchronously
+  // after runApp() renders the splash screen immediately.
   final prefs = await SharedPreferences.getInstance();
-  final db = AppDatabase.instance;
-  final imageStorage = LocalImageStorage.instance;
-
-  await db.init();
-  await imageStorage.init();
-
-  final prefsRepo = PreferencesRepository(
-    database: db,
-    sharedPreferences: prefs,
-  );
-  final profileRepo = ProfileRepository(
-    database: db,
-    imageStorage: imageStorage,
-  );
-  final wardrobeRepo = WardrobeRepository(
-    database: db,
-    imageStorage: imageStorage,
-  );
-  final notificationsRepo = NotificationsRepository(database: db);
-
-  // Restore saved preferences and persisted user data before first frame.
-  final savedThemeStr = await prefsRepo.getString(
-    PreferencesRepository.keyThemeId,
-  );
-  final savedIsArabic = await prefsRepo.getBool(
-    PreferencesRepository.keyIsArabic,
-  );
-
-  final profile = await profileRepo.getProfile();
-  final styleProfile = await profileRepo.getStyleProfile(userId: profile.id);
-  final categories = await wardrobeRepo.getCategories();
-  final items = await wardrobeRepo.getClothingItems();
-  final outfits = await wardrobeRepo.getOutfits();
-  final stats = await wardrobeRepo.getStats();
-  final notifications = await notificationsRepo.getNotifications();
-
-  WardrobeFilterCriteria initialFilter = const WardrobeFilterCriteria();
-  final filterRaw = await prefsRepo.getString(
-    PreferencesRepository.keyWardrobeFilterJson,
-  );
-  if (filterRaw != null && filterRaw.isNotEmpty) {
-    try {
-      final decoded = jsonDecode(filterRaw);
-      if (decoded is Map<String, dynamic>) {
-        initialFilter = WardrobeFilterCriteria.fromJson(decoded);
-      }
-    } catch (_) {}
-  }
-
   registerProfileScreenFactory(() => const ProfileScreen());
-  runApp(StyliQApp(
-    prefs: prefs,
-    database: db,
-    imageStorage: imageStorage,
-    initialTheme: savedThemeStr != null
-        ? ThemeCubit.parseThemeId(savedThemeStr)
-        : null,
-    initialArabic: savedIsArabic,
-    initialProfileState: ProfileState(
-      status: ProfileStatus.ready,
-      profile: profile,
-      styleProfile: styleProfile,
-    ),
-    initialWardrobeState: WardrobeState(
-      status: WardrobeStatus.ready,
-      categories: categories,
-      items: items,
-      outfits: outfits,
-      stats: stats,
-      filterCriteria: initialFilter,
-    ),
-    initialNotificationsState: NotificationsState(
-      status: NotificationsStatus.ready,
-      items: notifications,
-    ),
-  ));
+  runApp(StyliQApp(prefs: prefs));
 }
 
 class StyliQApp extends StatelessWidget {
@@ -139,6 +73,8 @@ class StyliQApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final db = database ?? AppDatabase.instance;
     final storage = imageStorage ?? LocalImageStorage.instance;
+    // Warm up image storage directories asynchronously without blocking UI.
+    unawaited(storage.init());
     final prefsRepo = PreferencesRepository(
       database: db,
       sharedPreferences: prefs,
@@ -171,7 +107,7 @@ class StyliQApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (_) => AuthCubit(
-            LocalAuthRepository(profileRepository: profileRepo),
+            FirebaseAuthRepository(profileRepository: profileRepo),
           ),
         ),
         BlocProvider(

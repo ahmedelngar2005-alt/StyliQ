@@ -224,7 +224,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
               listener: (context, state) {
                 if (state.status == AuthStatus.authenticated) {
                   maybeReadCubit<ProfileCubit>(context)?.load(force: true);
-                  Navigator.of(context).pushNamed('/verify-email');
+                  Navigator.of(context)
+                      .pushNamedAndRemoveUntil('/home', (r) => false);
                 }
               },
               builder: (context, state) => PillButton(

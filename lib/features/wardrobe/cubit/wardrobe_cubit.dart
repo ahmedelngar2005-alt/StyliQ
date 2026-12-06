@@ -254,24 +254,30 @@ class WardrobeCubit extends Cubit<WardrobeState> {
     }
     emit(state.copyWith(status: WardrobeStatus.loading, clearError: true));
     try {
-      final categories = await _repo.getCategories();
-      final items = await _repo.getClothingItems();
-      final outfits = await _repo.getOutfits();
-      final stats = await _repo.getStats();
+      final results = await Future.wait([
+        _repo.getCategories(),
+        _repo.getClothingItems(),
+        _repo.getStats(),
+        if (_prefsRepo != null)
+          _prefsRepo.getString(PreferencesRepository.keyWardrobeFilterJson)
+        else
+          Future<String?>.value(null),
+      ]);
+
+      final categories = results[0] as List<ClothingCategory>;
+      final items = results[1] as List<ClothingItem>;
+      final stats = results[2] as WardrobeStats;
+      final raw = results[3] as String?;
+      final outfits = await _repo.getOutfits(preloadedItems: items);
 
       WardrobeFilterCriteria filter = state.filterCriteria;
-      if (_prefsRepo != null) {
-        final raw = await _prefsRepo.getString(
-          PreferencesRepository.keyWardrobeFilterJson,
-        );
-        if (raw != null && raw.isNotEmpty) {
-          try {
-            final decoded = jsonDecode(raw);
-            if (decoded is Map<String, dynamic>) {
-              filter = WardrobeFilterCriteria.fromJson(decoded);
-            }
-          } catch (_) {}
-        }
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(raw);
+          if (decoded is Map<String, dynamic>) {
+            filter = WardrobeFilterCriteria.fromJson(decoded);
+          }
+        } catch (_) {}
       }
 
       emit(state.copyWith(
@@ -523,10 +529,15 @@ class WardrobeCubit extends Cubit<WardrobeState> {
   }
 
   Future<void> _reloadCollection() async {
-    final categories = await _repo.getCategories();
-    final items = await _repo.getClothingItems();
-    final outfits = await _repo.getOutfits();
-    final stats = await _repo.getStats();
+    final results = await Future.wait([
+      _repo.getCategories(),
+      _repo.getClothingItems(),
+      _repo.getStats(),
+    ]);
+    final categories = results[0] as List<ClothingCategory>;
+    final items = results[1] as List<ClothingItem>;
+    final stats = results[2] as WardrobeStats;
+    final outfits = await _repo.getOutfits(preloadedItems: items);
     emit(state.copyWith(
       status: WardrobeStatus.ready,
       categories: categories,
