@@ -5,9 +5,12 @@ import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/home/screens/home_screen.dart';
 import 'package:styliq/features/profile/cubit/profile_cubit.dart';
+import 'package:styliq/features/profile/mood_labels.dart';
 import 'package:styliq/features/stylist/screens/choose_occasion_screen.dart';
 import 'package:styliq/features/wardrobe/cubit/wardrobe_cubit.dart';
 import 'package:styliq/features/wardrobe/screens/clothing_details_screen.dart';
+import 'package:styliq/features/weather/cubit/weather_cubit.dart';
+import 'package:styliq/features/weather/weather_text.dart';
 
 class AiStylistScreen extends StatelessWidget {
   const AiStylistScreen({super.key});
@@ -24,6 +27,10 @@ class AiStylistScreen extends StatelessWidget {
         profile?.firstName ?? l10n.tr('Alex', 'أليكس');
     final totalItems = wardrobeState?.stats.totalItems ?? 148;
     final occasion = styleProfile?.selectedOccasion ?? 'Casual Elegance';
+    final mood = styleProfile?.mood ?? 'Confident';
+    final weatherState = maybeWatchCubit<WeatherCubit>(context)?.state ??
+        const WeatherState();
+    final weather = weatherState.snapshot;
     return Scaffold(
       backgroundColor: c.background,
       bottomNavigationBar: const StyliQBottomNav(active: StyliQTab.stylist),
@@ -66,8 +73,21 @@ class AiStylistScreen extends StatelessWidget {
             const SizedBox(height: 18),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: ChipPill(
-                label: l10n.tr('ATELIER AI STYLIST', 'منسّق الأتيليه الذكي'),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChipPill(
+                    label: l10n.tr('ATELIER AI STYLIST', 'منسّق الأتيليه الذكي'),
+                  ),
+                  ChipPill(
+                    label: l10n.tr(
+                      'MOOD • ${moodLabel(l10n, mood)}',
+                      'المزاج • ${moodLabel(l10n, mood)}',
+                    ),
+                    icon: Icons.auto_awesome,
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 12),
@@ -125,14 +145,23 @@ class AiStylistScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l10n.tr('Paris, 18°C • Mild Breeze',
-                                'باريس، ١٨°م • نسيم لطيف'),
+                            weather == null
+                                ? weatherSummaryLine(l10n, weatherState)
+                                : l10n.tr(
+                                    '${weather.placeName}, ${weather.temperatureRound}°C',
+                                    '${weather.placeName}، ${weather.temperatureRound}°م',
+                                  ),
                             style: l10n.style(AppTextStyles.bodyStrong
                                 .copyWith(color: c.textPrimary)),
                           ),
                           Text(
-                            l10n.tr('Humidity 62% • Air Index 24 (Optimal)',
-                                'الرطوبة ٦٢٪ • مؤشر الهواء ٢٤ (مثالي)'),
+                            weather == null
+                                ? l10n.tr('Live readings pending',
+                                    'في انتظار بيانات الطقس')
+                                : l10n.tr(
+                                    '${weatherConditionLabel(l10n, weather.weatherCode, isDay: weather.isDay)} • Humidity ${weather.humidityPercent}%',
+                                    '${weatherConditionLabel(l10n, weather.weatherCode, isDay: weather.isDay)} • الرطوبة ${weather.humidityPercent}٪',
+                                  ),
                             style: l10n.style(AppTextStyles.body.copyWith(
                                 fontSize: 11, color: c.textSecondary)),
                           ),
