@@ -30,8 +30,11 @@ import 'features/notifications/data/notifications_repository.dart';
 import 'features/profile/cubit/profile_cubit.dart';
 import 'features/profile/data/profile_repository.dart';
 import 'features/profile/screens/profile_screen.dart';
+import 'features/profile/screens/style_onboarding_screen.dart';
 import 'features/wardrobe/cubit/wardrobe_cubit.dart';
 import 'features/wardrobe/data/wardrobe_repository.dart';
+import 'features/weather/cubit/weather_cubit.dart';
+import 'features/weather/data/weather_repository.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -44,6 +47,9 @@ void main() async {
   // after runApp() renders the splash screen immediately.
   final prefs = await SharedPreferences.getInstance();
   registerProfileScreenFactory(() => const ProfileScreen());
+  // A signed-in account keeps its session across restarts. Bind it before the
+  // first profile load so the right account's wardrobe opens.
+  await FirebaseAuthRepository().restoreSession();
   runApp(StyliQApp(prefs: prefs));
 }
 
@@ -111,6 +117,9 @@ class StyliQApp extends StatelessWidget {
           ),
         ),
         BlocProvider(
+          create: (_) => WeatherCubit(WeatherRepository()),
+        ),
+        BlocProvider(
           create: (_) {
             final cubit = ProfileCubit(
               profileRepo,
@@ -164,11 +173,27 @@ class _AppViewState extends State<_AppView> {
   // Stable key: Navigator is never recreated on theme/locale change.
   final _navKey = GlobalKey<NavigatorState>();
 
+  /// City the weather cubit was last asked about.
+  String? _weatherCity;
+
   @override
   Widget build(BuildContext context) {
     final isArabic = context.watch<LocaleCubit>().state;
     final themeId  = context.watch<ThemeCubit>().state;
+    final profileState = context.watch<ProfileCubit>().state;
     final theme    = AppTheme.build(themeId);
+
+    // Live weather follows the city on the signed-in profile.
+    final city = profileState.profile.city.trim();
+    if (profileState.status == ProfileStatus.ready &&
+        city.isNotEmpty &&
+        city != _weatherCity) {
+      _weatherCity = city;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<WeatherCubit>().load(city);
+      });
+    }
 
     return MaterialApp(
       title: 'StyliQ',
@@ -198,6 +223,7 @@ class _AppViewState extends State<_AppView> {
         '/guest':           (_) => const GuestModeScreen(),
         '/verify-email':    (_) => const EmailVerificationScreen(),
         '/forgot-password': (_) => const ForgotPasswordScreen(),
+        '/style-onboarding': (_) => const StyleOnboardingScreen(),
         '/home':            (_) => const HomeScreen(),
       },
     );
