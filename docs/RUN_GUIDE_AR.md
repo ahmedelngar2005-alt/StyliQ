@@ -35,14 +35,17 @@
 - قائمة الشاشات الـ 33 وحالة كل واحدة في `docs/CHECKLIST.md`.
 
 ## حاجات شغالة كـ Demo فقط (مش متوصلة بخدمات حقيقية)
-- تسجيل الدخول وإنشاء الحساب والتحقق: mock cubit يقبل أي مدخلات صحيحة الشكل ويتنقل، من غير سيرفر.
+- تسجيل الدخول وإنشاء الحساب: Firebase Auth حقيقي (إيميل + باسورد)، ورسائل الخطأ مترجمة (باسورد غلط، إيميل مستخدم، حقول فاضية). التحقق بالكود لسه شكلي لأن Firebase بيسجّل الدخول فوراً.
 - تطبيق الثيمات: الاختيار والـ Apply بيحصل في حالة وهمية داخل شاشة الثيمات؛ إعادة تلوين التطبيق كله مش مربوطة. معاينة Live Canvas متنفذة لثيم Cute Pink بس (زي التصميم)، وباقي الثيمات بتظهر رسالة توضيحية.
 - كل أزرار الذكاء الاصطناعي (Analyze, Stylist Bot, توصيات): نصائح وبيانات ثابتة، مفيش نموذج حقيقي.
 - أزرار مش مربوطة عن قصد (بتظهر رسالة "Demo only"): Password & Security, Privacy Settings, Outfit Calendar, Recently Viewed, Help Center, Contact Concierge, About, Terms & Privacy, حذف الحساب.
-- Continue with Google / Apple في شاشات الدخول: غير مربوطين.
-- الطقس والموقع: بيانات باريس الثابتة من التصميم، مش تتبع حي.
+- Continue with Google: اتشال من شاشات الدخول والتسجيل، لأن مفيش OAuth client متسجل في Firebase. رجّعه بعد ما تضيف google_sign_in وتظبط SHA-1 في Firebase Console.
+- الطقس: حقيقي من Open-Meteo على أساس المدينة اللي في البروفايل (تتغير من Edit Profile). الموقع GPS نفسه مش مستخدم؛ لو عايزينه لازم geolocator + صلاحية الموقع.
 
 ## ملاحظة عن الاختبارات
-- 31 اختبار golden بيثبت إن كل شاشة بتترندر صح (390x844).
-- 11 اختبار flows في test/flows_test.dart بيثبت التنقل بين الشاشات والتحكم في الحالة الوهمية (bottom nav, styling flow, themes, filters, settings, login).
+مفيش اختبارات golden images في المشروع، ومفيش ملف test/flows_test.dart. اللي موجود فعلاً (47 اختبار، وكلهم ناجحين):
+- test/theme_system_audit_test.dart: 38 اختبار — 32 اختبار رندر (شاشة لكل اختبار) في 3 ثيمات × EN/AR، 3 اختبارات حفظ الثيم واللغة، اختبار لبناء ThemeData، واختبار flow واحد (Home → Wardrobe → Filter & Settings → ThemeGallery).
+- test/responsiveness_audit_test.dart: اختبار واحد بيرندر الـ 32 شاشة على 5 مقاسات (من 320×568 لـ 412×915) في EN و AR وبيتابع أخطاء الـ overflow.
+- test/sqlite_persistence_test.dart: 7 اختبارات للـ schema والـ migrations والصور وحفظ البيانات بعد إعادة التشغيل.
+- test/account_isolation_test.dart: اختبار بيتأكد إن حسابين على نفس الموبايل مش بيتشاركوا نفس الخزانة ولا نفس الستايل ولا نفس الإشعارات.
 - دي مش تغطية وظيفية شاملة؛ التكامل الحقيقي مسؤولية الفريق.
