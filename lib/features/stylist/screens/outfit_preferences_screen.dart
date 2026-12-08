@@ -4,6 +4,7 @@ import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/profile/cubit/profile_cubit.dart';
+import 'package:styliq/features/profile/mood_labels.dart';
 import 'package:styliq/features/stylist/screens/weather_screen.dart';
 
 class OutfitPreferencesScreen extends StatefulWidget {
@@ -20,6 +21,7 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
   String _formality = 'Smart Casual';
   String _climate = 'Balanced';
   String _silhouette = 'Relaxed';
+  String _mood = 'Confident';
   late final TextEditingController _directives;
 
   @override
@@ -33,6 +35,7 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
       _formality = sp.formalityLevel;
       _climate = sp.climateRigidity;
       _silhouette = sp.silhouetteVolume;
+      _mood = sp.mood;
       _directives = TextEditingController(text: sp.stylistDirectives);
     } else {
       _directives = TextEditingController();
@@ -54,6 +57,7 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
         formalityLevel: _formality,
         climateRigidity: _climate,
         silhouetteVolume: _silhouette,
+        mood: _mood,
         stylistDirectives: _directives.text.trim(),
       ),
     );
@@ -200,6 +204,22 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
                       .copyWith(fontSize: 11, color: c.textSecondary)),
                 ),
               ),
+            ]),
+            const SizedBox(height: 18),
+            _Head(
+              l10n.tr('Mood Today', 'مزاج اليوم'),
+              trailing: l10n.tr('Saved with your profile', 'محفوظ مع ملفك'),
+            ),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final mood in kStyleMoods)
+                GestureDetector(
+                  onTap: () => setState(() => _mood = mood),
+                  child: _SelChip(
+                    moodLabel(l10n, mood),
+                    selected: _mood == mood,
+                  ),
+                ),
             ]),
             const SizedBox(height: 18),
             _Head(l10n.tr('Formality Level', 'درجة الرسمية')),
