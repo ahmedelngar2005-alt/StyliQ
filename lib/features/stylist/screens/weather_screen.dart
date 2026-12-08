@@ -4,7 +4,10 @@ import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/profile/cubit/profile_cubit.dart';
+import 'package:styliq/features/profile/screens/edit_profile_screen.dart';
 import 'package:styliq/features/stylist/screens/ai_stylist_screen.dart';
+import 'package:styliq/features/weather/cubit/weather_cubit.dart';
+import 'package:styliq/features/weather/weather_text.dart';
 
 class WeatherScreen extends StatefulWidget {
   const WeatherScreen({super.key});
@@ -28,10 +31,21 @@ class _WeatherScreenState extends State<WeatherScreen> {
     }
   }
 
+  /// Asks for a fresh reading for the city on the signed-in profile.
+  void _refreshWeather() {
+    final cubit = maybeReadCubit<WeatherCubit>(context);
+    final city = maybeReadCubit<ProfileCubit>(context)?.state.profile.city ?? '';
+    if (cubit == null || city.isEmpty) return;
+    cubit.load(city, force: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
+    final weatherState =
+        maybeWatchCubit<WeatherCubit>(context)?.state ?? const WeatherState();
+    final snapshot = weatherState.snapshot;
     return Scaffold(
       backgroundColor: c.background,
       body: SafeArea(
@@ -104,12 +118,15 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           .copyWith(fontSize: 9, color: c.accentStrong),
                     ),
                     const Spacer(),
-                    Icon(Icons.refresh, size: 15, color: c.accentStrong),
+                    GestureDetector(
+                      onTap: _refreshWeather,
+                      child: Icon(Icons.refresh,
+                          size: 15, color: c.accentStrong),
+                    ),
                   ]),
                   const SizedBox(height: 6),
                   Text(
-                    l10n.tr('Paris, 8th Arrondissement',
-                        'باريس، الدائرة الثامنة'),
+                    weatherPlaceLine(l10n, weatherState),
                     style: l10n.style(AppTextStyles.headlineSerif
                         .copyWith(color: c.textPrimary)),
                   ),
@@ -122,14 +139,21 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '18°C',
+                              snapshot == null
+                                  ? '--'
+                                  : '${snapshot.temperatureRound}°C',
                               style: AppTextStyles.displayLarge.copyWith(
                                   fontSize: 44, color: c.textPrimary),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              l10n.tr('Feels like 17°C • Mild Autumn Drift',
-                                  'المحسوسة ١٧°م • أجواء خريفية لطيفة'),
+                              snapshot == null
+                                  ? l10n.tr('Waiting for live readings',
+                                      'في انتظار بيانات الطقس')
+                                  : l10n.tr(
+                                      'Feels like ${snapshot.feelsLikeRound}°C',
+                                      'المحسوسة ${snapshot.feelsLikeRound}°م',
+                                    ),
                               style: l10n.style(AppTextStyles.body.copyWith(
                                   fontSize: 11, color: c.textSecondary)),
                             ),
@@ -144,11 +168,21 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(children: [
-                          Icon(Icons.cloud_outlined,
-                              size: 20, color: c.accentStrong),
+                          Icon(
+                            snapshot == null
+                                ? Icons.cloud_outlined
+                                : weatherIcon(snapshot.weatherCode,
+                                    isDay: snapshot.isDay),
+                            size: 20,
+                            color: c.accentStrong,
+                          ),
                           const SizedBox(height: 3),
                           Text(
-                            l10n.tr('Partly Cloudy', 'غائم جزئياً'),
+                            snapshot == null
+                                ? l10n.tr('No Data', 'لا توجد بيانات')
+                                : weatherConditionLabel(
+                                    l10n, snapshot.weatherCode,
+                                    isDay: snapshot.isDay),
                             style: l10n.caps
                                 .copyWith(fontSize: 8, color: c.accentStrong),
                           ),
@@ -164,7 +198,12 @@ class _WeatherScreenState extends State<WeatherScreen> {
                         l10n,
                         Icons.umbrella_outlined,
                         l10n.tr('RAIN RISK', 'احتمال المطر'),
-                        l10n.tr('15% • Negligible', '١٥٪ • ضعيف'),
+                        snapshot == null
+                            ? '--'
+                            : l10n.tr(
+                                '${snapshot.rainChancePercent}%',
+                                '${snapshot.rainChancePercent}٪',
+                              ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -174,7 +213,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
                         l10n,
                         Icons.air,
                         l10n.tr('AIR CURRENT', 'سرعة الرياح'),
-                        l10n.tr('12 km/h WN', '١٢ كم/س شمال غرب'),
+                        snapshot == null
+                            ? '--'
+                            : '${snapshot.windRound} km/h',
                       ),
                     ),
                   ]),
@@ -182,23 +223,25 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   Row(children: [
                     Expanded(
                       child: Text(
-                        l10n.tr('Humidity: 58% • Air Quality: Pristine',
-                            'الرطوبة: ٥٨٪ • جودة الهواء: نقية'),
+                        snapshot == null
+                            ? l10n.tr('Weather data unavailable',
+                                'بيانات الطقس غير متاحة')
+                            : l10n.tr(
+                                'Humidity: ${snapshot.humidityPercent}% • Live from Open-Meteo',
+                                'الرطوبة: ${snapshot.humidityPercent}٪ • بيانات حية من Open-Meteo',
+                              ),
                         style: l10n.style(AppTextStyles.body.copyWith(
                             fontSize: 11, color: c.textSecondary)),
                       ),
                     ),
                     GestureDetector(
-                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.tr(
-                            'Location services — connect geolocator to enable.',
-                            'خدمات الموقع — اربط geolocator للتفعيل.',
-                          )),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const EditProfileScreen(),
                         ),
                       ),
                       child: Text(
-                        l10n.tr('Change Location ›', 'تغيير الموقع ‹'),
+                        l10n.tr('Change City ›', 'تغيير المدينة ‹'),
                         style: l10n.style(AppTextStyles.label.copyWith(
                             fontSize: 11, color: c.accentStrong)),
                       ),
