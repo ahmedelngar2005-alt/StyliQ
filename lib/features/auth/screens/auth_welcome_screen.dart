@@ -94,23 +94,6 @@ class AuthWelcomeScreen extends StatelessWidget {
             const SizedBox(height: 24),
             PillButton(
               label: l10n.tr(
-                  'Continue with Google', 'المتابعة باستخدام Google'),
-              variant: PillVariant.white,
-              leading: Icon(Icons.g_mobiledata, size: 26, color: c.textPrimary),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.tr(
-                      'Google sign-in — connect Firebase to enable.',
-                      'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
-                    )),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            PillButton(
-              label: l10n.tr(
                   'Continue with Email', 'المتابعة بالبريد الإلكتروني'),
               leading: Icon(Icons.mail_outline, size: 18, color: c.onAccent),
               onPressed: () =>

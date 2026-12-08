@@ -1,17 +1,23 @@
 # StyliQ 33-screen implementation checklist
 
 Source of truth for scope. Statuses: coded = Dart screen written and analyzing clean;
-golden = golden test renders at 390x844 and passes; visual = rendered output compared
-against Figma capture/crops at 100%; interactions = taps, validation, and mock flows
-exercised (not just rendered).
+renders = the screen is in the widget-render audits and paints without overflow
+(test/theme_system_audit_test.dart renders every screen in all 3 themes in EN and AR;
+test/responsiveness_audit_test.dart renders every screen at 5 viewports from 320x568 to
+412x915 in EN and AR); visual = rendered output compared against Figma capture/crops at
+100%; interactions = taps, validation, and mock flows exercised by hand.
 
-Caveat: an all-yes table is not comprehensive functional validation. Goldens prove
-first-frame rendering at 390x844; the 11 flow tests in test/flows_test.dart prove the
-wired routes and mock state changes (bottom nav, styling flow, theme apply, filters,
-settings rows, retry, login). Intentional demo-only controls are listed in
-docs/RUN_GUIDE_AR.md.
+Caveat: an all-yes table is not comprehensive functional validation. There are no
+golden-image tests in this repo. What the 47 tests in test/ actually prove: the 32 render
+tests in test/theme_system_audit_test.dart (first frames paint in every theme and
+language), the 5-viewport overflow sweep in test/responsiveness_audit_test.dart, the 7
+schema, migration, image and restart-persistence tests in
+test/sqlite_persistence_test.dart, one flow test that walks Home -> Wardrobe -> Filter &
+Settings -> ThemeGallery, and test/account_isolation_test.dart, which proves two accounts
+on one device keep separate wardrobes, style profiles and notifications.
+Intentional demo-only controls are listed in docs/RUN_GUIDE_AR.md.
 
-| # | Screen | Figma node | coded | golden | visual | interactions | notes |
+| # | Screen | Figma node | coded | renders | visual | interactions | notes |
 |---|--------|-----------|-------|--------|--------|--------------|-------|
 | 1 | Splash | 30-2 | yes | yes | yes | partial | auto-advance timer |
 | 2 | Onboarding-DigitalWardrobe | 30-295 | yes | yes | yes | partial | PageView step 1 of 3 |
@@ -19,11 +25,11 @@ docs/RUN_GUIDE_AR.md.
 | 4 | Onboarding-AIStylist | 2-5181 | yes | yes | yes | partial | PageView step 3 of 3 |
 | 5 | Welcome | 30-219 | yes | yes | yes | partial | hero uses replacement Unsplash photo |
 | 6 | AuthenticationWelcome | 30-923 | yes | yes | yes | partial | scrolls; bottom terms reachable |
-| 7 | CreateAccount | 30-393 | yes | yes | yes | partial | strength meter + validation on mock cubit |
-| 8 | Login | 30-829 | yes | yes | yes | partial | mock auth cubit, validation |
+| 7 | CreateAccount | 30-393 | yes | yes | yes | partial | strength meter + Firebase Auth, localized errors (empty fields, email in use, weak password) |
+| 8 | Login | 30-829 | yes | yes | yes | partial | Firebase Auth, localized errors (wrong password, unknown email, empty fields) |
 | 9 | GuestMode | 30-714 | yes | yes | yes | partial | AI row labeled Demo, no working-AI claim |
 | 10 | EmailVerification | 30-610 | yes | yes | yes | partial | 6-box code entry, mock verify |
-| 11 | ForgotPassword | 30-520 | yes | yes | yes | partial | mock send link |
+| 11 | ForgotPassword | 30-520 | yes | yes | yes | partial | Firebase password reset email |
 | 12 | Home | 30-1023 | yes | yes | yes | partial | recaptured at 100% in 5 sections (docs/figma_reference/home_sections/); replacement hero/curated photos |
 | 13 | NetworkError | 5-9929 | yes | yes | yes | partial | offline cache card with 3 archived photos; reconnect button; header on two rows for full title |
 | 14 | WardrobeFilter | 5-9632 | yes | yes | yes | partial | long frame; filter groups + palette grid; 4th active chip label Charcoal inferred from cut capture |
@@ -46,6 +52,8 @@ docs/RUN_GUIDE_AR.md.
 | 31 | EditProfile | 2-6114 | yes | yes | yes | partial | recaptured at 100% (editprofile_sections/); form fields, bias segmented, location sync, save/cancel pop |
 | 32 | MyStyleProfile | 2-5555 | yes | yes | yes | partial | recaptured at 100% (mystyle_sections/); moodboard is 2x2 collage of wardrobe assets |
 | 33 | LanguageSelection | 2-4322 | yes | yes | yes | partial | recaptured at 100% (language_sections/); cards wired to LocaleCubit toggle; Arabic preview renders RTL with Cairo fallback |
+| 34 | StyleOnboarding | — | yes | no | no | partial | First-run six-style picker (Casual, Classic, Formal, Sporty, Streetwear, Smart Casual) added after the Figma handoff; saves preferred_styles and style_onboarding_completed per account |
 
 Counting rule: one Figma frame = one screen; the three onboarding frames are three
-screens. Placeholder Home does not count as implemented.
+screens. Placeholder Home does not count as implemented. Row 34 has no Figma frame yet
+and is not covered by the render audits.

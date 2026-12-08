@@ -116,11 +116,37 @@ class AppDatabase {
       await db.execute(sql);
     }
     await _applyV2Additions(db);
+    await _applyV3Additions(db);
   }
 
   Future<void> _migrate(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2 && newVersion >= 2) {
       await _applyV2Additions(db);
+    }
+    if (oldVersion < 3 && newVersion >= 3) {
+      await _applyV3Additions(db);
+    }
+  }
+
+  /// v3: every account owns its rows. `firebase_uid` links a Firebase user to
+  /// its local profile; `mood` and `style_onboarding_completed` live on the
+  /// style profile.
+  Future<void> _applyV3Additions(Database db) async {
+    await _ensureColumn(db, DbSchema.userProfile, 'firebase_uid', 'TEXT');
+    await _ensureColumn(
+      db,
+      DbSchema.styleProfile,
+      'mood',
+      "TEXT NOT NULL DEFAULT 'Confident'",
+    );
+    await _ensureColumn(
+      db,
+      DbSchema.styleProfile,
+      'style_onboarding_completed',
+      'INTEGER NOT NULL DEFAULT 0',
+    );
+    for (final sql in DbSchema.v3Indexes) {
+      await db.execute(sql);
     }
   }
 
@@ -598,6 +624,134 @@ class AppDatabase {
         }
       }
     });
+  }
+
+  /// Copies the starter wardrobe, style profile, outfits and notifications of
+  /// the seeded demo profile (row 1) to [userId]. Called when an account signs
+  /// in for the first time, so every account owns its own copy of the sample
+  /// content instead of reading row 1's data.
+  Future<void> seedUserContent(int userId) async {
+    await init();
+    if (userId <= 1) return;
+
+    final existing = Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${DbSchema.clothingItems} WHERE user_id = ?',
+            [userId],
+          ),
+        ) ??
+        0;
+    if (existing > 0) return;
+
+    final now = DateTime.now().toIso8601String();
+    await db.transaction((txn) async {
+      await _seedStyleProfileFor(txn, userId, now);
+
+      // Starter items, copied so the new account owns real rows.
+      final itemRows = await txn.query(
+        DbSchema.clothingItems,
+        where: 'user_id = ?',
+        whereArgs: [1],
+      );
+      final itemIdMap = <int, int>{};
+      for (final row in itemRows) {
+        final copy = Map<String, Object?>.from(row)
+          ..remove('id')
+          ..['user_id'] = userId
+          ..['uuid'] = '${row['uuid']}-u$userId'
+          ..['is_favorite'] = 0
+          ..['created_at'] = now
+          ..['updated_at'] = now;
+        itemIdMap[row['id'] as int] =
+            await txn.insert(DbSchema.clothingItems, copy);
+      }
+
+      // Curated outfits plus their item links.
+      final outfitRows = await txn.query(
+        DbSchema.outfits,
+        where: 'user_id = ?',
+        whereArgs: [1],
+      );
+      for (final row in outfitRows) {
+        final sourceId = row['id'] as int;
+        final copy = Map<String, Object?>.from(row)
+          ..remove('id')
+          ..['user_id'] = userId
+          ..['uuid'] = '${row['uuid']}-u$userId'
+          ..['is_saved'] = 0
+          ..['created_at'] = now
+          ..['updated_at'] = now;
+        final newOutfitId = await txn.insert(DbSchema.outfits, copy);
+
+        final slots = await txn.query(
+          DbSchema.outfitItems,
+          where: 'outfit_id = ?',
+          whereArgs: [sourceId],
+        );
+        for (final slot in slots) {
+          final mappedItem = itemIdMap[slot['clothing_item_id'] as int];
+          if (mappedItem == null) continue;
+          await txn.insert(DbSchema.outfitItems, {
+            'outfit_id': newOutfitId,
+            'clothing_item_id': mappedItem,
+            'slot_label': slot['slot_label'],
+            'sort_order': slot['sort_order'],
+          });
+        }
+      }
+
+      // Starter notifications.
+      final notifRows = await txn.query(
+        DbSchema.notifications,
+        where: 'user_id = ?',
+        whereArgs: [1],
+      );
+      for (final row in notifRows) {
+        final copy = Map<String, Object?>.from(row)
+          ..remove('id')
+          ..['user_id'] = userId
+          ..['is_read'] = 0
+          ..['created_at'] = now;
+        await txn.insert(DbSchema.notifications, copy);
+      }
+    });
+  }
+
+  Future<void> _seedStyleProfileFor(
+    Transaction txn,
+    int userId,
+    String now,
+  ) async {
+    final styleCount = Sqflite.firstIntValue(
+          await txn.rawQuery(
+            'SELECT COUNT(*) FROM ${DbSchema.styleProfile} WHERE user_id = ?',
+            [userId],
+          ),
+        ) ??
+        0;
+    if (styleCount > 0) return;
+
+    final templateRows = await txn.query(
+      DbSchema.styleProfile,
+      where: 'user_id = ?',
+      whereArgs: [1],
+      limit: 1,
+    );
+    if (templateRows.isEmpty) {
+      await txn.insert(DbSchema.styleProfile, {
+        'user_id': userId,
+        'updated_at': now,
+      });
+      return;
+    }
+
+    final copy = Map<String, Object?>.from(templateRows.first)
+      ..remove('id')
+      ..['user_id'] = userId
+      ..['style_onboarding_completed'] = 0
+      ..['moodboard_image_paths_json'] = jsonEncode(<String>[])
+      ..['updated_at'] = now;
+    await txn.insert(DbSchema.styleProfile, copy);
   }
 
   /// Closes the database connection (mainly for tests).

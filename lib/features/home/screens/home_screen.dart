@@ -16,6 +16,8 @@ import '../../wardrobe/screens/add_new_clothing_screen.dart';
 import '../../wardrobe/screens/clothing_details_screen.dart';
 import '../../wardrobe/screens/empty_favorites_screen.dart';
 import '../../wardrobe/screens/my_wardrobe_screen.dart';
+import '../../weather/cubit/weather_cubit.dart';
+import '../../weather/weather_text.dart';
 import '../data/mock_home_data.dart';
 
 /// Home Screen — Figma node 30-1023 (390 x 2063 scroll content).
@@ -33,6 +35,8 @@ class HomeScreen extends StatelessWidget {
     final c    = StyliQColors.of(context);
     final profileState = maybeWatchCubit<ProfileCubit>(context)?.state;
     final wardrobeState = maybeWatchCubit<WardrobeCubit>(context)?.state;
+    final weatherState = maybeWatchCubit<WeatherCubit>(context)?.state ??
+        const WeatherState();
     final firstName = profileState?.profile.firstName ?? (ar ? 'أليكس' : 'Alex');
     final greetingText = ar ? 'صباح الخير، $firstName' : 'Good Morning, $firstName';
     final totalGarments = wardrobeState?.stats.totalItems;
@@ -97,7 +101,7 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(width: 5),
                           Flexible(
                             child: Text(
-                              data.weatherLine(isArabic: ar),
+                              weatherSummaryLine(l10n, weatherState),
                               style: l10n.style(AppTextStyles.body
                                   .copyWith(fontSize: 12, color: c.textSecondary)),
                               overflow: TextOverflow.ellipsis,

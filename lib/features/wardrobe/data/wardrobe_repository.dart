@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/db_schema.dart';
+import '../../../core/session/user_session.dart';
 import '../../../core/storage/local_image_storage.dart';
 import '../models/clothing_category.dart';
 import '../models/clothing_item.dart';
@@ -112,8 +113,8 @@ class WardrobeRepository {
     String sortBy = 'recent',
   }) async {
     await _db.init();
-    final whereClauses = <String>[];
-    final args = <Object?>[];
+    final whereClauses = <String>['i.user_id = ?'];
+    final args = <Object?>[UserSession.instance.localUserId];
 
     if (categorySlug != null &&
         categorySlug.isNotEmpty &&
@@ -168,9 +169,9 @@ class WardrobeRepository {
       SELECT i.*, c.slug AS category_slug
       FROM ${DbSchema.clothingItems} i
       INNER JOIN ${DbSchema.clothingCategories} c ON i.category_id = c.id
-      WHERE i.id = ?
+      WHERE i.id = ? AND i.user_id = ?
       LIMIT 1
-    ''', [id]);
+    ''', [id, UserSession.instance.localUserId]);
     if (rows.isEmpty) return null;
     return ClothingItem.fromMap(rows.first);
   }
@@ -224,11 +225,13 @@ class WardrobeRepository {
           final dup = await txn.query(
             DbSchema.clothingItems,
             where:
-                'LOWER(name) = ? AND category_id = ? AND LOWER(color_name) = ?',
+                'LOWER(name) = ? AND category_id = ? AND LOWER(color_name) = ? '
+                    'AND user_id = ?',
             whereArgs: [
               item.name.trim().toLowerCase(),
               categoryId,
               item.colorName.trim().toLowerCase(),
+              UserSession.instance.localUserId,
             ],
             limit: 1,
           );
@@ -242,6 +245,7 @@ class WardrobeRepository {
 
         final candidate = item.copyWith(
           uuid: uuid,
+          userId: UserSession.instance.localUserId,
           categoryId: categoryId,
           imagePath: resolvedImagePath,
           isAssetImage: resolvedIsAsset,
@@ -320,6 +324,7 @@ class WardrobeRepository {
 
     final now = DateTime.now().toIso8601String();
     final updated = item.copyWith(
+      userId: UserSession.instance.localUserId,
       imagePath: resolvedImagePath,
       isAssetImage: resolvedIsAsset,
       updatedAt: now,
@@ -329,8 +334,8 @@ class WardrobeRepository {
       await txn.update(
         DbSchema.clothingItems,
         updated.toMap(),
-        where: 'id = ?',
-        whereArgs: [updated.id],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [updated.id, updated.userId],
       );
       if (updated.isFavorite) {
         await txn.insert(
@@ -346,8 +351,8 @@ class WardrobeRepository {
       } else {
         await txn.delete(
           DbSchema.favorites,
-          where: 'target_type = ? AND target_id = ?',
-          whereArgs: ['clothing_item', updated.id!],
+          where: 'user_id = ? AND target_type = ? AND target_id = ?',
+          whereArgs: [updated.userId, 'clothing_item', updated.id!],
         );
       }
     });
@@ -360,15 +365,16 @@ class WardrobeRepository {
   }
 
   /// Toggles favorite status of [itemId] inside a transaction.
-  Future<bool> toggleClothingFavorite(int itemId, {int userId = 1}) async {
+  Future<bool> toggleClothingFavorite(int itemId, {int? userId}) async {
     await _db.init();
+    final uid = userId ?? UserSession.instance.localUserId;
     final now = DateTime.now().toIso8601String();
     return _db.transaction((txn) async {
       final rows = await txn.query(
         DbSchema.clothingItems,
         columns: ['is_favorite'],
-        where: 'id = ?',
-        whereArgs: [itemId],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [itemId, uid],
         limit: 1,
       );
       if (rows.isEmpty) return false;
@@ -378,15 +384,15 @@ class WardrobeRepository {
       await txn.update(
         DbSchema.clothingItems,
         {'is_favorite': next ? 1 : 0, 'updated_at': now},
-        where: 'id = ?',
-        whereArgs: [itemId],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [itemId, uid],
       );
 
       if (next) {
         await txn.insert(
           DbSchema.favorites,
           {
-            'user_id': userId,
+            'user_id': uid,
             'target_type': 'clothing_item',
             'target_id': itemId,
             'created_at': now,
@@ -397,7 +403,7 @@ class WardrobeRepository {
         await txn.delete(
           DbSchema.favorites,
           where: 'user_id = ? AND target_type = ? AND target_id = ?',
-          whereArgs: [userId, 'clothing_item', itemId],
+          whereArgs: [uid, 'clothing_item', itemId],
         );
       }
       return next;
@@ -408,14 +414,15 @@ class WardrobeRepository {
   /// transactionally, then removes its managed image file if unreferenced.
   Future<void> deleteClothingItem(int itemId) async {
     await _db.init();
+    final uid = UserSession.instance.localUserId;
     String? imagePathToDelete;
 
     await _db.transaction((txn) async {
       final rows = await txn.query(
         DbSchema.clothingItems,
         columns: ['image_path', 'is_asset_image'],
-        where: 'id = ?',
-        whereArgs: [itemId],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [itemId, uid],
         limit: 1,
       );
       if (rows.isEmpty) return;
@@ -427,8 +434,8 @@ class WardrobeRepository {
 
       await txn.delete(
         DbSchema.favorites,
-        where: 'target_type = ? AND target_id = ?',
-        whereArgs: ['clothing_item', itemId],
+        where: 'user_id = ? AND target_type = ? AND target_id = ?',
+        whereArgs: [uid, 'clothing_item', itemId],
       );
       await txn.delete(
         DbSchema.outfitItems,
@@ -437,8 +444,8 @@ class WardrobeRepository {
       );
       await txn.delete(
         DbSchema.clothingItems,
-        where: 'id = ?',
-        whereArgs: [itemId],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [itemId, uid],
       );
     });
 
@@ -466,17 +473,25 @@ class WardrobeRepository {
     List<ClothingItem>? preloadedItems,
   }) async {
     await _db.init();
+    final uid = UserSession.instance.localUserId;
+    final outfitWhere = savedOnly ? 'user_id = ? AND is_saved = 1' : 'user_id = ?';
     final outfitFuture = _db.db.query(
       DbSchema.outfits,
-      where: savedOnly ? 'is_saved = 1' : null,
+      where: outfitWhere,
+      whereArgs: [uid],
       orderBy: 'is_todays_pick DESC, created_at DESC, id DESC',
     );
     final itemsFuture = preloadedItems != null
         ? Future.value(preloadedItems)
         : getClothingItems();
-    final slotsFuture = _db.db.query(
-      DbSchema.outfitItems,
-      orderBy: 'sort_order ASC, id ASC',
+    final slotsFuture = _db.db.rawQuery(
+      '''
+      SELECT s.* FROM ${DbSchema.outfitItems} s
+      INNER JOIN ${DbSchema.outfits} o ON o.id = s.outfit_id
+      WHERE o.user_id = ?
+      ORDER BY s.sort_order ASC, s.id ASC
+      ''',
+      [uid],
     );
 
     final results = await Future.wait([outfitFuture, itemsFuture, slotsFuture]);
@@ -510,6 +525,7 @@ class WardrobeRepository {
     await _db.init();
     final now = DateTime.now().toIso8601String();
     final uuid = outfit.uuid.isEmpty ? _nextUuid('outfit') : outfit.uuid;
+    final uid = UserSession.instance.localUserId;
 
     return _db.transaction((txn) async {
       late int outfitId;
@@ -517,9 +533,9 @@ class WardrobeRepository {
         outfitId = outfit.id!;
         await txn.update(
           DbSchema.outfits,
-          outfit.copyWith(uuid: uuid, updatedAt: now).toMap(),
-          where: 'id = ?',
-          whereArgs: [outfitId],
+          outfit.copyWith(uuid: uuid, userId: uid, updatedAt: now).toMap(),
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [outfitId, uid],
         );
         await txn.delete(
           DbSchema.outfitItems,
@@ -529,6 +545,7 @@ class WardrobeRepository {
       } else {
         final candidate = outfit.copyWith(
           uuid: uuid,
+          userId: uid,
           createdAt: outfit.createdAt.isEmpty ? now : outfit.createdAt,
           updatedAt: now,
         );
@@ -551,7 +568,7 @@ class WardrobeRepository {
         await txn.insert(
           DbSchema.favorites,
           {
-            'user_id': outfit.userId,
+            'user_id': uid,
             'target_type': 'outfit',
             'target_id': outfitId,
             'created_at': now,
@@ -562,28 +579,30 @@ class WardrobeRepository {
         await txn.delete(
           DbSchema.favorites,
           where: 'user_id = ? AND target_type = ? AND target_id = ?',
-          whereArgs: [outfit.userId, 'outfit', outfitId],
+          whereArgs: [uid, 'outfit', outfitId],
         );
       }
 
       return outfit.copyWith(
         id: outfitId,
         uuid: uuid,
+        userId: uid,
         createdAt: outfit.createdAt.isEmpty ? now : outfit.createdAt,
         updatedAt: now,
       );
     });
   }
 
-  Future<bool> toggleOutfitSaved(int outfitId, {int userId = 1}) async {
+  Future<bool> toggleOutfitSaved(int outfitId, {int? userId}) async {
     await _db.init();
+    final uid = userId ?? UserSession.instance.localUserId;
     final now = DateTime.now().toIso8601String();
     return _db.transaction((txn) async {
       final rows = await txn.query(
         DbSchema.outfits,
         columns: ['is_saved'],
-        where: 'id = ?',
-        whereArgs: [outfitId],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [outfitId, uid],
         limit: 1,
       );
       if (rows.isEmpty) return false;
@@ -593,15 +612,15 @@ class WardrobeRepository {
       await txn.update(
         DbSchema.outfits,
         {'is_saved': next ? 1 : 0, 'updated_at': now},
-        where: 'id = ?',
-        whereArgs: [outfitId],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [outfitId, uid],
       );
 
       if (next) {
         await txn.insert(
           DbSchema.favorites,
           {
-            'user_id': userId,
+            'user_id': uid,
             'target_type': 'outfit',
             'target_id': outfitId,
             'created_at': now,
@@ -612,7 +631,7 @@ class WardrobeRepository {
         await txn.delete(
           DbSchema.favorites,
           where: 'user_id = ? AND target_type = ? AND target_id = ?',
-          whereArgs: [userId, 'outfit', outfitId],
+          whereArgs: [uid, 'outfit', outfitId],
         );
       }
       return next;
@@ -621,11 +640,12 @@ class WardrobeRepository {
 
   Future<void> deleteOutfit(int outfitId) async {
     await _db.init();
+    final uid = UserSession.instance.localUserId;
     await _db.transaction((txn) async {
       await txn.delete(
         DbSchema.favorites,
-        where: 'target_type = ? AND target_id = ?',
-        whereArgs: ['outfit', outfitId],
+        where: 'user_id = ? AND target_type = ? AND target_id = ?',
+        whereArgs: [uid, 'outfit', outfitId],
       );
       await txn.delete(
         DbSchema.outfitItems,
@@ -634,29 +654,38 @@ class WardrobeRepository {
       );
       await txn.delete(
         DbSchema.outfits,
-        where: 'id = ?',
-        whereArgs: [outfitId],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [outfitId, uid],
       );
     });
   }
 
   Future<WardrobeStats> getStats() async {
     await _db.init();
+    final uid = UserSession.instance.localUserId;
     final results = await Future.wait([
-      _db.db.rawQuery('SELECT COUNT(*) FROM ${DbSchema.clothingItems}'),
       _db.db.rawQuery(
-        'SELECT COUNT(*) FROM ${DbSchema.clothingItems} WHERE is_favorite = 1',
+        'SELECT COUNT(*) FROM ${DbSchema.clothingItems} WHERE user_id = ?',
+        [uid],
       ),
       _db.db.rawQuery(
-        'SELECT COUNT(*) FROM ${DbSchema.outfits} WHERE is_saved = 1',
+        'SELECT COUNT(*) FROM ${DbSchema.clothingItems} '
+            'WHERE is_favorite = 1 AND user_id = ?',
+        [uid],
+      ),
+      _db.db.rawQuery(
+        'SELECT COUNT(*) FROM ${DbSchema.outfits} '
+            'WHERE is_saved = 1 AND user_id = ?',
+        [uid],
       ),
       _db.db.rawQuery('''
         SELECT c.slug, COUNT(i.id) AS total
         FROM ${DbSchema.clothingCategories} c
-        LEFT JOIN ${DbSchema.clothingItems} i ON i.category_id = c.id
+        LEFT JOIN ${DbSchema.clothingItems} i
+          ON i.category_id = c.id AND i.user_id = ?
         WHERE c.parent_id IS NULL
         GROUP BY c.id, c.slug
-      '''),
+      ''', [uid]),
     ]);
 
     final totalItems = Sqflite.firstIntValue(results[0]) ?? 0;

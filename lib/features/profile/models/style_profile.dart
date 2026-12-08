@@ -36,10 +36,12 @@ class StyleProfile extends Equatable {
     this.formalityLevel = 'Smart Casual',
     this.climateRigidity = 'Balanced',
     this.silhouetteVolume = 'Relaxed',
+    this.mood = 'Confident',
     this.stylistDirectives = '',
     this.selectedOccasion = 'Work & Executive',
     this.atmosphericFilterEnabled = true,
     this.moodboardImagePaths = const [],
+    this.styleOnboardingCompleted = false,
     this.updatedAt = '',
   });
 
@@ -53,10 +55,17 @@ class StyleProfile extends Equatable {
   final String formalityLevel;
   final String climateRigidity;
   final String silhouetteVolume;
+
+  /// How the user wants to feel today (Confident, Cozy, Playful, Focused,
+  /// Romantic, Bold). Saved with the profile and read by the stylist flow.
+  final String mood;
   final String stylistDirectives;
   final String selectedOccasion;
   final bool atmosphericFilterEnabled;
   final List<String> moodboardImagePaths;
+
+  /// True once the user has been through the six-style onboarding.
+  final bool styleOnboardingCompleted;
   final String updatedAt;
 
   StyleProfile copyWith({
@@ -70,10 +79,12 @@ class StyleProfile extends Equatable {
     String? formalityLevel,
     String? climateRigidity,
     String? silhouetteVolume,
+    String? mood,
     String? stylistDirectives,
     String? selectedOccasion,
     bool? atmosphericFilterEnabled,
     List<String>? moodboardImagePaths,
+    bool? styleOnboardingCompleted,
     String? updatedAt,
   }) {
     return StyleProfile(
@@ -87,11 +98,14 @@ class StyleProfile extends Equatable {
       formalityLevel: formalityLevel ?? this.formalityLevel,
       climateRigidity: climateRigidity ?? this.climateRigidity,
       silhouetteVolume: silhouetteVolume ?? this.silhouetteVolume,
+      mood: mood ?? this.mood,
       stylistDirectives: stylistDirectives ?? this.stylistDirectives,
       selectedOccasion: selectedOccasion ?? this.selectedOccasion,
       atmosphericFilterEnabled:
           atmosphericFilterEnabled ?? this.atmosphericFilterEnabled,
       moodboardImagePaths: moodboardImagePaths ?? this.moodboardImagePaths,
+      styleOnboardingCompleted:
+          styleOnboardingCompleted ?? this.styleOnboardingCompleted,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -107,10 +121,12 @@ class StyleProfile extends Equatable {
         'formality_level': formalityLevel,
         'climate_rigidity': climateRigidity,
         'silhouette_volume': silhouetteVolume,
+        'mood': mood,
         'stylist_directives': stylistDirectives,
         'selected_occasion': selectedOccasion,
         'atmospheric_filter_enabled': atmosphericFilterEnabled ? 1 : 0,
         'moodboard_image_paths_json': jsonEncode(moodboardImagePaths),
+        'style_onboarding_completed': styleOnboardingCompleted ? 1 : 0,
         'updated_at': updatedAt,
       };
 
@@ -126,12 +142,15 @@ class StyleProfile extends Equatable {
       formalityLevel: (map['formality_level'] as String?) ?? 'Smart Casual',
       climateRigidity: (map['climate_rigidity'] as String?) ?? 'Balanced',
       silhouetteVolume: (map['silhouette_volume'] as String?) ?? 'Relaxed',
+      mood: (map['mood'] as String?) ?? 'Confident',
       stylistDirectives: (map['stylist_directives'] as String?) ?? '',
       selectedOccasion:
           (map['selected_occasion'] as String?) ?? 'Work & Executive',
       atmosphericFilterEnabled:
           ((map['atmospheric_filter_enabled'] as int?) ?? 1) == 1,
       moodboardImagePaths: _decodeStringList(map['moodboard_image_paths_json']),
+      styleOnboardingCompleted:
+          ((map['style_onboarding_completed'] as int?) ?? 0) == 1,
       updatedAt: (map['updated_at'] as String?) ?? '',
     );
   }
@@ -159,10 +178,12 @@ class StyleProfile extends Equatable {
         formalityLevel,
         climateRigidity,
         silhouetteVolume,
+        mood,
         stylistDirectives,
         selectedOccasion,
         atmosphericFilterEnabled,
         moodboardImagePaths,
+        styleOnboardingCompleted,
         updatedAt,
       ];
 }

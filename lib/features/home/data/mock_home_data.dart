@@ -103,8 +103,8 @@ class MockHomeRepository {
   String proTipTitle({bool isArabic = false}) =>
       isArabic ? 'نصيحة المنسّق الذهبية' : "Stylist's Pro Tip";
   String proTipBody({bool isArabic = false}) => isArabic
-      ? 'درجة الحرارة المعتدلة ١٨°م مثالية للتنسيق بطبقات خفيفة دون ثقل. ألقِ البونشو الكروشيه على كتفيك أثناء جولة المعرض بعد الظهر لإطلالة عصرية انسيابية.'
-      : 'The mild 18°C forecast makes today perfect for layering without bulk. '
-          'Drape the crochet poncho over your shoulders during the afternoon gallery '
-          'walk for natural editorial movement.';
+      ? 'الطبقات الخفيفة هي مفتاح اليوم. ألقِ البونشو الكروشيه على كتفيك أثناء جولة المعرض بعد الظهر لإطلالة عصرية انسيابية.'
+      : 'Light layering is the move today. Drape the crochet poncho over your '
+          'shoulders during the afternoon gallery walk for natural editorial '
+          'movement.';
 }

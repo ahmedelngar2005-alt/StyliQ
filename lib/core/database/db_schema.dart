@@ -2,7 +2,7 @@
 class DbSchema {
   DbSchema._();
 
-  static const int currentVersion = 2;
+  static const int currentVersion = 3;
   static const String databaseName = 'styliq_atelier.db';
 
   // Table names
@@ -192,5 +192,11 @@ class DbSchema {
     'CREATE INDEX IF NOT EXISTS idx_outfit_items_clothing ON $outfitItems(clothing_item_id)',
     'CREATE INDEX IF NOT EXISTS idx_favorites_user_target ON $favorites(user_id, target_type, target_id)',
     'CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON $notifications(user_id, is_read)',
+  ];
+
+  /// Columns and indexes introduced in schema v3: per-account ownership
+  /// (`user_profile.firebase_uid`) plus the style onboarding flag and mood.
+  static const List<String> v3Indexes = [
+    'CREATE UNIQUE INDEX IF NOT EXISTS idx_user_profile_firebase_uid ON $userProfile(firebase_uid)',
   ];
 }

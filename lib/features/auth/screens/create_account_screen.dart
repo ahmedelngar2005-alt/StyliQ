@@ -5,8 +5,11 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
-import '../../profile/cubit/profile_cubit.dart';
+import '../auth_error_text.dart';
 import '../cubit/auth_cubit.dart';
+import '../domain/auth_error.dart';
+import '../post_auth_navigation.dart';
+import '../widgets/auth_error_banner.dart';
 
 /// Create Account (Figma: Create Account Screen, node 30-393).
 class CreateAccountScreen extends StatefulWidget {
@@ -42,6 +45,34 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     _password.dispose();
     _confirm.dispose();
     super.dispose();
+  }
+
+  void _submit() {
+    final cubit = context.read<AuthCubit>();
+    cubit.clearError();
+    final name = _name.text.trim();
+    final email = _email.text.trim();
+
+    if (name.isEmpty) {
+      cubit.reportLocalError(AuthErrorCode.emptyName);
+      return;
+    }
+    if (email.isEmpty) {
+      cubit.reportLocalError(AuthErrorCode.emptyEmail);
+      return;
+    }
+    if (_password.text.isEmpty) {
+      cubit.reportLocalError(AuthErrorCode.emptyPassword);
+      return;
+    }
+    if (_confirm.text.isNotEmpty && _password.text != _confirm.text) {
+      cubit.reportLocalError(AuthErrorCode.passwordMismatch);
+      return;
+    }
+
+    MockProfile.name = name;
+    MockProfile.email = email;
+    cubit.createAccount(name, email, _password.text);
   }
 
   int get _strength {
@@ -221,81 +252,30 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             ),
             const SizedBox(height: 20),
             BlocConsumer<AuthCubit, AuthState>(
+              listenWhen: (previous, current) =>
+                  previous.status != current.status ||
+                  previous.error != current.error,
               listener: (context, state) {
                 if (state.status == AuthStatus.authenticated) {
-                  maybeReadCubit<ProfileCubit>(context)?.load(force: true);
-                  Navigator.of(context)
-                      .pushNamedAndRemoveUntil('/home', (r) => false);
+                  continueAfterAuth(context);
                 }
               },
-              builder: (context, state) => PillButton(
-                label: state.status == AuthStatus.submitting
-                    ? l10n.tr('Creating…', 'جارٍ الإنشاء…')
-                    : l10n.tr('Create Account', 'إنشاء حساب'),
-                showArrow: true,
-                onPressed: _agree && state.status != AuthStatus.submitting
-                    ? () {
-                        if (_confirm.text.isNotEmpty &&
-                            _password.text != _confirm.text) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.tr(
-                                'Passwords do not match.',
-                                'كلمتا المرور غير متطابقتين.',
-                              )),
-                            ),
-                          );
-                          return;
-                        }
-                        if (_name.text.trim().isNotEmpty) {
-                          MockProfile.name = _name.text.trim();
-                        }
-                        if (_email.text.trim().isNotEmpty) {
-                          MockProfile.email = _email.text.trim();
-                        }
-                        context.read<AuthCubit>().createAccount(
-                              _name.text,
-                              _email.text,
-                              _password.text,
-                            );
-                      }
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(child: Divider(color: c.border)),
-                Flexible(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      l10n.tr('OR CONTINUE WITH', 'أو المتابعة عبر'),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: l10n.caps.copyWith(color: c.accentStrong),
+              builder: (context, state) {
+                final error = state.error;
+                return Column(
+                  children: [
+                    if (error != null)
+                      AuthErrorBanner(message: authErrorText(l10n, error)),
+                    PillButton(
+                      label: state.status == AuthStatus.submitting
+                          ? l10n.tr('Creating…', 'جارٍ الإنشاء…')
+                          : l10n.tr('Create Account', 'إنشاء حساب'),
+                      showArrow: true,
+                      onPressed: _agree && state.status != AuthStatus.submitting
+                          ? _submit
+                          : null,
                     ),
-                  ),
-                ),
-                Expanded(child: Divider(color: c.border)),
-              ],
-            ),
-            const SizedBox(height: 20),
-            PillButton(
-              label: l10n.tr(
-                  'Continue with Google', 'المتابعة باستخدام Google'),
-              variant: PillVariant.white,
-              leading: Icon(Icons.g_mobiledata, size: 26, color: c.textPrimary),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.tr(
-                      'Google sign-in — connect Firebase to enable.',
-                      'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
-                    )),
-                  ),
+                  ],
                 );
               },
             ),

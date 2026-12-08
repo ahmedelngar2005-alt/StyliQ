@@ -11,6 +11,7 @@ class UserProfile extends Equatable {
     this.stylingBias = 'Feminine',
     this.city = 'Paris, France',
     this.avatarPath,
+    this.firebaseUid,
     this.membershipTier = 'ATELIER SALON MEMBER',
     this.isGuest = false,
     this.isAuthenticated = false,
@@ -26,6 +27,9 @@ class UserProfile extends Equatable {
   final String stylingBias;
   final String city;
   final String? avatarPath;
+
+  /// Firebase uid of the account that owns this row, null for guest mode.
+  final String? firebaseUid;
   final String membershipTier;
   final bool isGuest;
   final bool isAuthenticated;
@@ -48,6 +52,7 @@ class UserProfile extends Equatable {
     String? city,
     String? avatarPath,
     bool clearAvatarPath = false,
+    String? firebaseUid,
     String? membershipTier,
     bool? isGuest,
     bool? isAuthenticated,
@@ -63,6 +68,7 @@ class UserProfile extends Equatable {
       stylingBias: stylingBias ?? this.stylingBias,
       city: city ?? this.city,
       avatarPath: clearAvatarPath ? null : (avatarPath ?? this.avatarPath),
+      firebaseUid: firebaseUid ?? this.firebaseUid,
       membershipTier: membershipTier ?? this.membershipTier,
       isGuest: isGuest ?? this.isGuest,
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
@@ -80,6 +86,7 @@ class UserProfile extends Equatable {
         'styling_bias': stylingBias,
         'city': city,
         'avatar_path': avatarPath,
+        'firebase_uid': firebaseUid,
         'membership_tier': membershipTier,
         'is_guest': isGuest ? 1 : 0,
         'is_authenticated': isAuthenticated ? 1 : 0,
@@ -97,6 +104,7 @@ class UserProfile extends Equatable {
       stylingBias: (map['styling_bias'] as String?) ?? 'Feminine',
       city: (map['city'] as String?) ?? 'Paris, France',
       avatarPath: map['avatar_path'] as String?,
+      firebaseUid: map['firebase_uid'] as String?,
       membershipTier:
           (map['membership_tier'] as String?) ?? 'ATELIER SALON MEMBER',
       isGuest: ((map['is_guest'] as int?) ?? 0) == 1,
@@ -116,6 +124,7 @@ class UserProfile extends Equatable {
         stylingBias,
         city,
         avatarPath,
+        firebaseUid,
         membershipTier,
         isGuest,
         isAuthenticated,
