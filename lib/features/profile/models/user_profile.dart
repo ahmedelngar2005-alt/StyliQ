@@ -9,7 +9,7 @@ class UserProfile extends Equatable {
     required this.email,
     this.phone = '',
     this.stylingBias = 'Feminine',
-    this.city = 'Paris, France',
+    this.city = '',
     this.avatarPath,
     this.firebaseUid,
     this.membershipTier = 'ATELIER SALON MEMBER',
@@ -97,12 +97,12 @@ class UserProfile extends Equatable {
   factory UserProfile.fromMap(Map<String, Object?> map) {
     return UserProfile(
       id: (map['id'] as int?) ?? 1,
-      name: (map['name'] as String?) ?? 'Alexandra Vance',
-      handle: (map['handle'] as String?) ?? '@alexandravance',
-      email: (map['email'] as String?) ?? 'alexandra.vogue@atelier.com',
+      name: (map['name'] as String?) ?? '',
+      handle: (map['handle'] as String?) ?? '',
+      email: (map['email'] as String?) ?? '',
       phone: (map['phone'] as String?) ?? '',
       stylingBias: (map['styling_bias'] as String?) ?? 'Feminine',
-      city: (map['city'] as String?) ?? 'Paris, France',
+      city: (map['city'] as String?) ?? '',
       avatarPath: map['avatar_path'] as String?,
       firebaseUid: map['firebase_uid'] as String?,
       membershipTier:
