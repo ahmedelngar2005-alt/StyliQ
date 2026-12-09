@@ -377,7 +377,11 @@ class WardrobeRepository {
         whereArgs: [itemId, uid],
         limit: 1,
       );
-      if (rows.isEmpty) return false;
+      if (rows.isEmpty) {
+        // Nothing was toggled. Throwing keeps the caller from reporting a
+        // success that never happened.
+        throw StateError('No wardrobe item $itemId for user $uid.');
+      }
       final current = ((rows.first['is_favorite'] as int?) ?? 0) == 1;
       final next = !current;
 
