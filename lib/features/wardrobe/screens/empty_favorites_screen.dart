@@ -252,9 +252,20 @@ class _EmptyFavoritesScreenState extends State<EmptyFavoritesScreen> {
                           IconButton(
                             icon: Icon(Icons.favorite,
                                 color: c.error, size: 20),
-                            onPressed: () {
-                              if (item.id != null) {
-                                cubit?.toggleFavorite(item.id!);
+                            onPressed: () async {
+                              final itemId = item.id;
+                              if (itemId == null) return;
+                              final saved = await cubit?.toggleFavorite(itemId);
+                              if (!context.mounted) return;
+                              if (saved == null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.tr(
+                                      'Could not update favourites. Try again.',
+                                      'تعذّر تحديث المفضلة. حاول مرة أخرى.',
+                                    )),
+                                  ),
+                                );
                               }
                             },
                           ),
