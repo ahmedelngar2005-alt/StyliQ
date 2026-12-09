@@ -346,9 +346,21 @@ class _MyWardrobeScreenState extends State<MyWardrobeScreen> {
                       child: _PieceCard(
                         piece: entry.piece,
                         isFav: entry.isFav,
-                        onToggleFav: () {
+                        onToggleFav: () async {
                           if (useCubit && entry.itemId != null) {
-                            cubit.toggleFavorite(entry.itemId!);
+                            final saved =
+                                await cubit.toggleFavorite(entry.itemId!);
+                            if (!context.mounted) return;
+                            if (saved == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.tr(
+                                    'Could not update favourites. Try again.',
+                                    'تعذّر تحديث المفضلة. حاول مرة أخرى.',
+                                  )),
+                                ),
+                              );
+                            }
                           } else {
                             setState(() {
                               _fallbackFavorites.contains(entry.piece.image)
