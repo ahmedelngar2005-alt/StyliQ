@@ -32,6 +32,9 @@ class _ClothingDetailsScreenState extends State<ClothingDetailsScreen> {
       for (final item in cubit.state.items) {
         if (item.id == widget.itemId) return item;
       }
+      // An id that is not in this account's wardrobe must not fall back to a
+      // different garment.
+      return null;
     }
     return cubit.state.items.first;
   }
@@ -331,7 +334,7 @@ class _ClothingDetailsScreenState extends State<ClothingDetailsScreen> {
     final c    = StyliQColors.of(context);
     final cubit = maybeWatchCubit<WardrobeCubit>(context);
     final item  = _resolveItem(cubit);
-    final isFav = item?.isFavorite ?? true;
+    final isFav = item?.isFavorite ?? false;
     final imagePath = item?.imagePath ?? 'assets/images/wardrobe_coat.jpg';
     final categoryLabel = item != null
         ? item.categorySlug.toUpperCase()
@@ -390,26 +393,36 @@ class _ClothingDetailsScreenState extends State<ClothingDetailsScreen> {
                 const SizedBox(width: 6),
                 GestureDetector(
                   onTap: () async {
-                    if (cubit != null && item?.id != null) {
-                      final saved = await cubit.toggleFavorite(item!.id!);
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(saved
-                              ? l10n.tr('Saved to favourites.', 'تم الحفظ في المفضلة.')
-                              : l10n.tr('Removed from favourites.', 'تمت الإزالة من المفضلة.')),
-                        ),
-                      );
-                    } else {
+                    final itemId = item?.id;
+                    if (cubit == null || itemId == null) {
+                      // Nothing persisted to favourite, so there is nothing to
+                      // report as saved.
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(l10n.tr(
-                            'Saved to favourites.',
-                            'تم الحفظ في المفضلة.',
+                            'This piece is not saved yet, so it cannot be favourited.',
+                            'هذه القطعة غير محفوظة بعد، لذا لا يمكن إضافتها للمفضلة.',
                           )),
                         ),
                       );
+                      return;
                     }
+                    final saved = await cubit.toggleFavorite(itemId);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(saved == null
+                            ? l10n.tr(
+                                'Could not update favourites. Try again.',
+                                'تعذّر تحديث المفضلة. حاول مرة أخرى.',
+                              )
+                            : saved
+                                ? l10n.tr('Saved to favourites.',
+                                    'تم الحفظ في المفضلة.')
+                                : l10n.tr('Removed from favourites.',
+                                    'تمت الإزالة من المفضلة.')),
+                      ),
+                    );
                   },
                   child: _CircleBtn(
                     icon: isFav ? Icons.favorite : Icons.favorite_border,
