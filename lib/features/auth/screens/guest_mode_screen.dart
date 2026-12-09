@@ -4,8 +4,8 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
-import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/auth_cubit.dart';
+import '../post_auth_navigation.dart';
 
 /// Guest Mode (Figma: Guest Mode Screen, node 30-714).
 class GuestModeScreen extends StatelessWidget {
@@ -178,9 +178,12 @@ class GuestModeScreen extends StatelessWidget {
             BlocConsumer<AuthCubit, AuthState>(
               listener: (context, state) {
                 if (state.status == AuthStatus.guest) {
-                  maybeReadCubit<ProfileCubit>(context)?.load(force: true);
-                  Navigator.of(context)
-                      .pushNamedAndRemoveUntil('/home', (r) => false);
+                  // Guest data is its own account: reload everything so no
+                  // data from the account that was open before stays on screen.
+                  final navigator = Navigator.of(context);
+                  reloadAccountScopedData(context).then((_) {
+                    navigator.pushNamedAndRemoveUntil('/home', (r) => false);
+                  });
                 }
               },
               builder: (context, state) => PillButton(
