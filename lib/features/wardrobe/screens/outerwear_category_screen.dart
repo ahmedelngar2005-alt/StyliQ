@@ -326,7 +326,20 @@ class _OuterwearCategoryScreenState extends State<OuterwearCategoryScreen> {
                       : '${item.material} • ${item.style}',
                   outfits: item.wearCount,
                   isFav: item.isFavorite,
-                  onToggleFav: () => cubit.toggleFavorite(item.id!),
+                  onToggleFav: () async {
+                    final saved = await cubit.toggleFavorite(item.id!);
+                    if (!context.mounted) return;
+                    if (saved == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(l10n.tr(
+                            'Could not update favourites. Try again.',
+                            'تعذّر تحديث المفضلة. حاول مرة أخرى.',
+                          )),
+                        ),
+                      );
+                    }
+                  },
                   itemId: item.id,
                 ),
                 const SizedBox(height: 14),
