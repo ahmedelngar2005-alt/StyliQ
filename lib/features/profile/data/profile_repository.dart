@@ -22,6 +22,9 @@ class ProfileRepository {
   final LocalImageStorage _images;
 
   /// Profile of the account that owns the current session.
+  ///
+  /// A session without a row gets an empty one. The app never invents a demo
+  /// identity, and one account's profile is never shown for another.
   Future<UserProfile> getProfile() async {
     await _db.init();
     final session = UserSession.instance;
@@ -49,35 +52,11 @@ class ProfileRepository {
     }
 
     if (rows.isEmpty) {
-      rows = await _db.db.query(
-        DbSchema.userProfile,
-        orderBy: 'id ASC',
-        limit: 1,
+      final created = await _insertEmptyProfile(
+        rowId: session.isSignedIn ? null : session.localUserId,
+        firebaseUid: session.firebaseUid,
       );
-      if (rows.isNotEmpty && !session.isSignedIn) {
-        session.bind(localUserId: rows.first['id'] as int);
-      }
-    }
-
-    if (rows.isEmpty) {
-      final now = DateTime.now().toIso8601String();
-      final defaultProfile = UserProfile(
-        name: MockProfile.name,
-        handle: MockProfile.handle,
-        email: MockProfile.email,
-        phone: MockProfile.phone,
-        stylingBias: MockProfile.bias,
-        city: MockProfile.city,
-        createdAt: now,
-        updatedAt: now,
-      );
-      final id = await _db.db.insert(
-        DbSchema.userProfile,
-        defaultProfile.toMap()..remove('id'),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-      final created = defaultProfile.copyWith(id: id);
-      if (!session.isSignedIn) session.bind(localUserId: id);
+      if (!session.isSignedIn) session.bind(localUserId: created.id);
       _syncLegacyMock(created);
       return created;
     }
@@ -85,6 +64,27 @@ class ProfileRepository {
     final profile = UserProfile.fromMap(rows.first);
     _syncLegacyMock(profile);
     return profile;
+  }
+
+  /// Inserts an empty profile row: no invented name, handle, email or city.
+  Future<UserProfile> _insertEmptyProfile({
+    int? rowId,
+    String? firebaseUid,
+  }) async {
+    final now = DateTime.now().toIso8601String();
+    final draft = UserProfile(
+      name: '',
+      handle: '',
+      email: firebaseUid == null ? '' : '$firebaseUid@firebase.local',
+      firebaseUid: firebaseUid,
+      isGuest: firebaseUid == null,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final values = draft.toMap()..remove('id');
+    if (rowId != null) values['id'] = rowId;
+    final id = await _db.db.insert(DbSchema.userProfile, values);
+    return draft.copyWith(id: id);
   }
 
   /// Returns the local profile row for a signed-in Firebase user, creating it
@@ -158,7 +158,6 @@ class ProfileRepository {
           created.toMap()..remove('id'),
         );
         profile = created.copyWith(id: id);
-        await _db.seedUserContent(id);
       }
     }
 
@@ -278,28 +277,63 @@ class ProfileRepository {
     return updateStyleProfile(current.copyWith(moodboardImagePaths: paths));
   }
 
-  Future<UserProfile> resetToDefaultAccount() async {
+  /// Deletes everything the current account owns locally: wardrobe items,
+  /// outfits and their piece links, favourites, notifications, the style
+  /// profile, managed image files and the profile row itself.
+  ///
+  /// The Firebase account is not deleted here. The caller signs the account
+  /// out afterwards so a restart cannot rebind the deleted local row.
+  Future<void> deleteAccountData() async {
     await _db.init();
-    final current = await getProfile();
-    await _images.deleteManagedImage(current.avatarPath);
-    final now = DateTime.now().toIso8601String();
-    final reset = UserProfile(
-      id: current.id,
-      firebaseUid: current.firebaseUid,
-      name: 'Alexandra Vance',
-      handle: '@alexandravance',
-      email: 'alexandra.vogue@atelier.com',
-      phone: '+1 (555) 382-9014',
-      stylingBias: 'Feminine',
-      city: 'Paris, France',
-      avatarPath: null,
-      membershipTier: 'ATELIER SALON MEMBER',
-      isGuest: false,
-      isAuthenticated: false,
-      createdAt: current.createdAt.isEmpty ? now : current.createdAt,
-      updatedAt: now,
+    final session = UserSession.instance;
+    final profile = await getProfile();
+    final userId = profile.id;
+
+    final managedImages = <String>[];
+    final itemRows = await _db.db.query(
+      DbSchema.clothingItems,
+      columns: ['image_path', 'is_asset_image'],
+      where: 'user_id = ?',
+      whereArgs: [userId],
     );
-    return updateProfile(reset);
+    for (final row in itemRows) {
+      final path = row['image_path'] as String?;
+      final isAsset = ((row['is_asset_image'] as int?) ?? 0) == 1;
+      if (!isAsset && path != null && path.isNotEmpty) managedImages.add(path);
+    }
+
+    final style = await getStyleProfile(userId: userId);
+    managedImages.addAll(style.moodboardImagePaths);
+    final avatarPath = profile.avatarPath;
+    if (avatarPath != null && avatarPath.isNotEmpty) {
+      managedImages.add(avatarPath);
+    }
+
+    await _db.transaction((txn) async {
+      await txn.rawDelete(
+        'DELETE FROM ${DbSchema.outfitItems} WHERE outfit_id IN '
+        '(SELECT id FROM ${DbSchema.outfits} WHERE user_id = ?)',
+        [userId],
+      );
+      await txn.delete(DbSchema.outfits,
+          where: 'user_id = ?', whereArgs: [userId]);
+      await txn.delete(DbSchema.favorites,
+          where: 'user_id = ?', whereArgs: [userId]);
+      await txn.delete(DbSchema.clothingItems,
+          where: 'user_id = ?', whereArgs: [userId]);
+      await txn.delete(DbSchema.notifications,
+          where: 'user_id = ?', whereArgs: [userId]);
+      await txn.delete(DbSchema.styleProfile,
+          where: 'user_id = ?', whereArgs: [userId]);
+      await txn.delete(DbSchema.userProfile,
+          where: 'id = ?', whereArgs: [userId]);
+    });
+
+    for (final path in managedImages) {
+      await _images.deleteManagedImage(path);
+    }
+
+    session.bindGuest();
   }
 
   void _syncLegacyMock(UserProfile profile) {
