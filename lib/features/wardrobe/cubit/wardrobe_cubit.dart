@@ -424,7 +424,8 @@ class WardrobeCubit extends Cubit<WardrobeState> {
     }
   }
 
-  Future<bool> toggleFavorite(int itemId) async {
+  /// Returns the new favourite state, or null when the write failed.
+  Future<bool?> toggleFavorite(int itemId) async {
     try {
       final isFav = await _repo.toggleClothingFavorite(itemId);
       final updatedItems = state.items
@@ -443,7 +444,7 @@ class WardrobeCubit extends Cubit<WardrobeState> {
         status: WardrobeStatus.error,
         errorMessage: e.toString(),
       ));
-      return false;
+      return null;
     }
   }
 
@@ -485,6 +486,15 @@ class WardrobeCubit extends Cubit<WardrobeState> {
     List<OutfitItemSlot> items = const [],
     String notes = '',
   }) async {
+    if (items.isEmpty) {
+      // Saving without pieces would write an outfit row with no outfit_items,
+      // so the look would open empty. Refuse instead of saving half a look.
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: 'An outfit needs at least one piece.',
+      ));
+      return null;
+    }
     try {
       final saved = await _repo.saveOutfit(
         Outfit(
