@@ -105,11 +105,10 @@ class FirebaseAuthRepository implements AuthRepository {
         await _auth.signOut();
       }
     } catch (_) {}
+    // Guest rows belong to the guest profile, so signing out only rebinds the
+    // session: the account that was signed in keeps its own row untouched.
     UserSession.instance.bindGuest();
-    final profile = await _profileRepo.getProfile();
-    await _profileRepo.updateProfile(
-      profile.copyWith(isAuthenticated: false, isGuest: true),
-    );
+    await _profileRepo.getProfile();
   }
 
   @override
@@ -118,10 +117,7 @@ class FirebaseAuthRepository implements AuthRepository {
       await _auth.signOut();
     } catch (_) {}
     UserSession.instance.bindGuest();
-    final profile = await _profileRepo.getProfile();
-    await _profileRepo.updateProfile(
-      profile.copyWith(isAuthenticated: false, isGuest: false),
-    );
+    await _profileRepo.getProfile();
   }
 
   /// Binds the session to an account that is already signed in (app restart),
