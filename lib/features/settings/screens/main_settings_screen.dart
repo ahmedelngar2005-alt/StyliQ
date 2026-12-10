@@ -8,6 +8,7 @@ import 'package:styliq/core/theme/theme_cubit.dart';
 import 'package:styliq/core/widgets/styliq_image.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/auth/cubit/auth_cubit.dart';
+import 'package:styliq/features/auth/post_auth_navigation.dart';
 import 'package:styliq/features/notifications/screens/notifications_screen.dart';
 import 'package:styliq/features/profile/cubit/profile_cubit.dart';
 import 'package:styliq/features/profile/screens/edit_profile_screen.dart';
@@ -342,9 +343,7 @@ class _ActionRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (actionKey == 'logout') {
-          maybeReadCubit<AuthCubit>(context)?.signOut();
-          Navigator.of(context)
-              .pushNamedAndRemoveUntil('/login', (route) => false);
+          _logOut(context);
         } else if (actionKey == 'delete') {
           showDialog(
             context: context,
@@ -360,12 +359,7 @@ class _ActionRow extends StatelessWidget {
                   child: Text(l10n.tr('Cancel', 'إلغاء')),
                 ),
                 TextButton(
-                  onPressed: () async {
-                    final nav = Navigator.of(context);
-                    nav.pop();
-                    await maybeReadCubit<ProfileCubit>(context)?.resetAccount();
-                    nav.pushNamedAndRemoveUntil('/login', (route) => false);
-                  },
+                  onPressed: () => _deleteAccount(context),
                   child: Text(
                     l10n.tr('Delete', 'حذف'),
                     style: TextStyle(color: c.error),
@@ -393,4 +387,29 @@ class _ActionRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Signs the account out, reloads every account-scoped cubit so no data from
+/// the previous account stays on screen, then returns to the login screen.
+Future<void> _logOut(BuildContext context) async {
+  final navigator = Navigator.of(context);
+  await maybeReadCubit<AuthCubit>(context)?.signOut();
+  if (!context.mounted) return;
+  await reloadAccountScopedData(context);
+  if (!context.mounted) return;
+  navigator.pushNamedAndRemoveUntil('/login', (route) => false);
+}
+
+/// Deletes the account's wardrobe, outfits, notifications and profile row,
+/// signs it out, then reloads the now-empty data before returning to login.
+Future<void> _deleteAccount(BuildContext context) async {
+  final navigator = Navigator.of(context);
+  navigator.pop();
+  await maybeReadCubit<ProfileCubit>(context)?.deleteAccount();
+  if (!context.mounted) return;
+  await maybeReadCubit<AuthCubit>(context)?.signOut();
+  if (!context.mounted) return;
+  await reloadAccountScopedData(context);
+  if (!context.mounted) return;
+  navigator.pushNamedAndRemoveUntil('/login', (route) => false);
 }

@@ -54,22 +54,21 @@ class WardrobeFilterCriteria extends Equatable {
   }
 
   Map<String, Object?> toJson() => {
-    'categorySlug': categorySlug,
-    'colors': colors.toList(),
-    'season': season,
-    'materials': materials.toList(),
-    'styleArchetype': styleArchetype,
-    'sortBy': sortBy,
-  };
+        'categorySlug': categorySlug,
+        'colors': colors.toList(),
+        'season': season,
+        'materials': materials.toList(),
+        'styleArchetype': styleArchetype,
+        'sortBy': sortBy,
+      };
 
   factory WardrobeFilterCriteria.fromJson(Map<String, dynamic> map) {
     return WardrobeFilterCriteria(
       categorySlug: (map['categorySlug'] as String?) ?? 'all',
-      colors: ((map['colors'] as List?)?.whereType<String>() ?? const [])
-          .toSet(),
+      colors: ((map['colors'] as List?)?.whereType<String>() ?? const []).toSet(),
       season: (map['season'] as String?) ?? 'all',
-      materials: ((map['materials'] as List?)?.whereType<String>() ?? const [])
-          .toSet(),
+      materials:
+          ((map['materials'] as List?)?.whereType<String>() ?? const []).toSet(),
       styleArchetype: (map['styleArchetype'] as String?) ?? '',
       sortBy: (map['sortBy'] as String?) ?? 'recent',
     );
@@ -77,13 +76,13 @@ class WardrobeFilterCriteria extends Equatable {
 
   @override
   List<Object?> get props => [
-    categorySlug,
-    colors,
-    season,
-    materials,
-    styleArchetype,
-    sortBy,
-  ];
+        categorySlug,
+        colors,
+        season,
+        materials,
+        styleArchetype,
+        sortBy,
+      ];
 }
 
 class WardrobeState extends Equatable {
@@ -143,9 +142,9 @@ class WardrobeState extends Equatable {
       }
       if (filterCriteria.season.isNotEmpty &&
           filterCriteria.season != 'all' &&
-          !item.season.toLowerCase().contains(
-            filterCriteria.season.toLowerCase(),
-          ) &&
+          !item.season
+              .toLowerCase()
+              .contains(filterCriteria.season.toLowerCase()) &&
           !item.season.toLowerCase().contains('all')) {
         return false;
       }
@@ -159,12 +158,12 @@ class WardrobeState extends Equatable {
         if (!matchesMat) return false;
       }
       if (filterCriteria.styleArchetype.isNotEmpty &&
-          !item.style.toLowerCase().contains(
-            filterCriteria.styleArchetype.toLowerCase(),
-          ) &&
-          !filterCriteria.styleArchetype.toLowerCase().contains(
-            item.style.toLowerCase(),
-          )) {
+          !item.style
+              .toLowerCase()
+              .contains(filterCriteria.styleArchetype.toLowerCase()) &&
+          !filterCriteria.styleArchetype
+              .toLowerCase()
+              .contains(item.style.toLowerCase())) {
         return false;
       }
       if (q.isNotEmpty) {
@@ -224,16 +223,16 @@ class WardrobeState extends Equatable {
 
   @override
   List<Object?> get props => [
-    status,
-    categories,
-    items,
-    outfits,
-    stats,
-    activeCategorySlug,
-    searchQuery,
-    filterCriteria,
-    errorMessage,
-  ];
+        status,
+        categories,
+        items,
+        outfits,
+        stats,
+        activeCategorySlug,
+        searchQuery,
+        filterCriteria,
+        errorMessage,
+      ];
 }
 
 class WardrobeCubit extends Cubit<WardrobeState> {
@@ -241,8 +240,8 @@ class WardrobeCubit extends Cubit<WardrobeState> {
     this._repo, {
     PreferencesRepository? preferencesRepo,
     WardrobeState? initialState,
-  }) : _prefsRepo = preferencesRepo,
-       super(initialState ?? const WardrobeState());
+  })  : _prefsRepo = preferencesRepo,
+        super(initialState ?? const WardrobeState());
 
   final WardrobeRepository _repo;
   final PreferencesRepository? _prefsRepo;
@@ -281,23 +280,19 @@ class WardrobeCubit extends Cubit<WardrobeState> {
         } catch (_) {}
       }
 
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.ready,
-          categories: categories,
-          items: items,
-          outfits: outfits,
-          stats: stats,
-          filterCriteria: filter,
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.ready,
+        categories: categories,
+        items: items,
+        outfits: outfits,
+        stats: stats,
+        filterCriteria: filter,
+      ));
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: e.toString(),
+      ));
     }
   }
 
@@ -310,12 +305,10 @@ class WardrobeCubit extends Cubit<WardrobeState> {
   }
 
   Future<void> applyFilterCriteria(WardrobeFilterCriteria criteria) async {
-    emit(
-      state.copyWith(
-        filterCriteria: criteria,
-        activeCategorySlug: criteria.categorySlug,
-      ),
-    );
+    emit(state.copyWith(
+      filterCriteria: criteria,
+      activeCategorySlug: criteria.categorySlug,
+    ));
     await _prefsRepo?.setString(
       PreferencesRepository.keyWardrobeFilterJson,
       jsonEncode(criteria.toJson()),
@@ -330,7 +323,6 @@ class WardrobeCubit extends Cubit<WardrobeState> {
     required String colorName,
     String colorNameAr = '',
     String colorHex = '#C9A876',
-    String secondaryColor = '',
     String brand = '',
     String size = 'M',
     String material = '',
@@ -358,7 +350,6 @@ class WardrobeCubit extends Cubit<WardrobeState> {
         colorName: colorName.trim(),
         colorNameAr: colorNameAr.trim(),
         colorHex: colorHex,
-        secondaryColor: secondaryColor.trim(),
         brand: brand.trim(),
         size: size.trim(),
         material: material.trim(),
@@ -379,12 +370,10 @@ class WardrobeCubit extends Cubit<WardrobeState> {
       await _reloadCollection();
       return created;
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: e.toString(),
+      ));
       return null;
     }
   }
@@ -414,12 +403,10 @@ class WardrobeCubit extends Cubit<WardrobeState> {
       await _reloadCollection();
       return updated;
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: e.toString(),
+      ));
       return null;
     }
   }
@@ -430,12 +417,10 @@ class WardrobeCubit extends Cubit<WardrobeState> {
       await _repo.deleteClothingItem(itemId);
       await _reloadCollection();
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: e.toString(),
+      ));
     }
   }
 
@@ -443,27 +428,21 @@ class WardrobeCubit extends Cubit<WardrobeState> {
     try {
       final isFav = await _repo.toggleClothingFavorite(itemId);
       final updatedItems = state.items
-          .map(
-            (item) =>
-                item.id == itemId ? item.copyWith(isFavorite: isFav) : item,
-          )
+          .map((item) =>
+              item.id == itemId ? item.copyWith(isFavorite: isFav) : item)
           .toList(growable: false);
       final stats = await _repo.getStats();
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.ready,
-          items: updatedItems,
-          stats: stats,
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.ready,
+        items: updatedItems,
+        stats: stats,
+      ));
       return isFav;
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: e.toString(),
+      ));
       return false;
     }
   }
@@ -475,21 +454,17 @@ class WardrobeCubit extends Cubit<WardrobeState> {
           .map((o) => o.id == outfitId ? o.copyWith(isSaved: saved) : o)
           .toList(growable: false);
       final stats = await _repo.getStats();
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.ready,
-          outfits: updatedOutfits,
-          stats: stats,
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.ready,
+        outfits: updatedOutfits,
+        stats: stats,
+      ));
       return saved;
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: e.toString(),
+      ));
       return false;
     }
   }
@@ -533,12 +508,10 @@ class WardrobeCubit extends Cubit<WardrobeState> {
       await _reloadCollection();
       return saved;
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: e.toString(),
+      ));
       return null;
     }
   }
@@ -548,12 +521,10 @@ class WardrobeCubit extends Cubit<WardrobeState> {
       await _repo.deleteOutfit(outfitId);
       await _reloadCollection();
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WardrobeStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(
+        status: WardrobeStatus.error,
+        errorMessage: e.toString(),
+      ));
     }
   }
 
@@ -567,14 +538,12 @@ class WardrobeCubit extends Cubit<WardrobeState> {
     final items = results[1] as List<ClothingItem>;
     final stats = results[2] as WardrobeStats;
     final outfits = await _repo.getOutfits(preloadedItems: items);
-    emit(
-      state.copyWith(
-        status: WardrobeStatus.ready,
-        categories: categories,
-        items: items,
-        outfits: outfits,
-        stats: stats,
-      ),
-    );
+    emit(state.copyWith(
+      status: WardrobeStatus.ready,
+      categories: categories,
+      items: items,
+      outfits: outfits,
+      stats: stats,
+    ));
   }
 }

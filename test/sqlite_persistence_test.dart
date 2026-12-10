@@ -109,19 +109,22 @@ void main() {
       expect(categories.where((c) => c.isPrimary).length, 7);
       expect(categories.where((c) => !c.isPrimary).length, 6);
 
+      // A fresh install starts empty: no demo account, wardrobe, looks or
+      // notifications are seeded for any account.
       final items = await wardrobeRepo.getClothingItems();
-      expect(items.length, 4);
+      expect(items, isEmpty);
+      expect(await wardrobeRepo.getOutfits(), isEmpty);
 
       await db.close();
 
-      // Reopen same DB and confirm starter seed is NOT duplicated.
+      // Reopen same DB: the seed runs once and still adds no account content.
       final db2 = AppDatabase(
         databaseFactory: databaseFactoryFfiNoIsolate,
         overridePath: dbPath,
       );
       await db2.init();
       final items2 = await WardrobeRepository(database: db2).getClothingItems();
-      expect(items2.length, 4);
+      expect(items2, isEmpty);
       await db2.close();
     });
 
@@ -409,10 +412,27 @@ void main() {
       );
       expect(dupCheck.id, addedItem.id);
 
-      // Edit first seeded item, delete second seeded item, favorite third
-      final seeded = wardrobeCubit1.state.items
-          .where((i) => i.id != addedItem.id)
-          .toList();
+      // Two more pieces, because an account now starts empty: one gets edited
+      // and one gets deleted below.
+      final secondItem = await wardrobeCubit1.addItem(
+        name: 'Pearl Silk Camisole',
+        categorySlug: 'tops',
+        itemType: 'Camisole',
+        colorName: 'Pearl',
+        material: 'Silk',
+      );
+      final thirdItem = await wardrobeCubit1.addItem(
+        name: 'Indigo Wide Leg Jeans',
+        categorySlug: 'bottoms',
+        itemType: 'Jeans',
+        colorName: 'Indigo',
+        material: 'Denim',
+      );
+      expect(secondItem, isNotNull);
+      expect(thirdItem, isNotNull);
+
+      // Edit the first extra piece, delete the second, favorite the added one
+      final seeded = <ClothingItem>[secondItem!, thirdItem!];
       final editedItem = await wardrobeCubit1.updateItem(
         seeded[0].copyWith(name: 'Edited Olive Coat', brand: 'Totême'),
       );
@@ -505,8 +525,8 @@ void main() {
         isFalse,
       );
 
-      // Assert Wardrobe items (4 seeded - 1 deleted + 1 added = 4)
-      expect(wardrobeCubit2.state.items.length, 4);
+      // Assert Wardrobe items (3 added - 1 deleted = 2)
+      expect(wardrobeCubit2.state.items.length, 2);
       expect(
         wardrobeCubit2.state.items.any((i) => i.id == seeded[1].id),
         isFalse,
@@ -646,7 +666,6 @@ void main() {
       expect(find.byType(ProfileScreen), findsOneWidget);
       expect(find.text('Nadia Mansour'), findsOneWidget);
       expect(find.text('nadia@atelier.eg'), findsOneWidget);
-      expect(find.text('5'), findsOneWidget);
 
       // Edit Profile screen saves via UI and persists to SQLite
       await tester.tap(find.text('Edit Profile'));

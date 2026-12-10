@@ -12,14 +12,7 @@ enum ProfileStatus { initial, loading, ready, saving, error }
 class ProfileState extends Equatable {
   const ProfileState({
     this.status = ProfileStatus.initial,
-    this.profile = const UserProfile(
-      name: 'Alexandra Vance',
-      handle: '@alexandravance',
-      email: 'alexandra.vogue@atelier.com',
-      phone: '+1 (555) 382-9014',
-      stylingBias: 'Feminine',
-      city: 'Paris, France',
-    ),
+    this.profile = const UserProfile(name: '', handle: '', email: ''),
     this.styleProfile = const StyleProfile(),
     this.errorMessage,
   });
@@ -214,8 +207,17 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  Future<void> resetAccount() async {
-    final reset = await _repo.resetToDefaultAccount();
-    emit(state.copyWith(status: ProfileStatus.ready, profile: reset));
+  /// Deletes this account's wardrobe, outfits, notifications and profile row.
+  Future<void> deleteAccount() async {
+    emit(state.copyWith(status: ProfileStatus.saving, clearError: true));
+    try {
+      await _repo.deleteAccountData();
+      emit(const ProfileState(status: ProfileStatus.ready));
+    } catch (e) {
+      emit(state.copyWith(
+        status: ProfileStatus.error,
+        errorMessage: e.toString(),
+      ));
+    }
   }
 }
