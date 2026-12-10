@@ -5,11 +5,14 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:styliq/core/database/app_database.dart';
+import 'package:styliq/core/database/db_schema.dart';
 import 'package:styliq/core/session/user_session.dart';
 import 'package:styliq/features/notifications/data/notifications_repository.dart';
 import 'package:styliq/features/profile/data/profile_repository.dart';
+import 'package:styliq/features/wardrobe/cubit/wardrobe_cubit.dart';
 import 'package:styliq/features/wardrobe/data/wardrobe_repository.dart';
 import 'package:styliq/features/wardrobe/models/clothing_item.dart';
+import 'package:styliq/features/wardrobe/models/outfit_model.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,9 +31,12 @@ void main() {
     final wardrobe = WardrobeRepository(database: db);
     final notifications = NotificationsRepository(database: db);
 
-    // Guest demo data stays on row 1.
+    // No account content is seeded: guest mode owns row 1 and starts empty.
     expect(UserSession.instance.localUserId, 1);
-    expect((await wardrobe.getClothingItems()).length, 4);
+    expect(await wardrobe.getClothingItems(), isEmpty);
+    expect(await wardrobe.getOutfits(), isEmpty);
+    expect(await notifications.getNotifications(), isEmpty);
+    expect((await profiles.getProfile()).name, isEmpty);
 
     final a = await profiles.ensureProfileForFirebaseUser(
       uid: 'uid-a',
@@ -39,9 +45,9 @@ void main() {
     );
     expect(a.id, isNot(1));
     expect(UserSession.instance.localUserId, a.id);
-    expect((await wardrobe.getClothingItems()).length, 4);
+    expect(await wardrobe.getClothingItems(), isEmpty);
 
-    await wardrobe.addClothingItem(
+    final blouse = await wardrobe.addClothingItem(
       const ClothingItem(
         uuid: '',
         categoryId: 0,
@@ -52,8 +58,26 @@ void main() {
         imagePath: '',
       ),
     );
-    expect((await wardrobe.getClothingItems()).length, 5);
-    expect((await notifications.getNotifications()).length, 4);
+    expect((await wardrobe.getClothingItems()).length, 1);
+    expect(await notifications.getNotifications(), isEmpty);
+
+    // A saved look keeps its pieces, not only the outfit row.
+    await wardrobe.saveOutfit(Outfit(
+      uuid: '',
+      title: 'Nada Look',
+      isSaved: true,
+      items: [
+        OutfitItemSlot(
+          clothingItemId: blouse.id!,
+          slotLabel: 'TOP',
+          sortOrder: 1,
+        ),
+      ],
+    ));
+    final aOutfits = await wardrobe.getOutfits();
+    expect(aOutfits.length, 1);
+    expect(aOutfits.first.items.length, 1);
+    expect(aOutfits.first.items.first.clothingItemId, blouse.id);
 
     final b = await profiles.ensureProfileForFirebaseUser(
       uid: 'uid-b',
@@ -63,9 +87,8 @@ void main() {
     expect(b.id, isNot(a.id));
     expect(UserSession.instance.localUserId, b.id);
 
-    final bItems = await wardrobe.getClothingItems();
-    expect(bItems.length, 4);
-    expect(bItems.any((i) => i.name == 'Nada Silk Blouse'), isFalse);
+    expect(await wardrobe.getClothingItems(), isEmpty);
+    expect(await wardrobe.getOutfits(), isEmpty);
 
     // Style onboarding + mood are per account.
     final styleA = await profiles.getStyleProfile(userId: a.id);
@@ -89,19 +112,64 @@ void main() {
     expect(styleA2.preferredStyles, contains('Streetwear'));
 
     // Outfits and stats are per account as well.
-    final aOutfits = await wardrobe.getOutfits();
-    expect(aOutfits.length, 3);
-    final aStats = await wardrobe.getStats();
-    expect(aStats.totalItems, 5);
+    expect((await wardrobe.getOutfits()).length, 1);
+    expect((await wardrobe.getStats()).totalItems, 1);
     UserSession.instance.bind(localUserId: b.id, firebaseUid: 'uid-b');
-    expect((await wardrobe.getStats()).totalItems, 4);
-    expect((await wardrobe.getOutfits()).length, 3);
+    expect((await wardrobe.getStats()).totalItems, 0);
+    expect((await wardrobe.getOutfits()).length, 0);
 
     UserSession.instance.bind(localUserId: a.id, firebaseUid: 'uid-a');
     // Profile lookups follow the session too.
     expect((await profiles.getProfile()).name, 'Nada Hossam');
     UserSession.instance.bindGuest();
-    expect((await profiles.getProfile()).name, 'Alexandra Vance');
+    expect((await profiles.getProfile()).name, isEmpty);
+
+    // Deleting an account removes its own rows, and only its own.
+    UserSession.instance.bind(localUserId: a.id, firebaseUid: 'uid-a');
+    await profiles.deleteAccountData();
+    final remaining = (await db.db.rawQuery(
+      'SELECT '
+      '(SELECT COUNT(*) FROM ${DbSchema.clothingItems} WHERE user_id = ?) AS items, '
+      '(SELECT COUNT(*) FROM ${DbSchema.outfits} WHERE user_id = ?) AS outfits, '
+      '(SELECT COUNT(*) FROM ${DbSchema.outfitItems}) AS slots, '
+      '(SELECT COUNT(*) FROM ${DbSchema.notifications} WHERE user_id = ?) AS notifs, '
+      '(SELECT COUNT(*) FROM ${DbSchema.styleProfile} WHERE user_id = ?) AS styles, '
+      '(SELECT COUNT(*) FROM ${DbSchema.userProfile} WHERE id = ?) AS profiles',
+      [a.id, a.id, a.id, a.id, a.id],
+    ))
+        .first;
+    expect(remaining['items'], 0);
+    expect(remaining['outfits'], 0);
+    expect(remaining['slots'], 0);
+    expect(remaining['notifs'], 0);
+    expect(remaining['styles'], 0);
+    expect(remaining['profiles'], 0);
+    // The other account is untouched.
+    UserSession.instance.bind(localUserId: b.id, firebaseUid: 'uid-b');
+    expect((await profiles.getProfile()).name, 'Sara Test');
+
+    await db.close();
+  });
+
+  test('favouriting a piece that is not in the account fails loudly', () async {
+    final dir = Directory.systemTemp.createTempSync('styliq_fav_');
+    final db = AppDatabase(
+      databaseFactory: databaseFactoryFfiNoIsolate,
+      overridePath: p.join(dir.path, 'fav.db'),
+    );
+    await db.init();
+    UserSession.instance.bindGuest();
+
+    final wardrobe = WardrobeRepository(database: db);
+    await expectLater(
+      wardrobe.toggleClothingFavorite(424242),
+      throwsA(isA<StateError>()),
+    );
+
+    // The cubit reports null instead of a success state.
+    final cubit = WardrobeCubit(wardrobe);
+    expect(await cubit.toggleFavorite(424242), isNull);
+    expect(cubit.state.status, WardrobeStatus.error);
 
     await db.close();
   });

@@ -419,9 +419,19 @@ class _HeroCardState extends State<_HeroCard> {
                 PillButton(
                   label: l10n.tr('View Outfit Details', 'عرض تفاصيل الإطلالة'),
                   showArrow: true,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ClothingDetailsScreen()),
-                  ),
+                  onPressed: () {
+                    final pieces =
+                        widget.todaysPick?.items ?? const <OutfitItemSlot>[];
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ClothingDetailsScreen(
+                          itemId: pieces.isEmpty
+                              ? null
+                              : pieces.first.clothingItemId,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
