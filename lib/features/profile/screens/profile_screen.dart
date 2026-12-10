@@ -16,6 +16,7 @@ import '../../wardrobe/cubit/wardrobe_cubit.dart';
 import '../../wardrobe/screens/empty_favorites_screen.dart';
 import '../../wardrobe/screens/my_wardrobe_screen.dart';
 import '../cubit/profile_cubit.dart';
+import '../style_vocabulary.dart';
 import 'edit_profile_screen.dart';
 import 'language_selection_screen.dart';
 import 'my_style_profile_screen.dart';
@@ -54,8 +55,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final wearRatio    = totalPieces > 0
         ? '${((wardrobeState?.items.where((i) => i.wearCount > 0).length ?? totalPieces) * 100 / totalPieces).round()}%'
         : '0%';
-    final preferredStyles = styleProfile?.preferredStyles ??
-        const ['Minimal Classic', 'Parisian Chic', 'Warm Tailoring'];
+    final preferredStyles = StyleVocabulary.normalize(
+      styleProfile?.preferredStyles ?? StyleVocabulary.defaults,
+    );
     final themeChip = switch (themeId) {
       StyliQThemeId.minimalBeige => l10n.tr('Minimal Beige', 'بيج هادئ'),
       StyliQThemeId.classicDark  => l10n.tr('Classic Dark', 'كلاسيكي داكن'),
@@ -279,7 +281,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     runSpacing: 8,
                     children: [
                       for (final style in preferredStyles)
-                        _DnaChip(_localizeStyleLabel(l10n, style)),
+                        _DnaChip(StyleVocabulary.label(l10n, style)),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -453,18 +455,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
-
-String _localizeStyleLabel(AppL10n l10n, String key) => switch (key) {
-      'Casual' => l10n.tr('Casual', 'كاجوال'),
-      'Minimal' => l10n.tr('Minimal', 'بسيط'),
-      'Classic' => l10n.tr('Classic', 'كلاسيكي'),
-      'Elegant' => l10n.tr('Elegant', 'أنيق'),
-      'Formal' => l10n.tr('Formal', 'رسمي'),
-      'Sporty' => l10n.tr('Sporty', 'رياضي'),
-      'Streetwear' => l10n.tr('Streetwear', 'ستريت وير'),
-      'Avant-Garde' => l10n.tr('Avant-Garde', 'طليعي'),
-      _ => key,
-    };
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
