@@ -44,6 +44,7 @@ import 'package:styliq/features/wardrobe/screens/network_error_screen.dart';
 import 'package:styliq/features/wardrobe/screens/outerwear_category_screen.dart';
 import 'package:styliq/features/wardrobe/screens/wardrobe_filter_screen.dart';
 import 'package:styliq/main.dart';
+import 'support/offline_services.dart';
 
 Widget _wrapScreen({
   required Key key,
@@ -232,7 +233,10 @@ void main() {
       expect(dir.textDirection, TextDirection.rtl);
 
       // Simulate full app restart with same SharedPreferences
-      await tester.pumpWidget(StyliQApp(prefs: prefs));
+      await tester.pumpWidget(StyliQApp(
+        prefs: prefs,
+        aiService: OfflineAiService(),
+      ));
       await tester.pumpAndSettle();
 
       final restartedContext = tester.element(find.byType(SplashScreen));
@@ -331,7 +335,10 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
 
-      await tester.pumpWidget(StyliQApp(prefs: prefs));
+      await tester.pumpWidget(StyliQApp(
+        prefs: prefs,
+        aiService: OfflineAiService(),
+      ));
       await tester.pumpAndSettle();
 
       // Splash -> Welcome
