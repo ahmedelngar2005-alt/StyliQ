@@ -8,6 +8,7 @@ import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_image.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/profile_cubit.dart';
+import '../style_vocabulary.dart';
 
 /// My Style Profile — Figma node 2-5555 (long scroll frame).
 /// Interactive mock preferences with EN / AR localization.
@@ -19,7 +20,7 @@ class MyStyleProfileScreen extends StatefulWidget {
 }
 
 class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
-  final Set<String> _fallbackStyles = {'Casual', 'Minimal', 'Classic', 'Elegant'};
+  final Set<String> _fallbackStyles = StyleVocabulary.defaults.toSet();
   final Set<String> _fallbackFits = {
     'Relaxed Tailored',
     'Oversized Knitwear',
@@ -63,7 +64,9 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
     final c    = StyliQColors.of(context);
     final profileCubit = maybeWatchCubit<ProfileCubit>(context);
     final styleProfile = profileCubit?.state.styleProfile;
-    final styles = styleProfile?.preferredStyles.toSet() ?? _fallbackStyles;
+    final styles = styleProfile == null
+        ? _fallbackStyles
+        : StyleVocabulary.normalizeToSet(styleProfile.preferredStyles);
     final fits   = styleProfile?.preferredFits.toSet() ?? _fallbackFits;
     final customMoodboard = styleProfile?.moodboardImagePaths ?? const <String>[];
     final moodboardAssets = <String>[
@@ -74,14 +77,8 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
       'assets/images/wardrobe_bag.jpg',
     ].take(4).toList(growable: false);
     final styleItems = [
-      ('Casual', l10n.tr('Casual', 'كاجوال')),
-      ('Minimal', l10n.tr('Minimal', 'بسيط')),
-      ('Classic', l10n.tr('Classic', 'كلاسيكي')),
-      ('Elegant', l10n.tr('Elegant', 'أنيق')),
-      ('Formal', l10n.tr('Formal', 'رسمي')),
-      ('Sporty', l10n.tr('Sporty', 'رياضي')),
-      ('Streetwear', l10n.tr('Streetwear', 'ستريت وير')),
-      ('Avant-Garde', l10n.tr('Avant-Garde', 'طليعي')),
+      for (final style in StyleVocabulary.canonical)
+        (style, StyleVocabulary.label(l10n, style)),
     ];
     final fitItems = [
       ('Relaxed Tailored', l10n.tr('Relaxed Tailored', 'مفصل مريح')),
@@ -191,13 +188,19 @@ class _MyStyleProfileScreenState extends State<MyStyleProfileScreen> {
                 for (final (key, label) in styleItems)
                   GestureDetector(
                     onTap: () {
+                      final next = Set<String>.of(styles);
+                      next.contains(key) ? next.remove(key) : next.add(key);
                       if (profileCubit != null) {
-                        profileCubit.togglePreferredStyle(key);
+                        profileCubit.saveStyleProfile(
+                          profileCubit.state.styleProfile.copyWith(
+                            preferredStyles: StyleVocabulary.normalize(next),
+                          ),
+                        );
                       } else {
                         setState(() {
-                          _fallbackStyles.contains(key)
-                              ? _fallbackStyles.remove(key)
-                              : _fallbackStyles.add(key);
+                          _fallbackStyles
+                            ..clear()
+                            ..addAll(next);
                         });
                       }
                     },

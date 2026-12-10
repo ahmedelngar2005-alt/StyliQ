@@ -5,6 +5,7 @@ import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
 import 'package:styliq/features/profile/cubit/profile_cubit.dart';
 import 'package:styliq/features/profile/mood_labels.dart';
+import 'package:styliq/features/profile/style_vocabulary.dart';
 import 'package:styliq/features/stylist/screens/weather_screen.dart';
 
 class OutfitPreferencesScreen extends StatefulWidget {
@@ -16,7 +17,7 @@ class OutfitPreferencesScreen extends StatefulWidget {
 }
 
 class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
-  Set<String> _archetypes = {'Minimal Classic', 'Parisian Chic'};
+  Set<String> _archetypes = StyleVocabulary.defaults.toSet();
   final Set<String> _tones = {'Camel', 'Ivory', 'Charcoal', 'Olive'};
   String _formality = 'Smart Casual';
   String _climate = 'Balanced';
@@ -30,7 +31,7 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
     final sp = maybeReadCubit<ProfileCubit>(context)?.state.styleProfile;
     if (sp != null) {
       if (sp.preferredStyles.isNotEmpty) {
-        _archetypes = Set.of(sp.preferredStyles);
+        _archetypes = StyleVocabulary.normalizeToSet(sp.preferredStyles);
       }
       _formality = sp.formalityLevel;
       _climate = sp.climateRigidity;
@@ -53,7 +54,7 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
     if (cubit == null) return;
     await cubit.saveStyleProfile(
       cubit.state.styleProfile.copyWith(
-        preferredStyles: _archetypes.toList(growable: false),
+        preferredStyles: StyleVocabulary.normalize(_archetypes),
         formalityLevel: _formality,
         climateRigidity: _climate,
         silhouetteVolume: _silhouette,
@@ -68,11 +69,8 @@ class _OutfitPreferencesScreenState extends State<OutfitPreferencesScreen> {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
     final archetypes = [
-      ('Minimal Classic', l10n.tr('Minimal Classic', 'كلاسيكي بسيط')),
-      ('Old Money / Quiet Luxury', l10n.tr('Old Money / Quiet Luxury', 'فخامة هادئة')),
-      ('Parisian Chic', l10n.tr('Parisian Chic', 'أناقة باريسية')),
-      ('Relaxed Casual', l10n.tr('Relaxed Casual', 'كاجوال مريح')),
-      ('Avant-Garde Editorial', l10n.tr('Avant-Garde Editorial', 'طليعي عصري')),
+      for (final style in StyleVocabulary.canonical)
+        (style, StyleVocabulary.label(l10n, style)),
     ];
     final tones = [
       ('Camel', l10n.tr('Camel', 'جملي'), '#D8B894', const Color(0xFFD8B894)),

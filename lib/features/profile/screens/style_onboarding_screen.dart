@@ -5,6 +5,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/profile_cubit.dart';
+import '../style_vocabulary.dart';
 
 /// First-run style onboarding: the six house styles, saved on the user's
 /// style profile. Shown once per account, right after sign-up or the first
@@ -19,34 +20,6 @@ class StyleOnboardingScreen extends StatefulWidget {
 class _StyleOnboardingScreenState extends State<StyleOnboardingScreen> {
   final Set<String> _selected = {};
   bool _saving = false;
-
-  static const List<(String, IconData)> _styles = [
-    ('Casual', Icons.local_cafe_outlined),
-    ('Classic', Icons.checkroom_outlined),
-    ('Formal', Icons.workspace_premium_outlined),
-    ('Sporty', Icons.directions_run),
-    ('Streetwear', Icons.skateboarding),
-    ('Smart Casual', Icons.business_center_outlined),
-  ];
-
-  String _label(AppL10n l10n, String style) {
-    switch (style) {
-      case 'Casual':
-        return l10n.tr('Casual', 'كاجوال');
-      case 'Classic':
-        return l10n.tr('Classic', 'كلاسيكي');
-      case 'Formal':
-        return l10n.tr('Formal', 'رسمي');
-      case 'Sporty':
-        return l10n.tr('Sporty', 'رياضي');
-      case 'Streetwear':
-        return l10n.tr('Streetwear', 'ستريت وير');
-      case 'Smart Casual':
-        return l10n.tr('Smart Casual', 'سمارت كاجوال');
-      default:
-        return style;
-    }
-  }
 
   Future<void> _save() async {
     if (_selected.isEmpty || _saving) return;
@@ -108,11 +81,12 @@ class _StyleOnboardingScreenState extends State<StyleOnboardingScreen> {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
-                    for (final (style, icon) in _styles)
+                    for (final (style, icon)
+                        in StyleVocabulary.onboardingStyles)
                       SizedBox(
                         width: cardWidth,
                         child: _StyleCard(
-                          label: _label(l10n, style),
+                          label: StyleVocabulary.label(l10n, style),
                           icon: icon,
                           selected: _selected.contains(style),
                           onTap: () => setState(() {
