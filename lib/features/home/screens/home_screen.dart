@@ -525,11 +525,32 @@ class _HeroCardState extends State<_HeroCard> {
     final ai = view.aiOutfit;
     if (ai != null) {
       showOutfitDetails(context, ai, widget.occasionKey);
-    } else {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const ClothingDetailsScreen()),
-      );
+      return;
     }
+
+    // A stored look opens the garment it is actually made of, so details
+    // never fall back to whatever piece happens to be first in the wardrobe.
+    final slots = view.dbPick?.items ?? const <OutfitItemSlot>[];
+    if (slots.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppL10n.read(context).tr(
+              'This look has no pieces from your wardrobe yet.',
+              'هذه الإطلالة ليس لها قطع من خزانتك بعد.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ClothingDetailsScreen(
+          itemId: slots.first.clothingItemId,
+        ),
+      ),
+    );
   }
 
   @override
