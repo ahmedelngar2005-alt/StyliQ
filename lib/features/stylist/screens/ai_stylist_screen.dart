@@ -8,8 +8,6 @@ import 'package:styliq/features/profile/cubit/profile_cubit.dart';
 import 'package:styliq/features/profile/mood_labels.dart';
 import 'package:styliq/features/stylist/screens/choose_occasion_screen.dart';
 import 'package:styliq/features/wardrobe/cubit/wardrobe_cubit.dart';
-import 'package:styliq/features/wardrobe/models/clothing_item.dart';
-import 'package:styliq/features/wardrobe/models/outfit_model.dart';
 import 'package:styliq/features/wardrobe/screens/clothing_details_screen.dart';
 import 'package:styliq/features/weather/cubit/weather_cubit.dart';
 import 'package:styliq/features/weather/weather_text.dart';
@@ -435,29 +433,10 @@ class AiStylistScreen extends StatelessWidget {
                     color: c.accentStrong,
                     borderRadius: BorderRadius.circular(28),
                     child: InkWell(
-                      onTap: () {
-                        final slots = _lookSlots(wardrobeState);
-                        if (slots.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.tr(
-                                'This look has no pieces from your wardrobe yet.',
-                                'هذه الإطلالة ليس لها قطع من خزانتك بعد.',
-                              )),
-                            ),
-                          );
-                          return;
-                        }
-                        // The look's own piece, so details never open a
-                        // different garment.
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => ClothingDetailsScreen(
-                              itemId: slots.first.clothingItemId,
-                            ),
-                          ),
-                        );
-                      },
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => const ClothingDetailsScreen()),
+                      ),
                       borderRadius: BorderRadius.circular(28),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -484,53 +463,33 @@ class AiStylistScreen extends StatelessWidget {
               GestureDetector(
                 onTap: () async {
                   final cubit = maybeReadCubit<WardrobeCubit>(context);
-                  if (cubit == null) {
+                  if (cubit != null) {
+                    await cubit.createAndSaveOutfit(
+                      title: 'Cashmere Overcoat & Silk Edit',
+                      titleAr: 'معطف كشمير وتنسيق حريري',
+                      subtitle: occasion,
+                      subtitleAr: occasion,
+                      occasion: occasion,
+                      styleTag: occasion.toUpperCase(),
+                      palette: const ['Camel', 'Ivory', 'Charcoal'],
+                      matchPct: 98,
+                      coverImagePath: 'assets/images/wardrobe_coat.jpg',
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.tr(
+                          'Outfit saved to your lookbook.',
+                          'تم حفظ الإطلالة في المحفوظات.',
+                        )),
+                      ),
+                    );
+                  } else {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                           builder: (_) => const ChooseOccasionScreen()),
                     );
-                    return;
                   }
-                  // The look is saved with the pieces it is made of, so
-                  // outfit_items is written with the outfit.
-                  final slots = _lookSlots(cubit.state);
-                  if (slots.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.tr(
-                          'Add pieces to your wardrobe before saving a look.',
-                          'أضف قطعاً إلى خزانتك قبل حفظ الإطلالة.',
-                        )),
-                      ),
-                    );
-                    return;
-                  }
-                  final saved = await cubit.createAndSaveOutfit(
-                    title: 'Cashmere Overcoat & Silk Edit',
-                    titleAr: 'معطف كشمير وتنسيق حريري',
-                    subtitle: occasion,
-                    subtitleAr: occasion,
-                    occasion: occasion,
-                    styleTag: occasion.toUpperCase(),
-                    palette: const ['Camel', 'Ivory', 'Charcoal'],
-                    matchPct: 98,
-                    coverImagePath: 'assets/images/wardrobe_coat.jpg',
-                    items: slots,
-                  );
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(saved == null
-                          ? l10n.tr(
-                              'Could not save the look. Try again.',
-                              'تعذّر حفظ الإطلالة. حاول مرة أخرى.',
-                            )
-                          : l10n.tr(
-                              'Outfit saved to your lookbook.',
-                              'تم حفظ الإطلالة في المحفوظات.',
-                            )),
-                    ),
-                  );
                 },
                 child: Container(
                   height: 50,
@@ -928,35 +887,4 @@ class _GeneratedCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The pieces this screen's look is made of, resolved to real wardrobe items:
-/// one per slot, in the order the slots appear on screen.
-List<OutfitItemSlot> _lookSlots(WardrobeState? state) {
-  if (state == null) return const [];
-  const slotsByCategory = [
-    ('OUTER', 'outerwear'),
-    ('TOP', 'tops'),
-    ('BOTTOM', 'bottoms'),
-    ('BAG', 'bags'),
-  ];
-  final slots = <OutfitItemSlot>[];
-  var order = 1;
-  for (final (label, slug) in slotsByCategory) {
-    ClothingItem? match;
-    for (final item in state.items) {
-      if (item.categorySlug == slug && item.id != null) {
-        match = item;
-        break;
-      }
-    }
-    if (match == null) continue;
-    slots.add(OutfitItemSlot(
-      clothingItemId: match.id!,
-      slotLabel: label,
-      sortOrder: order++,
-      item: match,
-    ));
-  }
-  return slots;
 }

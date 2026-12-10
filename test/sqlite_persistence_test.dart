@@ -29,6 +29,7 @@ import 'package:styliq/features/wardrobe/models/clothing_item.dart';
 import 'package:styliq/features/wardrobe/models/outfit_model.dart';
 import 'package:styliq/features/wardrobe/screens/my_wardrobe_screen.dart';
 import 'package:styliq/main.dart';
+import 'support/offline_services.dart';
 
 Uint8List _makeTestPng({int width = 1600, int height = 1200, int r = 180}) {
   final image = img.Image(width: width, height: height);
@@ -618,7 +619,8 @@ void main() {
           prefs: prefs,
           database: db2,
           imageStorage: storage,
-        ),
+          aiService: OfflineAiService(),
+          ),
       );
       await tester.pumpAndSettle();
 
