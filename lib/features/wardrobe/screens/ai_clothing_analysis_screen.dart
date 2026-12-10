@@ -190,26 +190,16 @@ class _AiClothingAnalysisScreenState extends State<AiClothingAnalysisScreen> {
     required String currentValue,
     required ValueChanged<String> onChanged,
   }) async {
-    final controller = TextEditingController(text: currentValue);
     final result = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: TextField(controller: controller, autofocus: true),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.tr('Cancel', 'إلغاء')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: Text(l10n.tr('Save', 'حفظ')),
-          ),
-        ],
+      builder: (_) => _EditFieldDialog(
+        title: title,
+        initialValue: currentValue,
+        cancelLabel: l10n.tr('Cancel', 'إلغاء'),
+        saveLabel: l10n.tr('Save', 'حفظ'),
       ),
     );
-    controller.dispose();
-    if (result != null && result.isNotEmpty && mounted) {
+    if (result != null && mounted) {
       setState(() => onChanged(result));
     }
   }
@@ -322,7 +312,7 @@ class _AiClothingAnalysisScreenState extends State<AiClothingAnalysisScreen> {
 
   Future<void> _saveToWardrobe(AppL10n l10n) async {
     if (_saving) return;
-    if (_name.trim().isEmpty || _colorName.trim().isEmpty) {
+    if (_name.trim().isEmpty && _nameAr.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -340,7 +330,7 @@ class _AiClothingAnalysisScreenState extends State<AiClothingAnalysisScreen> {
       final cubit = maybeReadCubit<WardrobeCubit>(context);
       if (cubit != null) {
         await cubit.addItem(
-          name: _name,
+          name: _name.trim().isNotEmpty ? _name : _nameAr,
           nameAr: _nameAr,
           categorySlug: _categorySlug,
           itemType: _itemType,
@@ -1077,6 +1067,63 @@ class _PropertyRow extends StatelessWidget {
           ),
         ),
         if (showDivider) Divider(height: 1, color: c.border),
+      ],
+    );
+  }
+}
+
+/// Owns and disposes its [TextEditingController] across the dialog's full
+/// exit animation so `TextField` never reads a disposed controller.
+class _EditFieldDialog extends StatefulWidget {
+  const _EditFieldDialog({
+    required this.title,
+    required this.initialValue,
+    required this.cancelLabel,
+    required this.saveLabel,
+  });
+
+  final String title;
+  final String initialValue;
+  final String cancelLabel;
+  final String saveLabel;
+
+  @override
+  State<_EditFieldDialog> createState() => _EditFieldDialogState();
+}
+
+class _EditFieldDialogState extends State<_EditFieldDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(widget.cancelLabel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: Text(widget.saveLabel),
+        ),
       ],
     );
   }

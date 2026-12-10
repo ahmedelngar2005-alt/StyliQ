@@ -1,35 +1,78 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+
 import 'weather_snapshot.dart';
+
+typedef WeatherCoordinates = ({double latitude, double longitude});
+typedef LocationResolver = Future<WeatherCoordinates?> Function();
 
 /// Live weather from Open-Meteo (no API key needed).
 ///
-/// The place comes from the user's profile city, which is editable in
-/// Edit Profile. Results are cached for [cacheTtl] so the screens can share
-/// one request. Every failure returns null: the UI shows an honest
-/// "weather unavailable" state instead of invented numbers.
+/// Prefers the device's current GPS coordinates via [Geolocator], and falls
+/// back to the user's profile city when location permission is denied or the
+/// device location is unavailable. Results are cached for [cacheTtl] so the
+/// screens can share one request. Every failure returns null: the UI shows an
+/// honest "weather unavailable" state instead of invented numbers.
 class WeatherRepository {
   WeatherRepository({
     this.cacheTtl = const Duration(minutes: 15),
     HttpClient Function()? clientFactory,
-  }) : _clientFactory = clientFactory ?? HttpClient.new;
+    LocationResolver? locationResolver,
+  })  : _clientFactory = clientFactory ?? HttpClient.new,
+        _locationResolver = locationResolver ?? _defaultLocationResolver;
 
   final Duration cacheTtl;
   final HttpClient Function() _clientFactory;
+  final LocationResolver _locationResolver;
 
   final Map<String, _CachedWeather> _cache = {};
+
+  Future<WeatherSnapshot?> fetchForCurrentLocation({
+    String fallbackCity = '',
+  }) async {
+    final coords = await _locationResolver();
+    if (coords != null) {
+      final snapshot = await fetchForCoordinates(
+        coords.latitude,
+        coords.longitude,
+      );
+      if (snapshot != null) return snapshot;
+    }
+    return fetchForCity(fallbackCity);
+  }
+
+  Future<WeatherSnapshot?> fetchForCoordinates(
+    double latitude,
+    double longitude,
+  ) async {
+    final key =
+        'coords:${latitude.toStringAsFixed(2)},${longitude.toStringAsFixed(2)}';
+    final cached = _cached(key);
+    if (cached != null) return cached;
+
+    try {
+      final label = await _reverseGeocode(latitude, longitude);
+      return await _fetchForecast(
+        latitude: latitude,
+        longitude: longitude,
+        placeName: label,
+        cacheKey: key,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<WeatherSnapshot?> fetchForCity(String city) async {
     final place = city.trim();
     if (place.isEmpty) return null;
 
     final key = place.toLowerCase();
-    final cached = _cache[key];
-    if (cached != null &&
-        DateTime.now().difference(cached.fetchedAt) < cacheTtl) {
-      return cached.snapshot;
-    }
+    final cached = _cached(key);
+    if (cached != null) return cached;
 
     try {
       var results = await _geocode(place);
@@ -44,36 +87,119 @@ class WeatherRepository {
       if (latitude == null || longitude == null) return null;
 
       final label = _placeLabel(first, place);
+      return await _fetchForecast(
+        latitude: latitude,
+        longitude: longitude,
+        placeName: label,
+        cacheKey: key,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
-      final forecast = await _getJson(
-        Uri.https('api.open-meteo.com', '/v1/forecast', {
+  WeatherSnapshot? _cached(String key) {
+    final cached = _cache[key];
+    if (cached != null &&
+        DateTime.now().difference(cached.fetchedAt) < cacheTtl) {
+      return cached.snapshot;
+    }
+    return null;
+  }
+
+  Future<WeatherSnapshot?> _fetchForecast({
+    required double latitude,
+    required double longitude,
+    required String placeName,
+    required String cacheKey,
+  }) async {
+    final forecast = await _getJson(
+      Uri.https('api.open-meteo.com', '/v1/forecast', {
+        'latitude': latitude.toString(),
+        'longitude': longitude.toString(),
+        'current':
+            'temperature_2m,apparent_temperature,relative_humidity_2m,'
+                'weather_code,wind_speed_10m,is_day',
+        'hourly': 'precipitation_probability',
+        'forecast_days': '1',
+        'timezone': 'auto',
+      }),
+    );
+    final current = forecast?['current'];
+    if (current is! Map<String, dynamic>) return null;
+
+    final snapshot = WeatherSnapshot(
+      placeName: placeName,
+      temperatureC: (current['temperature_2m'] as num?)?.toDouble() ?? 0,
+      feelsLikeC: (current['apparent_temperature'] as num?)?.toDouble() ?? 0,
+      weatherCode: (current['weather_code'] as num?)?.toInt() ?? 0,
+      humidityPercent: (current['relative_humidity_2m'] as num?)?.toInt() ?? 0,
+      windKph: (current['wind_speed_10m'] as num?)?.toDouble() ?? 0,
+      rainChancePercent: forecast == null ? 0 : _rainChance(forecast),
+      isDay: ((current['is_day'] as num?)?.toInt() ?? 1) == 1,
+      fetchedAt: DateTime.now(),
+    );
+
+    _cache[cacheKey] = _CachedWeather(snapshot, snapshot.fetchedAt);
+    return snapshot;
+  }
+
+  Future<String> _reverseGeocode(double latitude, double longitude) async {
+    try {
+      final geo = await _getJson(
+        Uri.https('api.bigdatacloud.net', '/data/reverse-geocode-client', {
           'latitude': latitude.toString(),
           'longitude': longitude.toString(),
-          'current':
-              'temperature_2m,apparent_temperature,relative_humidity_2m,'
-                  'weather_code,wind_speed_10m,is_day',
-          'hourly': 'precipitation_probability',
-          'forecast_days': '1',
-          'timezone': 'auto',
+          'localityLanguage': 'en',
         }),
       );
-      final current = forecast?['current'];
-      if (current is! Map<String, dynamic>) return null;
+      if (geo == null) return 'Current Location';
+      final city = ((geo['city'] as String?)?.trim().isNotEmpty == true
+              ? geo['city'] as String
+              : (geo['locality'] as String?)?.trim().isNotEmpty == true
+                  ? geo['locality'] as String
+                  : (geo['principalSubdivision'] as String?) ?? '')
+          .trim();
+      final country = ((geo['countryName'] as String?) ?? '').trim();
+      if (city.isNotEmpty && country.isNotEmpty) return '$city, $country';
+      if (city.isNotEmpty) return city;
+      if (country.isNotEmpty) return country;
+    } catch (_) {}
+    return 'Current Location';
+  }
 
-      final snapshot = WeatherSnapshot(
-        placeName: label,
-        temperatureC: (current['temperature_2m'] as num?)?.toDouble() ?? 0,
-        feelsLikeC: (current['apparent_temperature'] as num?)?.toDouble() ?? 0,
-        weatherCode: (current['weather_code'] as num?)?.toInt() ?? 0,
-        humidityPercent: (current['relative_humidity_2m'] as num?)?.toInt() ?? 0,
-        windKph: (current['wind_speed_10m'] as num?)?.toDouble() ?? 0,
-        rainChancePercent: forecast == null ? 0 : _rainChance(forecast),
-        isDay: ((current['is_day'] as num?)?.toInt() ?? 1) == 1,
-        fetchedAt: DateTime.now(),
-      );
+  static Future<WeatherCoordinates?> _defaultLocationResolver() async {
+    if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) {
+      return null;
+    }
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return null;
 
-      _cache[key] = _CachedWeather(snapshot, snapshot.fetchedAt);
-      return snapshot;
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return null;
+      }
+
+      try {
+        final position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.low,
+            timeLimit: Duration(seconds: 10),
+          ),
+        );
+        return (latitude: position.latitude, longitude: position.longitude);
+      } catch (_) {
+        final lastKnown = await Geolocator.getLastKnownPosition();
+        if (lastKnown != null) {
+          return (latitude: lastKnown.latitude, longitude: lastKnown.longitude);
+        }
+        return null;
+      }
     } catch (_) {
       return null;
     }

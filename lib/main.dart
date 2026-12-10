@@ -177,7 +177,8 @@ class _AppViewState extends State<_AppView> {
   // Stable key: Navigator is never recreated on theme/locale change.
   final _navKey = GlobalKey<NavigatorState>();
 
-  /// City the weather cubit was last asked about.
+  /// Whether initial weather fetch has been triggered and the last fallback city.
+  bool _weatherRequested = false;
   String? _weatherCity;
 
   @override
@@ -187,11 +188,12 @@ class _AppViewState extends State<_AppView> {
     final profileState = context.watch<ProfileCubit>().state;
     final theme = AppTheme.build(themeId);
 
-    // Live weather follows the city on the signed-in profile.
+    // Live weather resolves the device's location first and falls back to the
+    // city on the signed-in profile.
     final city = profileState.profile.city.trim();
     if (profileState.status == ProfileStatus.ready &&
-        city.isNotEmpty &&
-        city != _weatherCity) {
+        (!_weatherRequested || city != _weatherCity)) {
+      _weatherRequested = true;
       _weatherCity = city;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;

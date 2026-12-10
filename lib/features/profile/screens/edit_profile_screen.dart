@@ -104,25 +104,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _editCity(AppL10n l10n) async {
-    final controller = TextEditingController(text: _city);
     final updated = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('Update City', 'تحديث المدينة')),
-        content: TextField(controller: controller),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.tr('Cancel', 'إلغاء')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: Text(l10n.tr('Save', 'حفظ')),
-          ),
-        ],
+      builder: (_) => _UpdateCityDialog(
+        title: l10n.tr('Update City', 'تحديث المدينة'),
+        initialValue: _city,
+        cancelLabel: l10n.tr('Cancel', 'إلغاء'),
+        saveLabel: l10n.tr('Save', 'حفظ'),
       ),
     );
-    controller.dispose();
     if (updated != null && updated.isNotEmpty && mounted) {
       setState(() => _city = updated);
     }
@@ -531,6 +521,59 @@ class _FieldBlock extends StatelessWidget {
               Icon(icon, size: 17, color: c.iconSecondary),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Owns and disposes its [TextEditingController] across the dialog's full
+/// exit animation so `TextField` never reads a disposed controller.
+class _UpdateCityDialog extends StatefulWidget {
+  const _UpdateCityDialog({
+    required this.title,
+    required this.initialValue,
+    required this.cancelLabel,
+    required this.saveLabel,
+  });
+
+  final String title;
+  final String initialValue;
+  final String cancelLabel;
+  final String saveLabel;
+
+  @override
+  State<_UpdateCityDialog> createState() => _UpdateCityDialogState();
+}
+
+class _UpdateCityDialogState extends State<_UpdateCityDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(controller: _controller),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(widget.cancelLabel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: Text(widget.saveLabel),
         ),
       ],
     );

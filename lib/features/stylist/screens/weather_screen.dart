@@ -31,12 +31,12 @@ class _WeatherScreenState extends State<WeatherScreen> {
     }
   }
 
-  /// Asks for a fresh reading for the city on the signed-in profile.
+  /// Asks for a fresh reading for the device's current location (or profile city fallback).
   void _refreshWeather() {
     final cubit = maybeReadCubit<WeatherCubit>(context);
     final city =
         maybeReadCubit<ProfileCubit>(context)?.state.profile.city ?? '';
-    if (cubit == null || city.isEmpty) return;
+    if (cubit == null) return;
     cubit.load(city, force: true);
   }
 

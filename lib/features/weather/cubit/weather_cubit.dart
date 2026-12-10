@@ -37,7 +37,7 @@ class WeatherState extends Equatable {
   List<Object?> get props => [status, snapshot, city];
 }
 
-/// Holds one live weather reading for the signed-in user's city.
+/// Holds one live weather reading for the user's current location or fallback city.
 class WeatherCubit extends Cubit<WeatherState> {
   WeatherCubit(this._repository) : super(const WeatherState());
 
@@ -45,16 +45,17 @@ class WeatherCubit extends Cubit<WeatherState> {
 
   Future<void> load(String city, {bool force = false}) async {
     final place = city.trim();
-    if (place.isEmpty) return;
     if (!force &&
         state.city == place &&
         (state.status == WeatherStatus.loading ||
             state.status == WeatherStatus.ready)) {
       return;
     }
+    if (force) _repository.clearCache();
 
     emit(state.copyWith(status: WeatherStatus.loading, city: place));
-    final snapshot = await _repository.fetchForCity(place);
+    final snapshot =
+        await _repository.fetchForCurrentLocation(fallbackCity: place);
     if (isClosed) return;
     if (snapshot == null) {
       emit(state.copyWith(status: WeatherStatus.unavailable));

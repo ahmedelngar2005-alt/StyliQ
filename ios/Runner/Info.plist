@@ -53,6 +53,8 @@
 	<string>StyliQ needs camera access to photograph and catalog your wardrobe garments.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>StyliQ needs photo library access to import garment and profile photos.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>StyliQ uses your location to fetch live local weather for outfit recommendations.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

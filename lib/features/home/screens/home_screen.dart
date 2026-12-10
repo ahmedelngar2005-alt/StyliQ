@@ -184,10 +184,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final wardrobeItems = wardrobeState?.items ?? const <ClothingItem>[];
     final weatherCubit = maybeWatchCubit<WeatherCubit>(context);
     final weatherState = weatherCubit?.state ?? const WeatherState();
-    final city = profileState?.profile.city.trim() ?? '';
     final weatherSettled =
         weatherCubit == null ||
-        city.isEmpty ||
+        profileState == null ||
         weatherState.status == WeatherStatus.ready ||
         weatherState.status == WeatherStatus.unavailable;
     _scheduleAutoPick(
